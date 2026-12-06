@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Meetup Artwork Generator
  * Description:       Standardized artwork and announcement texts for WordPress community meetups (Meetup.com, Facebook, Instagram, LinkedIn, X and WhatsApp). On activation, the generator becomes the site front page.
- * Version:           1.4.0
+ * Version:           1.5.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Caio Ferreira and the WordPress Brasil community
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WPBR_ARTES_VERSION', '1.4.0' );
+define( 'WPBR_ARTES_VERSION', '1.5.0' );
 define( 'WPBR_ARTES_FILE', __FILE__ );
 define( 'WPBR_ARTES_URL', plugin_dir_url( __FILE__ ) );
 define( 'WPBR_ARTES_PATH', plugin_dir_path( __FILE__ ) );
@@ -140,7 +140,8 @@ function wpbr_artes_enqueue_assets() {
 
 	wp_enqueue_script( 'wpbr-artes-renderer', WPBR_ARTES_URL . 'assets/js/renderer.js', array(), WPBR_ARTES_VERSION, true );
 	wp_enqueue_script( 'wpbr-artes-copy', WPBR_ARTES_URL . 'assets/js/copy.js', array(), WPBR_ARTES_VERSION, true );
-	wp_enqueue_script( 'wpbr-artes-app', WPBR_ARTES_URL . 'assets/js/app.js', array( 'wpbr-artes-renderer', 'wpbr-artes-copy' ), WPBR_ARTES_VERSION, true );
+	wp_enqueue_script( 'wpbr-artes-webmcp', WPBR_ARTES_URL . 'assets/js/webmcp.js', array(), WPBR_ARTES_VERSION, true );
+	wp_enqueue_script( 'wpbr-artes-app', WPBR_ARTES_URL . 'assets/js/app.js', array( 'wpbr-artes-renderer', 'wpbr-artes-copy', 'wpbr-artes-webmcp' ), WPBR_ARTES_VERSION, true );
 
 	wp_add_inline_script(
 		'wpbr-artes-renderer',
