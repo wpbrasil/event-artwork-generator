@@ -21,7 +21,7 @@ function esc_html_x( $text, ...$args ) { return esc_html__( $text ); }
 function esc_html( $text ) { return esc_html__( $text ); }
 function esc_attr( $text ) { return esc_attr__( $text ); }
 function esc_url( $text ) { return esc_attr__( $text ); }
-require dirname( __DIR__ ) . '/meetup-artwork-generator.php';
+require dirname( __DIR__ ) . '/event-artwork-generator.php';
 ?><!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="/assets/css/fonts.css"><link rel="stylesheet" href="/assets/css/generator.css"></head><body>
 <?php wpbr_artes_render_generator(); ?>
 <script>window.wpbrArtes = <?php echo json_encode( array( 'cities' => wpbr_artes_get_cities(), 'landmarks' => wpbr_artes_get_landmarks(), 'formats' => wpbr_artes_get_formats(), 'locale' => 'en-US', 'i18n' => wpbr_artes_js_strings() ) ); ?>;</script>

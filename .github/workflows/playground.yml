@@ -1,0 +1,47 @@
+# Publishes what the "Open in WordPress Playground" link loads: on every push
+# to main, the plugin zip and the blueprint go to the `playground` branch.
+# raw.githubusercontent.com serves them with CORS headers, so Playground in
+# the browser can download the zip directly (no git proxy involved).
+name: Playground
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: playground
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the plugin zip
+        run: tools/build-playground-bundle.sh
+
+      - name: Publish to the playground branch
+        run: |
+          out="$RUNNER_TEMP/playground"
+          mkdir -p "$out"
+          cp dist/event-artwork-generator.zip playground/blueprint.json "$out/"
+          cat > "$out/README.md" <<EOF
+          # Playground build
+
+          Built automatically from \`main\` by \`.github/workflows/playground.yml\`; do not edit.
+          Source commit: ${GITHUB_SHA}
+
+          [Open in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/playground/blueprint.json)
+          EOF
+          cd "$out"
+          git init -q -b playground
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -q -m "Playground build of ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" playground

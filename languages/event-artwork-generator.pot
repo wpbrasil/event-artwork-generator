@@ -4,7 +4,52 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Domain: meetup-artwork-generator\n"
+"X-Domain: event-artwork-generator\n"
+
+msgid "Event Artwork Generator"
+msgstr ""
+
+msgid "Open generator"
+msgstr ""
+
+msgid "Meetup.com"
+msgstr ""
+
+msgid "Event cover"
+msgstr ""
+
+msgid "Facebook"
+msgstr ""
+
+msgid "Facebook / LinkedIn"
+msgstr ""
+
+msgid "Link post"
+msgstr ""
+
+msgid "X (Twitter)"
+msgstr ""
+
+msgid "Image post"
+msgstr ""
+
+msgid "Square"
+msgstr ""
+
+msgid "Instagram, Facebook and WhatsApp"
+msgstr ""
+
+msgid "Portrait"
+msgstr ""
+
+msgid "Instagram and Facebook feed"
+msgstr ""
+
+msgid "Status / Stories"
+msgstr ""
+
+msgid "WhatsApp and Instagram"
+msgstr ""
 
 msgid "Sugarloaf Mountain"
 msgstr ""
@@ -316,6 +361,41 @@ msgstr ""
 msgid "The text is too long for this format; try shortening the title or the description."
 msgstr ""
 
+#, php-format
+msgid "Upload photo for talk %d"
+msgstr ""
+
+#, php-format
+msgid "Change photo for talk %d"
+msgstr ""
+
+#, php-format
+msgid "Upload logo for supporter %d"
+msgstr ""
+
+#, php-format
+msgid "Change logo for supporter %d"
+msgstr ""
+
+msgid "This browser is not saving your draft (its storage is full or blocked). Everything you filled in will be lost when you leave or reload this page, so download the artwork first."
+msgstr ""
+
+#, php-format
+msgid "This browser has no room to save the images. Your texts are saved, but the %s will be lost when you leave or reload this page, so download the artwork first."
+msgstr ""
+
+msgid "speaker photos"
+msgstr ""
+
+msgid "supporter logos"
+msgstr ""
+
+msgid "background image"
+msgstr ""
+
+msgid "Part of your saved draft could not be read and was reset. Check the form before downloading."
+msgstr ""
+
 msgid "Erase everything you filled in and start a new artwork?"
 msgstr ""
 
@@ -566,51 +646,6 @@ msgid "Groups and lists"
 msgstr ""
 
 msgid "Asterisks make text bold on WhatsApp. Send it with the \"Square\" artwork (chats) or the \"Status / Stories\" one (status)."
-msgstr ""
-
-msgid "Meetup Artwork Generator"
-msgstr ""
-
-msgid "Open generator"
-msgstr ""
-
-msgid "Meetup.com"
-msgstr ""
-
-msgid "Event cover"
-msgstr ""
-
-msgid "Facebook"
-msgstr ""
-
-msgid "Facebook / LinkedIn"
-msgstr ""
-
-msgid "Link post"
-msgstr ""
-
-msgid "X (Twitter)"
-msgstr ""
-
-msgid "Image post"
-msgstr ""
-
-msgid "Square"
-msgstr ""
-
-msgid "Instagram, Facebook and WhatsApp"
-msgstr ""
-
-msgid "Portrait"
-msgstr ""
-
-msgid "Instagram and Facebook feed"
-msgstr ""
-
-msgid "Status / Stories"
-msgstr ""
-
-msgid "WhatsApp and Instagram"
 msgstr ""
 
 msgid "Skip to the generator"

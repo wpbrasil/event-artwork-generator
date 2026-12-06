@@ -6,14 +6,14 @@
 		"wp": "latest"
 	},
 	"siteOptions": {
-		"blogname": "Meetup Artwork Generator"
+		"blogname": "Event Artwork Generator"
 	},
 	"steps": [
 		{
 			"step": "installPlugin",
 			"pluginData": {
 				"resource": "wordpress.org/plugins",
-				"slug": "meetup-artwork-generator"
+				"slug": "event-artwork-generator"
 			},
 			"options": {
 				"activate": true

@@ -51,14 +51,40 @@ test('recovers from invalid JSON', async ({ page }) => {
   await page.reload();
   await expect(page.locator('#wpbr-size')).not.toBeEmpty();
   await expect(page.getByLabel('Meetup title (theme)')).toHaveValue('');
+  await expect(page.locator('#wpbr-notice')).toContainText('could not be read');
 });
 
 test('recovers valid data from malformed saved state', async ({ page }) => {
-  test.fail(true, 'Known regression: issue #4');
   await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ title: 'Keep this', talks: null })), key);
   await page.reload();
   await expect(page.locator('#wpbr-size')).not.toBeEmpty({ timeout: 3000 });
   await expect(page.getByLabel('Meetup title (theme)')).toHaveValue('Keep this');
+  await expect(page.locator('#wpbr-notice')).toContainText('could not be read');
+});
+
+test('keeps valid fields and items when types are wrong', async ({ page }) => {
+  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({
+    title: 'Keep this', description: 42, mode: 'sideways', theme: 'dark', titleWeight: 700, edition: 18,
+    talks: [null, 'text', { title: 'Blocks', speaker: 7 }, { speaker: 'Ana' }],
+    sponsors: { name: 'not a list' }, landmark: 'missing-landmark',
+  })), key);
+  await page.reload();
+  await expect(page.locator('#wpbr-size')).not.toBeEmpty({ timeout: 3000 });
+  await expect(page.getByLabel('Meetup title (theme)')).toHaveValue('Keep this');
+  await expect(page.getByLabel('Edition number (optional)')).toHaveValue('18');
+  await expect(page.locator('#wpbr-talks .wpbr-item')).toHaveCount(2);
+  await expect(page.locator('#wpbr-talks [data-key=title]').first()).toHaveValue('Blocks');
+  await expect(page.locator('#wpbr-talks [data-key=speaker]').nth(1)).toHaveValue('Ana');
+  await expect(page.locator('input[name=wpbr-theme][value=dark]')).toBeChecked();
+  await expect(page.locator('input[name=wpbr-title-weight][value="700"]')).toBeChecked();
+  await expect(page.locator('#wpbr-notice')).toContainText('could not be read');
+});
+
+test('a clean draft shows no notice', async ({ page }) => {
+  await page.getByLabel('Meetup title (theme)').fill('Fine');
+  await expect.poll(async () => (await saved(page))?.title).toBe('Fine');
+  await page.reload();
+  await expect(page.locator('#wpbr-notice')).toBeHidden();
 });
 
 test('when storage quota is exceeded the text-only fallback is saved', async ({ page }) => {
@@ -76,6 +102,42 @@ test('when storage quota is exceeded the text-only fallback is saved', async ({ 
   await page.getByLabel('Meetup title (theme)').fill('Text kept');
   await expect.poll(async () => (await saved(page))?.title).toBe('Text kept');
   expect((await saved(page)).talks[0].photo).toBe('');
+  // The photo went to IndexedDB instead, so nothing is lost and no warning shows.
+  await expect(page.locator('#wpbr-notice')).toBeHidden();
+  await page.reload();
+  await expect(page.locator('#wpbr-talks img')).toBeVisible();
+  await expect(page.getByLabel('Meetup title (theme)')).toHaveValue('Text kept');
+});
+
+test('warns which images will be lost when they cannot be saved anywhere', async ({ page }) => {
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'wpbr-artes-state-v1' && JSON.parse(value).talks.some((talk) => talk.photo)) {
+        throw new DOMException('Quota exceeded', 'QuotaExceededError');
+      }
+      return original.call(this, key, value);
+    };
+    indexedDB.open = () => { throw new DOMException('Blocked', 'SecurityError'); };
+  });
+  await page.locator('#wpbr-talks input[type=file]').setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: png });
+  await page.getByLabel('Meetup title (theme)').fill('Text kept');
+  const notice = page.locator('#wpbr-notice');
+  await expect(notice).toBeVisible();
+  await expect(notice).toHaveAttribute('role', 'status');
+  await expect(notice).toContainText('speaker photos');
+  await expect.poll(async () => (await saved(page))?.title).toBe('Text kept');
+  // Removing the photo leaves nothing unsaved.
+  await page.locator('#wpbr-talks [data-action=clear-photo]').click();
+  await expect(notice).toBeHidden();
+});
+
+test('warns when the browser saves nothing at all', async ({ page }) => {
+  await page.evaluate(() => {
+    Storage.prototype.setItem = function () { throw new DOMException('Blocked', 'SecurityError'); };
+  });
+  await page.getByLabel('Meetup title (theme)').fill('Not saved');
+  await expect(page.locator('#wpbr-notice')).toContainText('not saving your draft');
 });
 
 test('format radio group supports keyboard navigation', async ({ page }) => {
@@ -92,7 +154,6 @@ test('format radio group supports keyboard navigation', async ({ page }) => {
 
 for (const [kind, selector] of [['photo', '#wpbr-talks'], ['logo', '#wpbr-sponsors']]) {
   test(`${kind} button keeps an accessible name after upload and removal`, async ({ page }) => {
-    test.fail(true, 'Known regression: issue #7');
     if (kind === 'logo') await page.getByRole('button', { name: 'Add logo' }).click();
     const item = page.locator(selector);
     const button = item.locator('[data-action=photo]');
@@ -105,8 +166,21 @@ for (const [kind, selector] of [['photo', '#wpbr-talks'], ['logo', '#wpbr-sponso
   });
 }
 
+test('photo and logo button names say which entry they change and follow reordering', async ({ page }) => {
+  await page.getByRole('button', { name: 'Add talk' }).click();
+  const talks = page.locator('#wpbr-talks .wpbr-item');
+  await talks.nth(1).locator('input[type=file]').setInputFiles({ name: 'image.png', mimeType: 'image/png', buffer: png });
+  await expect(page.getByRole('button', { name: 'Upload photo for talk 1', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Change photo for talk 2', exact: true })).toBeVisible();
+  await talks.nth(1).locator('[data-action=up]').click();
+  await expect(page.getByRole('button', { name: 'Change photo for talk 1', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Upload photo for talk 2', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Add logo' }).click();
+  await expect(page.getByRole('button', { name: 'Upload logo for supporter 1', exact: true })).toBeVisible();
+});
+
 test('image buttons open the file chooser by keyboard', async ({ page }) => {
-  const button = page.getByRole('button', { name: 'Photo', exact: true });
+  const button = page.getByRole('button', { name: 'Upload photo for talk 1', exact: true });
   await button.focus();
   const chooser = page.waitForEvent('filechooser');
   await page.keyboard.press('Enter');
@@ -187,7 +261,6 @@ test('warns when long content exceeds the layout', async ({ page }) => {
 });
 
 test('does not throw with many speakers', async ({ page }) => {
-  test.fail(true, 'Known regression: issue #5');
   await page.evaluate(async () => {
     await window.WPBRArtesRenderer.ready();
     for (const format of window.wpbrArtes.formats) for (const count of [0, 1, 23, 24, 30]) {
@@ -196,11 +269,40 @@ test('does not throw with many speakers', async ({ page }) => {
   });
 });
 
-test('signals horizontal overflow for a long unbroken word', async ({ page }) => {
-  test.fail(true, 'Known regression: issue #6');
-  const overflow = await page.evaluate(async () => {
+test('long unbroken words and URLs wrap inside the artwork in every format', async ({ page }) => {
+  const results = await page.evaluate(async () => {
     await window.WPBRArtesRenderer.ready();
-    return window.WPBRArtesRenderer.render(document.createElement('canvas'), { theme: 'light', header: 'Community', subheader: '', dateText: '', timeText: '', title: 'Title', titleWeight: '400', description: 'W'.repeat(200), venue: '', highlight: '', talks: [], sponsors: [], landmark: null }, window.wpbrArtes.formats[0]).overflow;
+    const long = { latin: 'W'.repeat(200), url: 'https://example.com/' + 'a-very-long-path/'.repeat(10), unicode: 'Ç'.repeat(60) + '😀'.repeat(40) };
+    const out = [];
+    for (const format of window.wpbrArtes.formats) for (const [name, text] of Object.entries(long)) {
+      const result = window.WPBRArtesRenderer.render(document.createElement('canvas'), {
+        theme: 'light', header: 'Community', subheader: '', dateText: '', timeText: '', titleWeight: '700',
+        title: text.slice(0, 90), description: text, venue: text.slice(0, 140), highlight: text.slice(0, 60),
+        talks: [{ title: text.slice(0, 80), speaker: text.slice(0, 60), photo: null }], sponsors: [], landmark: null,
+      }, format);
+      out.push({ format: format.id, name, overflowX: result.overflowX });
+    }
+    return out;
   });
-  expect(overflow).toBe(true);
+  expect(results.filter((r) => r.overflowX)).toEqual([]);
+});
+
+test('a single long word in the description is not reported as overflow', async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    await window.WPBRArtesRenderer.ready();
+    return window.WPBRArtesRenderer.render(document.createElement('canvas'), { theme: 'light', header: 'Community', subheader: '', dateText: '', timeText: '', title: 'Title', titleWeight: '400', description: 'W'.repeat(200), venue: '', highlight: '', talks: [], sponsors: [], landmark: null }, window.wpbrArtes.formats[0]);
+  });
+  expect(result).toEqual({ overflow: false, overflowX: false });
+});
+
+test('translations load with the plugin text domain', async ({ page }) => {
+  await page.goto(`${site.serverUrl}/?wpbr_lang=pt_BR`);
+  await expect(page.getByLabel('Cidade')).toBeVisible();
+  await expect(page.locator('#wpbr-size')).not.toBeEmpty();
+});
+
+test('pages with the old shortcode still show the generator', async ({ page }) => {
+  await page.goto(`${site.serverUrl}/legacy-shortcode/?wpbr_lang=en_US`);
+  await expect(page.locator('#wpbr-artes-form')).toBeVisible();
+  await expect(page.locator('#wpbr-size')).not.toBeEmpty();
 });

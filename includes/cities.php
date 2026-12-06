@@ -6,7 +6,7 @@
  * list at wpbrasil.org (October 2026). To add a city, use the
  * `wpbr_artes_cities` filter or open a pull request adding it here.
  *
- * @package meetup-artwork-generator
+ * @package event-artwork-generator
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -20,22 +20,22 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function wpbr_artes_get_landmarks() {
 	$landmarks = array(
-		'pao-de-acucar'        => __( 'Sugarloaf Mountain', 'meetup-artwork-generator' ),
-		'igreja-pampulha'      => __( 'Pampulha Church', 'meetup-artwork-generator' ),
-		'masp'                 => __( 'MASP', 'meetup-artwork-generator' ),
-		'jardim-botanico'      => __( 'Curitiba Botanical Garden', 'meetup-artwork-generator' ),
-		'usina-gasometro'      => __( 'Usina do Gasômetro', 'meetup-artwork-generator' ),
-		'ponte-hercilio-luz'   => __( 'Hercílio Luz Bridge', 'meetup-artwork-generator' ),
-		'congresso-nacional'   => __( 'National Congress', 'meetup-artwork-generator' ),
-		'torre-castelo'        => __( 'Castle Tower', 'meetup-artwork-generator' ),
-		'catedral-fortaleza'   => __( 'Fortaleza Cathedral', 'meetup-artwork-generator' ),
-		'convento-penha'       => __( 'Penha Convent', 'meetup-artwork-generator' ),
-		'relogio-goiania'      => __( 'Goiás Avenue Clock', 'meetup-artwork-generator' ),
-		'catedral-sao-carlos'  => __( 'São Carlos Cathedral', 'meetup-artwork-generator' ),
-		'farol-sao-tome'       => __( 'São Tomé Lighthouse', 'meetup-artwork-generator' ),
-		'cristo-luz'           => __( 'Cristo Luz and the waterfront', 'meetup-artwork-generator' ),
-		'palacio-rio-branco'   => __( 'Rio Branco Palace', 'meetup-artwork-generator' ),
-		'cidade'               => __( 'City buildings (generic)', 'meetup-artwork-generator' ),
+		'pao-de-acucar'        => __( 'Sugarloaf Mountain', 'event-artwork-generator' ),
+		'igreja-pampulha'      => __( 'Pampulha Church', 'event-artwork-generator' ),
+		'masp'                 => __( 'MASP', 'event-artwork-generator' ),
+		'jardim-botanico'      => __( 'Curitiba Botanical Garden', 'event-artwork-generator' ),
+		'usina-gasometro'      => __( 'Usina do Gasômetro', 'event-artwork-generator' ),
+		'ponte-hercilio-luz'   => __( 'Hercílio Luz Bridge', 'event-artwork-generator' ),
+		'congresso-nacional'   => __( 'National Congress', 'event-artwork-generator' ),
+		'torre-castelo'        => __( 'Castle Tower', 'event-artwork-generator' ),
+		'catedral-fortaleza'   => __( 'Fortaleza Cathedral', 'event-artwork-generator' ),
+		'convento-penha'       => __( 'Penha Convent', 'event-artwork-generator' ),
+		'relogio-goiania'      => __( 'Goiás Avenue Clock', 'event-artwork-generator' ),
+		'catedral-sao-carlos'  => __( 'São Carlos Cathedral', 'event-artwork-generator' ),
+		'farol-sao-tome'       => __( 'São Tomé Lighthouse', 'event-artwork-generator' ),
+		'cristo-luz'           => __( 'Cristo Luz and the waterfront', 'event-artwork-generator' ),
+		'palacio-rio-branco'   => __( 'Rio Branco Palace', 'event-artwork-generator' ),
+		'cidade'               => __( 'City buildings (generic)', 'event-artwork-generator' ),
 	);
 
 	$output = array();
@@ -59,7 +59,7 @@ function wpbr_artes_get_landmarks() {
  */
 function wpbr_artes_get_cities() {
 	$cities = array(
-		array( 'id' => 'brasil', 'name' => __( 'Brazil', 'meetup-artwork-generator' ), 'uf' => '', 'group' => 'Comunidade WordPress Brasil', 'landmark' => '', 'online' => true ),
+		array( 'id' => 'brasil', 'name' => __( 'Brazil', 'event-artwork-generator' ), 'uf' => '', 'group' => 'Comunidade WordPress Brasil', 'landmark' => '', 'online' => true ),
 		array( 'id' => 'balneario-camboriu', 'name' => 'Balneário Camboriú', 'uf' => 'SC', 'group' => 'Comunidade WordPress Balneário Camboriú', 'landmark' => 'cristo-luz' ),
 		array( 'id' => 'barueri', 'name' => 'Barueri', 'uf' => 'SP', 'group' => 'Comunidade WordPress Barueri e arredores', 'landmark' => 'cidade' ),
 		array( 'id' => 'belo-horizonte', 'name' => 'Belo Horizonte', 'uf' => 'MG', 'group' => 'Comunidade WordPress Belo Horizonte', 'landmark' => 'igreja-pampulha' ),

@@ -56,6 +56,13 @@
 	const WP_GLYPH = '';
 	const SCALES = [ 1, 0.94, 0.88, 0.82, 0.76, 0.7, 0.64, 0.58, 0.52, 0.46 ];
 
+	// Right edge of the text drawn in the current render, to report text
+	// that goes past the side of the artwork.
+	let rightmost = 0;
+	const reach = ( x ) => {
+		rightmost = Math.max( rightmost, x );
+	};
+
 	const font = ( weight, size, family ) => `${ weight } ${ Math.round( size * 10 ) / 10 }px ${ family }`;
 
 	/* ------------------------------------------------------------------ */
@@ -101,6 +108,32 @@
 	/* Text helpers                                                        */
 	/* ------------------------------------------------------------------ */
 
+	const graphemes = ( text ) =>
+		typeof Intl !== 'undefined' && Intl.Segmenter
+			? Array.from( new Intl.Segmenter( undefined, { granularity: 'grapheme' } ).segment( text ), ( item ) => item.segment )
+			: Array.from( text );
+
+	/**
+	 * Splits a word wider than maxW (a long URL, "WWWW…") into pieces that
+	 * fit, between characters, so nothing is drawn past the edge.
+	 */
+	function splitToFit( ctx, word, maxW ) {
+		const parts = [];
+		let part = '';
+		graphemes( word ).forEach( ( char ) => {
+			if ( part && ctx.measureText( part + char ).width > maxW ) {
+				parts.push( part );
+				part = char;
+			} else {
+				part += char;
+			}
+		} );
+		if ( part ) {
+			parts.push( part );
+		}
+		return parts;
+	}
+
 	function wrapText( ctx, text, maxW ) {
 		const lines = [];
 		String( text || '' )
@@ -111,6 +144,15 @@
 					.split( /\s+/ )
 					.filter( Boolean )
 					.forEach( ( word ) => {
+						if ( ctx.measureText( word ).width > maxW ) {
+							if ( line ) {
+								lines.push( line );
+							}
+							const parts = splitToFit( ctx, word, maxW );
+							line = parts.pop();
+							lines.push( ...parts );
+							return;
+						}
 						const test = line ? line + ' ' + word : word;
 						if ( ! line || ctx.measureText( test ).width <= maxW ) {
 							line = test;
@@ -156,6 +198,18 @@
 					const isSpace = /^\s+$/.test( token );
 					const text = isSpace ? ' ' : token;
 					const w = ctx.measureText( text ).width;
+					if ( ! isSpace && w > maxW ) {
+						if ( current.length ) {
+							trim();
+							lines.push( current );
+						}
+						const parts = splitToFit( ctx, text, maxW ).map( ( part ) => ( { text: part, font: run.font, color: run.color, w: ctx.measureText( part ).width } ) );
+						const last = parts.pop();
+						parts.forEach( ( part ) => lines.push( [ part ] ) );
+						current = [ last ];
+						width = last.w;
+						return;
+					}
 					if ( isSpace ) {
 						if ( current.length ) {
 							current.push( { text, font: run.font, color: run.color, w } );
@@ -204,6 +258,7 @@
 			ctx.fillStyle = piece.color;
 			ctx.fillText( piece.text, x, baseline );
 			x += piece.w;
+			reach( x );
 		} );
 	}
 
@@ -469,6 +524,7 @@
 	function drawBox( ctx, cells, x, y, h, u, theme ) {
 		const border = Math.max( 2, 3 * u );
 		const width = measureBox( cells, u );
+		reach( x + width );
 		ctx.fillStyle = theme.box;
 		ctx.strokeStyle = theme.boxBorder;
 		ctx.lineWidth = border;
@@ -540,6 +596,7 @@
 				lines.forEach( ( line, i ) => {
 					ctx.font = font( line.weight, size, SANS );
 					ctx.fillText( line.text, x + logo + gap, top + i * lh + lh * 0.78 );
+					reach( x + logo + gap + ctx.measureText( line.text ).width );
 				} );
 			},
 		};
@@ -644,6 +701,7 @@
 			ctx.font = font( weight, size, SANS );
 			lines.forEach( ( line, i ) => {
 				ctx.fillText( line, x + padX, y + padY + i * lh + lh / 2 + size * 0.36 );
+				reach( x + padX + ctx.measureText( line ).width );
 			} );
 
 			const px = x + w - plus;
@@ -661,6 +719,9 @@
 	}
 
 	function drawAvatar( ctx, img, name, cx, cy, size, theme ) {
+		if ( ! ( size > 0 ) ) {
+			return;
+		}
 		const r = size / 2;
 		ctx.save();
 		ctx.beginPath();
@@ -729,6 +790,7 @@
 				ctx.font = font( 700, h * 0.42 * scale, SANS );
 				ctx.textBaseline = 'middle';
 				ctx.fillText( item.name, cx, y + h / 2 );
+				reach( cx + ctx.measureText( item.name ).width );
 				ctx.textBaseline = 'alphabetic';
 			}
 			cx += w + gap * scale;
@@ -827,13 +889,21 @@
 		}
 
 		// Talks and details on the left; photos on the right.
+		// Photos fill up to 40% of the width, in rows when there are many, so
+		// they never shrink below a readable size (or to a negative one).
 		const people = d.talks.filter( ( t ) => t.photo || t.speaker );
-		const gap = 30 * u;
+		const gap = 30 * u * Math.max( f, 0.5 );
+		const areaW = titleW * 0.4;
 		let avatar = 0;
+		let cols = 0;
+		let rows = 0;
 		if ( people.length ) {
-			avatar = Math.min( 180 * u * f, ( titleW * 0.4 - gap * ( people.length - 1 ) ) / people.length );
+			cols = Math.max( 1, Math.min( people.length, Math.floor( ( areaW + gap ) / ( 80 * u * f + gap ) ) ) );
+			rows = Math.ceil( people.length / cols );
+			avatar = Math.min( 180 * u * f, ( areaW - gap * ( cols - 1 ) ) / cols );
 		}
-		const avatarsW = people.length ? people.length * avatar + ( people.length - 1 ) * gap : 0;
+		const avatarsW = cols ? cols * avatar + ( cols - 1 ) * gap : 0;
+		const avatarsH = rows ? rows * avatar + ( rows - 1 ) * gap : 0;
 		const textW = titleW - ( avatarsW ? avatarsW + 50 * u : 0 );
 
 		const size = 50 * u * f;
@@ -855,13 +925,14 @@
 			cursor += block.lines.length * block.lh;
 		} );
 		const avatarTop = textTop - 6 * u;
-		const contentBottom = Math.max( cursor, people.length ? avatarTop + avatar : 0 );
+		const contentBottom = Math.max( cursor, people.length ? avatarTop + avatarsH : 0 );
 
 		ops.push( () => {
 			blocks.forEach( ( block ) => drawTextBlock( ctx, block, M, block.y, size, theme ) );
 			people.forEach( ( person, i ) => {
-				const cx = W - M - avatarsW + i * ( avatar + gap ) + avatar / 2 + 25 * u;
-				drawAvatar( ctx, person.photo, person.speaker, cx, avatarTop + avatar / 2, avatar, theme );
+				const cx = W - M - avatarsW + ( i % cols ) * ( avatar + gap ) + avatar / 2 + 25 * u;
+				const cy = avatarTop + Math.floor( i / cols ) * ( avatar + gap ) + avatar / 2;
+				drawAvatar( ctx, person.photo, person.speaker, cx, cy, avatar, theme );
 			} );
 		} );
 
@@ -969,6 +1040,8 @@
 
 	/**
 	 * Renders `data` onto `canvas` at the format's full resolution.
+	 * Returns { overflow, overflowX }: overflow is true when the content does
+	 * not fit (too tall, or text past the side edge); overflowX is the latter.
 	 *
 	 * data: { theme, header, subheader, dateText, timeText, time2Text, title, titleWeight,
 	 *         description, venue, highlight,
@@ -993,12 +1066,15 @@
 			}
 		}
 
+		rightmost = 0;
 		ctx.clearRect( 0, 0, W, H );
 		drawBackground( ctx, W, H, u, theme );
 		drawLandmark( ctx, data.landmark, W, H, layout.landmark, theme );
 		layout.ops.forEach( ( op ) => op() );
 
-		return { overflow: layout.overflow };
+		// Text past the right edge counts as overflow too (horizontal).
+		const overflowX = rightmost > W + 0.5;
+		return { overflow: layout.overflow || overflowX, overflowX };
 	}
 
 	window.WPBRArtesRenderer = { ready, loadImage, render };

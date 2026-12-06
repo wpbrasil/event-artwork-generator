@@ -1,7 +1,7 @@
 """Extracts translatable strings (msgid, context) from the plugin PHP files."""
 import re, sys, glob, os
 root = sys.argv[1]
-pat = re.compile(r"""\b(__|_e|esc_html__|esc_html_e|esc_attr__|esc_attr_e|_x|esc_html_x|esc_attr_x)\(\s*'((?:[^'\\]|\\.)*)'\s*,\s*(?:'((?:[^'\\]|\\.)*)'\s*,\s*)?'meetup-artwork-generator'""")
+pat = re.compile(r"""\b(__|_e|esc_html__|esc_html_e|esc_attr__|esc_attr_e|_x|esc_html_x|esc_attr_x)\(\s*'((?:[^'\\]|\\.)*)'\s*,\s*(?:'((?:[^'\\]|\\.)*)'\s*,\s*)?'event-artwork-generator'""")
 found = []
 for f in sorted(glob.glob(os.path.join(root, '**/*.php'), recursive=True)):
     if '/languages/' in f: continue

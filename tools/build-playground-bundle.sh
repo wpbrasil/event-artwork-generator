@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # Builds a self-contained Playground bundle: blueprint.json + plugin zip.
 #
-#   tools/build-playground-bundle.sh            -> dist/meetup-artwork-generator-playground.zip
+#   tools/build-playground-bundle.sh            -> dist/event-artwork-generator-playground.zip
 #
 # Run it locally with:
 #   tools/serve-playground.sh   (rebuilds and serves on a fixed port, 9400)
 set -euo pipefail
 
 PLUGIN_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-SLUG="$(basename "$PLUGIN_DIR")"
+# Fixed folder name inside the zip: the checkout may be called otherwise
+# (event-artwork-generator on GitHub Actions).
+SLUG="event-artwork-generator"
 DIST="$PLUGIN_DIR/dist"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -23,7 +25,8 @@ while IFS= read -r line; do
 	EXCLUDES+=( -x "$SLUG/$pattern" -x "$SLUG/$pattern/*" -x "*/$pattern" )
 done < "$PLUGIN_DIR/.distignore"
 EXCLUDES+=( -x "$SLUG/dist/*" )
-( cd "$PLUGIN_DIR/.." && zip -rq "$WORK/$SLUG.zip" "$SLUG" "${EXCLUDES[@]}" )
+ln -s "$PLUGIN_DIR" "$WORK/$SLUG"
+( cd "$WORK" && zip -rq "$WORK/$SLUG.zip" "$SLUG" "${EXCLUDES[@]}" )
 cp "$WORK/$SLUG.zip" "$DIST/$SLUG.zip"
 
 # 2. Bundle: same blueprint, but the plugin comes from inside the bundle.
@@ -36,7 +39,7 @@ for step in blueprint["steps"]:
         step["pluginData"] = {"resource": "bundled", "path": f"/{slug}.zip"}
 json.dump(blueprint, open(target, "w"), indent="\t", ensure_ascii=False)
 PY
-( cd "$WORK" && zip -q "$DIST/meetup-artwork-generator-playground.zip" blueprint.json "$SLUG.zip" )
+( cd "$WORK" && zip -q "$DIST/event-artwork-generator-playground.zip" blueprint.json "$SLUG.zip" )
 
 echo "Plugin: $DIST/$SLUG.zip"
-echo "Bundle: $DIST/meetup-artwork-generator-playground.zip"
+echo "Bundle: $DIST/event-artwork-generator-playground.zip"

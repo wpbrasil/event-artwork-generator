@@ -59,7 +59,7 @@ runtime definitions so it cannot silently drift:
 node tools/webmcp-schema.cjs
 node tools/webmcp-schema.cjs --check
 node --test tools/webmcp.test.cjs
-php -l meetup-artwork-generator.php
+php -l event-artwork-generator.php
 ```
 
 Browser integration requires PHP, Playwright and Chromium (install test dependencies
