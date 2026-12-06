@@ -1,5 +1,5 @@
 {
-  "name": "meetup-artwork-generator",
+  "name": "event-artwork-generator",
   "private": true,
   "version": "1.5.0",
   "engines": {

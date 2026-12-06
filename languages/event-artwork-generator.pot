@@ -4,7 +4,52 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Domain: meetup-artwork-generator\n"
+"X-Domain: event-artwork-generator\n"
+
+msgid "Event Artwork Generator"
+msgstr ""
+
+msgid "Open generator"
+msgstr ""
+
+msgid "Meetup.com"
+msgstr ""
+
+msgid "Event cover"
+msgstr ""
+
+msgid "Facebook"
+msgstr ""
+
+msgid "Facebook / LinkedIn"
+msgstr ""
+
+msgid "Link post"
+msgstr ""
+
+msgid "X (Twitter)"
+msgstr ""
+
+msgid "Image post"
+msgstr ""
+
+msgid "Square"
+msgstr ""
+
+msgid "Instagram, Facebook and WhatsApp"
+msgstr ""
+
+msgid "Portrait"
+msgstr ""
+
+msgid "Instagram and Facebook feed"
+msgstr ""
+
+msgid "Status / Stories"
+msgstr ""
+
+msgid "WhatsApp and Instagram"
+msgstr ""
 
 msgid "Sugarloaf Mountain"
 msgstr ""
@@ -601,51 +646,6 @@ msgid "Groups and lists"
 msgstr ""
 
 msgid "Asterisks make text bold on WhatsApp. Send it with the \"Square\" artwork (chats) or the \"Status / Stories\" one (status)."
-msgstr ""
-
-msgid "Meetup Artwork Generator"
-msgstr ""
-
-msgid "Open generator"
-msgstr ""
-
-msgid "Meetup.com"
-msgstr ""
-
-msgid "Event cover"
-msgstr ""
-
-msgid "Facebook"
-msgstr ""
-
-msgid "Facebook / LinkedIn"
-msgstr ""
-
-msgid "Link post"
-msgstr ""
-
-msgid "X (Twitter)"
-msgstr ""
-
-msgid "Image post"
-msgstr ""
-
-msgid "Square"
-msgstr ""
-
-msgid "Instagram, Facebook and WhatsApp"
-msgstr ""
-
-msgid "Portrait"
-msgstr ""
-
-msgid "Instagram and Facebook feed"
-msgstr ""
-
-msgid "Status / Stories"
-msgstr ""
-
-msgid "WhatsApp and Instagram"
 msgstr ""
 
 msgid "Skip to the generator"

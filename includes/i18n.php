@@ -6,14 +6,14 @@
  * independently of the site language. The choice is kept in a cookie.
  * Translations live in languages/ as .l10n.php files (WordPress 6.5+).
  *
- * @package meetup-artwork-generator
+ * @package event-artwork-generator
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WPBR_ARTES_DOMAIN', 'meetup-artwork-generator' );
+define( 'WPBR_ARTES_DOMAIN', 'event-artwork-generator' );
 define( 'WPBR_ARTES_LANG_COOKIE', 'wpbr_artes_lang' );
 
 /**
@@ -182,147 +182,147 @@ add_action( 'template_redirect', 'wpbr_artes_switch_language' );
 function wpbr_artes_js_strings() {
 	return array(
 		// Interface.
-		'otherCity'          => __( 'Other city…', 'meetup-artwork-generator' ),
-		'none'               => __( 'None', 'meetup-artwork-generator' ),
-		'customImage'        => __( 'My own image…', 'meetup-artwork-generator' ),
-		'titlePlaceholder'   => __( 'Your meetup title', 'meetup-artwork-generator' ),
+		'otherCity'          => __( 'Other city…', 'event-artwork-generator' ),
+		'none'               => __( 'None', 'event-artwork-generator' ),
+		'customImage'        => __( 'My own image…', 'event-artwork-generator' ),
+		'titlePlaceholder'   => __( 'Your meetup title', 'event-artwork-generator' ),
 		/* translators: %s: community name, e.g. Brasil. */
-		'onlineCommunity'    => __( 'WordPress %s (online)', 'meetup-artwork-generator' ),
+		'onlineCommunity'    => __( 'WordPress %s (online)', 'event-artwork-generator' ),
 		/* translators: %d: talk number. */
-		'talkLabel'          => __( 'Talk %d', 'meetup-artwork-generator' ),
+		'talkLabel'          => __( 'Talk %d', 'event-artwork-generator' ),
 		/* translators: %d: supporter number. */
-		'sponsorLabel'       => __( 'Supporter %d', 'meetup-artwork-generator' ),
-		'imageError'         => __( 'This image could not be opened. Try a JPG or PNG file.', 'meetup-artwork-generator' ),
-		'tooLong'            => __( 'The text is too long for this format; try shortening the title or the description.', 'meetup-artwork-generator' ),
+		'sponsorLabel'       => __( 'Supporter %d', 'event-artwork-generator' ),
+		'imageError'         => __( 'This image could not be opened. Try a JPG or PNG file.', 'event-artwork-generator' ),
+		'tooLong'            => __( 'The text is too long for this format; try shortening the title or the description.', 'event-artwork-generator' ),
 		/* translators: %d: talk number. */
-		'uploadPhoto'        => __( 'Upload photo for talk %d', 'meetup-artwork-generator' ),
+		'uploadPhoto'        => __( 'Upload photo for talk %d', 'event-artwork-generator' ),
 		/* translators: %d: talk number. */
-		'changePhoto'        => __( 'Change photo for talk %d', 'meetup-artwork-generator' ),
+		'changePhoto'        => __( 'Change photo for talk %d', 'event-artwork-generator' ),
 		/* translators: %d: supporter number. */
-		'uploadLogo'         => __( 'Upload logo for supporter %d', 'meetup-artwork-generator' ),
+		'uploadLogo'         => __( 'Upload logo for supporter %d', 'event-artwork-generator' ),
 		/* translators: %d: supporter number. */
-		'changeLogo'         => __( 'Change logo for supporter %d', 'meetup-artwork-generator' ),
-		'unsavedAll'         => __( 'This browser is not saving your draft (its storage is full or blocked). Everything you filled in will be lost when you leave or reload this page, so download the artwork first.', 'meetup-artwork-generator' ),
+		'changeLogo'         => __( 'Change logo for supporter %d', 'event-artwork-generator' ),
+		'unsavedAll'         => __( 'This browser is not saving your draft (its storage is full or blocked). Everything you filled in will be lost when you leave or reload this page, so download the artwork first.', 'event-artwork-generator' ),
 		/* translators: %s: list of images, e.g. "speaker photos and supporter logos". */
-		'unsavedImages'      => __( 'This browser has no room to save the images. Your texts are saved, but the %s will be lost when you leave or reload this page, so download the artwork first.', 'meetup-artwork-generator' ),
-		'lostPhotos'         => __( 'speaker photos', 'meetup-artwork-generator' ),
-		'lostLogos'          => __( 'supporter logos', 'meetup-artwork-generator' ),
-		'lostWatermark'      => __( 'background image', 'meetup-artwork-generator' ),
-		'draftRecovered'     => __( 'Part of your saved draft could not be read and was reset. Check the form before downloading.', 'meetup-artwork-generator' ),
-		'resetConfirm'       => __( 'Erase everything you filled in and start a new artwork?', 'meetup-artwork-generator' ),
-		'copied'             => __( 'Text copied!', 'meetup-artwork-generator' ),
-		'copyFailed'         => __( 'Could not copy automatically. The text is selected: press Ctrl+C (or Cmd+C).', 'meetup-artwork-generator' ),
+		'unsavedImages'      => __( 'This browser has no room to save the images. Your texts are saved, but the %s will be lost when you leave or reload this page, so download the artwork first.', 'event-artwork-generator' ),
+		'lostPhotos'         => __( 'speaker photos', 'event-artwork-generator' ),
+		'lostLogos'          => __( 'supporter logos', 'event-artwork-generator' ),
+		'lostWatermark'      => __( 'background image', 'event-artwork-generator' ),
+		'draftRecovered'     => __( 'Part of your saved draft could not be read and was reset. Check the form before downloading.', 'event-artwork-generator' ),
+		'resetConfirm'       => __( 'Erase everything you filled in and start a new artwork?', 'event-artwork-generator' ),
+		'copied'             => __( 'Text copied!', 'event-artwork-generator' ),
+		'copyFailed'         => __( 'Could not copy automatically. The text is selected: press Ctrl+C (or Cmd+C).', 'event-artwork-generator' ),
 		/* translators: %s: social network name. */
-		'textFor'            => __( 'Text for %s', 'meetup-artwork-generator' ),
+		'textFor'            => __( 'Text for %s', 'event-artwork-generator' ),
 		/* translators: 1: number of characters, 2: character limit. */
-		'charsOf'            => __( '%1$s of %2$s characters', 'meetup-artwork-generator' ),
+		'charsOf'            => __( '%1$s of %2$s characters', 'event-artwork-generator' ),
 		/* translators: %s: number of characters. */
-		'chars'              => __( '%s characters', 'meetup-artwork-generator' ),
-		'modeInPerson'       => __( 'In person', 'meetup-artwork-generator' ),
-		'modeOnline'         => __( 'Online', 'meetup-artwork-generator' ),
+		'chars'              => __( '%s characters', 'event-artwork-generator' ),
+		'modeInPerson'       => __( 'In person', 'event-artwork-generator' ),
+		'modeOnline'         => __( 'Online', 'event-artwork-generator' ),
 		/* translators: %s: city name. */
-		'communityOf'        => __( '%s WordPress Community', 'meetup-artwork-generator' ),
-		'community'          => __( 'WordPress Community', 'meetup-artwork-generator' ),
-		'defaultTalk'        => __( 'Getting started with the block editor', 'meetup-artwork-generator' ),
-		'defaultSpeaker'     => __( 'Speaker name', 'meetup-artwork-generator' ),
-		'defaultHighlight'   => __( 'Free event', 'meetup-artwork-generator' ),
+		'communityOf'        => __( '%s WordPress Community', 'event-artwork-generator' ),
+		'community'          => __( 'WordPress Community', 'event-artwork-generator' ),
+		'defaultTalk'        => __( 'Getting started with the block editor', 'event-artwork-generator' ),
+		'defaultSpeaker'     => __( 'Speaker name', 'event-artwork-generator' ),
+		'defaultHighlight'   => __( 'Free event', 'event-artwork-generator' ),
 
 		// Announcement texts: placeholders for missing information.
-		'missingDate'        => __( '[date]', 'meetup-artwork-generator' ),
-		'missingTime'        => __( '[time]', 'meetup-artwork-generator' ),
-		'missingVenue'       => __( '[venue and address]', 'meetup-artwork-generator' ),
-		'missingLink'        => __( '[registration link]', 'meetup-artwork-generator' ),
-		'missingCity'        => __( '[city]', 'meetup-artwork-generator' ),
+		'missingDate'        => __( '[date]', 'event-artwork-generator' ),
+		'missingTime'        => __( '[time]', 'event-artwork-generator' ),
+		'missingVenue'       => __( '[venue and address]', 'event-artwork-generator' ),
+		'missingLink'        => __( '[registration link]', 'event-artwork-generator' ),
+		'missingCity'        => __( '[city]', 'event-artwork-generator' ),
 
 		// Announcement texts: shared pieces.
 		/* translators: %s: community name. */
-		'hook'               => __( 'A new %s meetup is coming up!', 'meetup-artwork-generator' ),
+		'hook'               => __( 'A new %s meetup is coming up!', 'event-artwork-generator' ),
 		/* translators: %s: community name. */
-		'hookOnline'         => __( 'A new online %s meetup is coming up!', 'meetup-artwork-generator' ),
-		'aboutOnline'        => __( 'An open gathering to learn, share experiences and meet people who use WordPress all over Brazil.', 'meetup-artwork-generator' ),
+		'hookOnline'         => __( 'A new online %s meetup is coming up!', 'event-artwork-generator' ),
+		'aboutOnline'        => __( 'An open gathering to learn, share experiences and meet people who use WordPress all over Brazil.', 'event-artwork-generator' ),
 		/* translators: %s: city name. */
-		'aboutCity'          => __( 'An open gathering to learn, share experiences and meet other people who use WordPress in %s.', 'meetup-artwork-generator' ),
-		'onSunday'           => _x( 'On', 'before Sunday', 'meetup-artwork-generator' ),
-		'onMonday'           => _x( 'On', 'before Monday', 'meetup-artwork-generator' ),
-		'onTuesday'          => _x( 'On', 'before Tuesday', 'meetup-artwork-generator' ),
-		'onWednesday'        => _x( 'On', 'before Wednesday', 'meetup-artwork-generator' ),
-		'onThursday'         => _x( 'On', 'before Thursday', 'meetup-artwork-generator' ),
-		'onFriday'           => _x( 'On', 'before Friday', 'meetup-artwork-generator' ),
-		'onSaturday'         => _x( 'On', 'before Saturday', 'meetup-artwork-generator' ),
-		'onUnknown'          => _x( 'On', 'before a missing date', 'meetup-artwork-generator' ),
+		'aboutCity'          => __( 'An open gathering to learn, share experiences and meet other people who use WordPress in %s.', 'event-artwork-generator' ),
+		'onSunday'           => _x( 'On', 'before Sunday', 'event-artwork-generator' ),
+		'onMonday'           => _x( 'On', 'before Monday', 'event-artwork-generator' ),
+		'onTuesday'          => _x( 'On', 'before Tuesday', 'event-artwork-generator' ),
+		'onWednesday'        => _x( 'On', 'before Wednesday', 'event-artwork-generator' ),
+		'onThursday'         => _x( 'On', 'before Thursday', 'event-artwork-generator' ),
+		'onFriday'           => _x( 'On', 'before Friday', 'event-artwork-generator' ),
+		'onSaturday'         => _x( 'On', 'before Saturday', 'event-artwork-generator' ),
+		'onUnknown'          => _x( 'On', 'before a missing date', 'event-artwork-generator' ),
 		/* translators: %s: time, e.g. 7 PM. */
-		'atTime'             => __( 'at %s', 'meetup-artwork-generator' ),
+		'atTime'             => __( 'at %s', 'event-artwork-generator' ),
 		/* translators: %s: city name. */
-		'weMeetIn'           => __( 'we meet in %s.', 'meetup-artwork-generator' ),
-		'weMeetOnline'       => __( 'we meet online.', 'meetup-artwork-generator' ),
-		'tzBRT'              => __( 'Brasília time', 'meetup-artwork-generator' ),
-		'tzACT'              => __( 'Acre time', 'meetup-artwork-generator' ),
-		'tzAMT'              => __( 'Manaus time', 'meetup-artwork-generator' ),
-		'online'             => __( 'Online', 'meetup-artwork-generator' ),
-		'when'               => __( 'When:', 'meetup-artwork-generator' ),
-		'where'              => __( 'Where:', 'meetup-artwork-generator' ),
+		'weMeetIn'           => __( 'we meet in %s.', 'event-artwork-generator' ),
+		'weMeetOnline'       => __( 'we meet online.', 'event-artwork-generator' ),
+		'tzBRT'              => __( 'Brasília time', 'event-artwork-generator' ),
+		'tzACT'              => __( 'Acre time', 'event-artwork-generator' ),
+		'tzAMT'              => __( 'Manaus time', 'event-artwork-generator' ),
+		'online'             => __( 'Online', 'event-artwork-generator' ),
+		'when'               => __( 'When:', 'event-artwork-generator' ),
+		'where'              => __( 'Where:', 'event-artwork-generator' ),
 		/* translators: 1: talk title, 2: speaker name. */
-		'talkWith'           => __( '%1$s — with %2$s', 'meetup-artwork-generator' ),
-		'tagCommunity'       => _x( 'WordPressCommunity', 'hashtag, no spaces', 'meetup-artwork-generator' ),
+		'talkWith'           => __( '%1$s — with %2$s', 'event-artwork-generator' ),
+		'tagCommunity'       => _x( 'WordPressCommunity', 'hashtag, no spaces', 'event-artwork-generator' ),
 
 		// Meetup.com.
-		'meetupOnlineWhere'  => __( 'Online. The streaming link is available here on Meetup for everyone who RSVPs.', 'meetup-artwork-generator' ),
-		'schedule'           => __( 'SCHEDULE', 'meetup-artwork-generator' ),
-		'audienceTitle'      => __( 'WHO IS IT FOR', 'meetup-artwork-generator' ),
-		'audience'           => __( 'For people who use WordPress, build sites, develop or are just getting started. No experience needed: the community is open and welcoming.', 'meetup-artwork-generator' ),
-		'supportTitle'       => __( 'SUPPORT', 'meetup-artwork-generator' ),
+		'meetupOnlineWhere'  => __( 'Online. The streaming link is available here on Meetup for everyone who RSVPs.', 'event-artwork-generator' ),
+		'schedule'           => __( 'SCHEDULE', 'event-artwork-generator' ),
+		'audienceTitle'      => __( 'WHO IS IT FOR', 'event-artwork-generator' ),
+		'audience'           => __( 'For people who use WordPress, build sites, develop or are just getting started. No experience needed: the community is open and welcoming.', 'event-artwork-generator' ),
+		'supportTitle'       => __( 'SUPPORT', 'event-artwork-generator' ),
 		/* translators: %s: list of supporters. */
-		'thanks'             => __( 'Special thanks for the support: %s.', 'meetup-artwork-generator' ),
-		'rsvp'               => __( 'RSVP here on Meetup to get the event reminders. If you can no longer make it, update your RSVP to free up the spot for someone else.', 'meetup-artwork-generator' ),
-		'conduct'            => __( 'WordPress community events follow the community code of conduct: respect and a welcoming space come first.', 'meetup-artwork-generator' ),
+		'thanks'             => __( 'Special thanks for the support: %s.', 'event-artwork-generator' ),
+		'rsvp'               => __( 'RSVP here on Meetup to get the event reminders. If you can no longer make it, update your RSVP to free up the spot for someone else.', 'event-artwork-generator' ),
+		'conduct'            => __( 'WordPress community events follow the community code of conduct: respect and a welcoming space come first.', 'event-artwork-generator' ),
 
 		// Facebook.
-		'onSchedule'         => __( 'On the schedule:', 'meetup-artwork-generator' ),
+		'onSchedule'         => __( 'On the schedule:', 'event-artwork-generator' ),
 		/* translators: %s: registration link. */
-		'saveSpot'           => __( 'Save your spot: %s', 'meetup-artwork-generator' ),
+		'saveSpot'           => __( 'Save your spot: %s', 'event-artwork-generator' ),
 		/* translators: %s: list of supporters. */
-		'thanksCasual'       => __( 'Thanks for the support, %s!', 'meetup-artwork-generator' ),
-		'shareFacebook'      => __( 'Know someone who would enjoy this? Tag them in the comments or share!', 'meetup-artwork-generator' ),
+		'thanksCasual'       => __( 'Thanks for the support, %s!', 'event-artwork-generator' ),
+		'shareFacebook'      => __( 'Know someone who would enjoy this? Tag them in the comments or share!', 'event-artwork-generator' ),
 
 		// Instagram.
-		'speakers'           => __( 'Speakers:', 'meetup-artwork-generator' ),
-		'linkInBio'          => __( 'Registration via the link in bio.', 'meetup-artwork-generator' ),
-		'tagFriend'          => __( 'Tag who is coming with you!', 'meetup-artwork-generator' ),
+		'speakers'           => __( 'Speakers:', 'event-artwork-generator' ),
+		'linkInBio'          => __( 'Registration via the link in bio.', 'event-artwork-generator' ),
+		'tagFriend'          => __( 'Tag who is coming with you!', 'event-artwork-generator' ),
 
 		// LinkedIn.
 		/* translators: %s: venue. */
-		'venue'              => __( 'Venue: %s', 'meetup-artwork-generator' ),
+		'venue'              => __( 'Venue: %s', 'event-artwork-generator' ),
 		/* translators: %s: registration link. */
-		'registration'       => __( 'Registration: %s', 'meetup-artwork-generator' ),
-		'shareLinkedin'      => __( 'Know someone who would enjoy this? Share it or tag them in the comments.', 'meetup-artwork-generator' ),
+		'registration'       => __( 'Registration: %s', 'event-artwork-generator' ),
+		'shareLinkedin'      => __( 'Know someone who would enjoy this? Share it or tag them in the comments.', 'event-artwork-generator' ),
 
 		// X.
 		/* translators: %s: city name. */
-		'xHookCity'          => __( 'WordPress meetup in %s', 'meetup-artwork-generator' ),
-		'xHookOnline'        => __( 'Online WordPress meetup', 'meetup-artwork-generator' ),
+		'xHookCity'          => __( 'WordPress meetup in %s', 'event-artwork-generator' ),
+		'xHookOnline'        => __( 'Online WordPress meetup', 'event-artwork-generator' ),
 		/* translators: %d: number of talks. */
-		'xTalks'             => __( '%d talks on the schedule', 'meetup-artwork-generator' ),
+		'xTalks'             => __( '%d talks on the schedule', 'event-artwork-generator' ),
 		/* translators: %s: city name. */
-		'xIn'                => __( 'in %s', 'meetup-artwork-generator' ),
-		'xOnline'            => __( 'online', 'meetup-artwork-generator' ),
+		'xIn'                => __( 'in %s', 'event-artwork-generator' ),
+		'xOnline'            => __( 'online', 'event-artwork-generator' ),
 
 		// WhatsApp.
-		'scheduleShort'      => __( 'Schedule:', 'meetup-artwork-generator' ),
-		'register'           => __( 'Register:', 'meetup-artwork-generator' ),
-		'forward'            => __( 'Forward this to anyone who would enjoy it!', 'meetup-artwork-generator' ),
+		'scheduleShort'      => __( 'Schedule:', 'event-artwork-generator' ),
+		'register'           => __( 'Register:', 'event-artwork-generator' ),
+		'forward'            => __( 'Forward this to anyone who would enjoy it!', 'event-artwork-generator' ),
 
 		// Networks.
-		'meetupHint'         => __( 'Event description', 'meetup-artwork-generator' ),
-		'meetupTip'          => __( 'Paste it in the event description. Use the artwork title as the event name and upload the "Meetup.com" artwork as the cover image.', 'meetup-artwork-generator' ),
-		'facebookHint'       => __( 'Post or event', 'meetup-artwork-generator' ),
-		'facebookTip'        => __( 'Post it with the "Facebook" or "Square" artwork. If you create a Facebook event, use this text as its description.', 'meetup-artwork-generator' ),
-		'instagramHint'      => __( 'Post caption', 'meetup-artwork-generator' ),
-		'instagramTip'       => __( 'Links in captions are not clickable on Instagram: put the registration link in your bio or use the link sticker in Stories. Tag the speakers and supporters on the image.', 'meetup-artwork-generator' ),
-		'linkedinHint'       => __( 'Post', 'meetup-artwork-generator' ),
-		'linkedinTip'        => __( 'After pasting, tag the speakers and supporting companies by typing @ before their names. This increases the reach of the post.', 'meetup-artwork-generator' ),
-		'xHint'              => __( 'Up to 280 characters', 'meetup-artwork-generator' ),
-		'xTip'               => __( 'The text is adjusted to fit 280 characters (each link counts as 23). To detail the schedule, reply to your own post.', 'meetup-artwork-generator' ),
-		'whatsappHint'       => __( 'Groups and lists', 'meetup-artwork-generator' ),
-		'whatsappTip'        => __( 'Asterisks make text bold on WhatsApp. Send it with the "Square" artwork (chats) or the "Status / Stories" one (status).', 'meetup-artwork-generator' ),
+		'meetupHint'         => __( 'Event description', 'event-artwork-generator' ),
+		'meetupTip'          => __( 'Paste it in the event description. Use the artwork title as the event name and upload the "Meetup.com" artwork as the cover image.', 'event-artwork-generator' ),
+		'facebookHint'       => __( 'Post or event', 'event-artwork-generator' ),
+		'facebookTip'        => __( 'Post it with the "Facebook" or "Square" artwork. If you create a Facebook event, use this text as its description.', 'event-artwork-generator' ),
+		'instagramHint'      => __( 'Post caption', 'event-artwork-generator' ),
+		'instagramTip'       => __( 'Links in captions are not clickable on Instagram: put the registration link in your bio or use the link sticker in Stories. Tag the speakers and supporters on the image.', 'event-artwork-generator' ),
+		'linkedinHint'       => __( 'Post', 'event-artwork-generator' ),
+		'linkedinTip'        => __( 'After pasting, tag the speakers and supporting companies by typing @ before their names. This increases the reach of the post.', 'event-artwork-generator' ),
+		'xHint'              => __( 'Up to 280 characters', 'event-artwork-generator' ),
+		'xTip'               => __( 'The text is adjusted to fit 280 characters (each link counts as 23). To detail the schedule, reply to your own post.', 'event-artwork-generator' ),
+		'whatsappHint'       => __( 'Groups and lists', 'event-artwork-generator' ),
+		'whatsappTip'        => __( 'Asterisks make text bold on WhatsApp. Send it with the "Square" artwork (chats) or the "Status / Stories" one (status).', 'event-artwork-generator' ),
 	);
 }

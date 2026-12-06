@@ -29,4 +29,4 @@ fi
 
 "$PLUGIN_DIR/tools/build-playground-bundle.sh"
 cd "$PLUGIN_DIR"
-exec npx @wp-playground/cli server --port="$PORT" --blueprint=dist/meetup-artwork-generator-playground.zip
+exec npx @wp-playground/cli server --port="$PORT" --blueprint=dist/event-artwork-generator-playground.zip

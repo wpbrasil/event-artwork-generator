@@ -3,7 +3,7 @@
  * Removes the plugin options. The generator page is left in place because
  * it is site content; deactivation already restored the previous front page.
  *
- * @package meetup-artwork-generator
+ * @package event-artwork-generator
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {

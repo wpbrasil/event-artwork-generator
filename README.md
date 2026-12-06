@@ -1,4 +1,4 @@
-# Meetup Artwork Generator
+# Event Artwork Generator
 
 [![Open in WordPress Playground](https://img.shields.io/badge/Open%20in-WordPress%20Playground-3858e9?logo=wordpress&logoColor=white)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/wpbrasil/event-artwork-generator/playground/blueprint.json)
 
@@ -14,7 +14,7 @@ To run it on your own computer:
 
 ```bash
 tools/build-playground-bundle.sh
-npx @wp-playground/cli server --blueprint=dist/meetup-artwork-generator-playground.zip
+npx @wp-playground/cli server --blueprint=dist/event-artwork-generator-playground.zip
 ```
 
 Or install the plugin on any WordPress 6.5+ site: download the zip from [Releases](https://github.com/wpbrasil/event-artwork-generator/releases) and upload it in **Plugins → Add New → Upload Plugin**. On activation the generator becomes the front page; deactivating restores the previous one.
@@ -32,7 +32,7 @@ Or install the plugin on any WordPress 6.5+ site: download the zip from [Release
 Contributions are welcome, especially from communities outside Brazil.
 
 - **New city or landmark:** add the city to `includes/cities.php` and a single-color SVG to `assets/landmarks/`. See the FAQ in [`readme.txt`](readme.txt).
-- **New language:** start from `languages/meetup-artwork-generator.pot`, add your translations to `tools/translations.py` and run `python3 tools/translations.py .`
+- **New language:** start from `languages/event-artwork-generator.pot`, add your translations to `tools/translations.py` and run `python3 tools/translations.py .`
 - **Bugs and ideas:** open an issue.
 
 ### Automated checks

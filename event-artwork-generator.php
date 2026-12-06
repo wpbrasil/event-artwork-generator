@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       Meetup Artwork Generator
+ * Plugin Name:       Event Artwork Generator
  * Description:       Standardized artwork and announcement texts for WordPress community meetups (Meetup.com, Facebook, Instagram, LinkedIn, X and WhatsApp). On activation, the generator becomes the site front page.
  * Version:           1.5.0
  * Requires at least: 6.5
@@ -8,7 +8,7 @@
  * Author:            Caio Ferreira and the WordPress Brasil community
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       meetup-artwork-generator
+ * Text Domain:       event-artwork-generator
  * Domain Path:       /languages
  */
 
@@ -20,8 +20,10 @@ define( 'WPBR_ARTES_VERSION', '1.5.0' );
 define( 'WPBR_ARTES_FILE', __FILE__ );
 define( 'WPBR_ARTES_URL', plugin_dir_url( __FILE__ ) );
 define( 'WPBR_ARTES_PATH', plugin_dir_path( __FILE__ ) );
-define( 'WPBR_ARTES_SLUG', 'meetup-artwork-generator' );
-define( 'WPBR_ARTES_SHORTCODE', 'meetup_artwork_generator' );
+define( 'WPBR_ARTES_SLUG', 'event-artwork-generator' );
+define( 'WPBR_ARTES_SHORTCODE', 'event_artwork_generator' );
+// Shortcode of versions before 1.5.0, still used by pages they created.
+define( 'WPBR_ARTES_OLD_SHORTCODE', 'meetup_artwork_generator' );
 
 require_once WPBR_ARTES_PATH . 'includes/i18n.php';
 require_once WPBR_ARTES_PATH . 'includes/cities.php';
@@ -39,7 +41,7 @@ function wpbr_artes_activate() {
 			array(
 				'post_type'    => 'page',
 				'post_status'  => 'publish',
-				'post_title'   => __( 'Meetup Artwork Generator', 'meetup-artwork-generator' ),
+				'post_title'   => __( 'Event Artwork Generator', 'event-artwork-generator' ),
 				'post_name'    => 'gerador-de-artes',
 				'post_content' => '<!-- wp:shortcode -->[' . WPBR_ARTES_SHORTCODE . ']<!-- /wp:shortcode -->',
 			)
@@ -99,7 +101,7 @@ function wpbr_artes_is_generator_view() {
 		return true;
 	}
 	$post = get_post();
-	return is_singular() && $post && has_shortcode( $post->post_content, WPBR_ARTES_SHORTCODE );
+	return is_singular() && $post && ( has_shortcode( $post->post_content, WPBR_ARTES_SHORTCODE ) || has_shortcode( $post->post_content, WPBR_ARTES_OLD_SHORTCODE ) );
 }
 
 /**
@@ -159,7 +161,8 @@ function wpbr_artes_enqueue_assets() {
 }
 
 /**
- * Shortcode: [meetup_artwork_generator]. Works on any page or post.
+ * Shortcode: [event_artwork_generator] (or the old [meetup_artwork_generator]).
+ * Works on any page or post.
  *
  * @return string
  */
@@ -170,6 +173,7 @@ function wpbr_artes_shortcode() {
 	return ob_get_clean();
 }
 add_shortcode( WPBR_ARTES_SHORTCODE, 'wpbr_artes_shortcode' );
+add_shortcode( WPBR_ARTES_OLD_SHORTCODE, 'wpbr_artes_shortcode' );
 
 /**
  * Adds an "Open generator" link on the Plugins screen.
@@ -180,7 +184,7 @@ add_shortcode( WPBR_ARTES_SHORTCODE, 'wpbr_artes_shortcode' );
 function wpbr_artes_action_links( $links ) {
 	$page_id = (int) get_option( 'wpbr_artes_page_id' );
 	if ( $page_id && get_post( $page_id ) ) {
-		array_unshift( $links, '<a href="' . esc_url( get_permalink( $page_id ) ) . '">' . esc_html__( 'Open generator', 'meetup-artwork-generator' ) . '</a>' );
+		array_unshift( $links, '<a href="' . esc_url( get_permalink( $page_id ) ) . '">' . esc_html__( 'Open generator', 'event-artwork-generator' ) . '</a>' );
 	}
 	return $links;
 }
@@ -195,50 +199,50 @@ function wpbr_artes_get_formats() {
 	$formats = array(
 		array(
 			'id'     => 'meetup',
-			'label'  => __( 'Meetup.com', 'meetup-artwork-generator' ),
-			'hint'   => __( 'Event cover', 'meetup-artwork-generator' ),
+			'label'  => __( 'Meetup.com', 'event-artwork-generator' ),
+			'hint'   => __( 'Event cover', 'event-artwork-generator' ),
 			'width'  => 1920,
 			'height' => 1080,
 		),
 		array(
 			'id'     => 'facebook-evento',
-			'label'  => __( 'Facebook', 'meetup-artwork-generator' ),
-			'hint'   => __( 'Event cover', 'meetup-artwork-generator' ),
+			'label'  => __( 'Facebook', 'event-artwork-generator' ),
+			'hint'   => __( 'Event cover', 'event-artwork-generator' ),
 			'width'  => 1920,
 			'height' => 1005,
 		),
 		array(
 			'id'     => 'link',
-			'label'  => __( 'Facebook / LinkedIn', 'meetup-artwork-generator' ),
-			'hint'   => __( 'Link post', 'meetup-artwork-generator' ),
+			'label'  => __( 'Facebook / LinkedIn', 'event-artwork-generator' ),
+			'hint'   => __( 'Link post', 'event-artwork-generator' ),
 			'width'  => 1200,
 			'height' => 630,
 		),
 		array(
 			'id'     => 'x',
-			'label'  => __( 'X (Twitter)', 'meetup-artwork-generator' ),
-			'hint'   => __( 'Image post', 'meetup-artwork-generator' ),
+			'label'  => __( 'X (Twitter)', 'event-artwork-generator' ),
+			'hint'   => __( 'Image post', 'event-artwork-generator' ),
 			'width'  => 1600,
 			'height' => 900,
 		),
 		array(
 			'id'     => 'quadrado',
-			'label'  => __( 'Square', 'meetup-artwork-generator' ),
-			'hint'   => __( 'Instagram, Facebook and WhatsApp', 'meetup-artwork-generator' ),
+			'label'  => __( 'Square', 'event-artwork-generator' ),
+			'hint'   => __( 'Instagram, Facebook and WhatsApp', 'event-artwork-generator' ),
 			'width'  => 1080,
 			'height' => 1080,
 		),
 		array(
 			'id'     => 'retrato',
-			'label'  => __( 'Portrait', 'meetup-artwork-generator' ),
-			'hint'   => __( 'Instagram and Facebook feed', 'meetup-artwork-generator' ),
+			'label'  => __( 'Portrait', 'event-artwork-generator' ),
+			'hint'   => __( 'Instagram and Facebook feed', 'event-artwork-generator' ),
 			'width'  => 1080,
 			'height' => 1350,
 		),
 		array(
 			'id'          => 'status',
-			'label'       => __( 'Status / Stories', 'meetup-artwork-generator' ),
-			'hint'        => __( 'WhatsApp and Instagram', 'meetup-artwork-generator' ),
+			'label'       => __( 'Status / Stories', 'event-artwork-generator' ),
+			'hint'        => __( 'WhatsApp and Instagram', 'event-artwork-generator' ),
 			'width'       => 1080,
 			'height'      => 1920,
 			'safe_top'    => 250,
