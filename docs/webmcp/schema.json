@@ -126,6 +126,16 @@
             "description": "Displayed timezone abbreviation; no time conversion.",
             "maxLength": 6
           },
+          "time2": {
+            "type": "string",
+            "description": "Optional second time HH:MM shown below the first, e.g. the same time in another timezone; empty hides it.",
+            "maxLength": 5
+          },
+          "tz2": {
+            "type": "string",
+            "description": "Timezone abbreviation for the second time; no time conversion.",
+            "maxLength": 6
+          },
           "title": {
             "type": "string",
             "description": "Meetup theme/title.",

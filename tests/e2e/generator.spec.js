@@ -21,13 +21,23 @@ test('saves text and restores it after reload', async ({ page }) => {
 });
 
 test('manual headers survive reload', async ({ page }) => {
-  test.fail(true, 'Known regression: issue #2');
   await page.getByLabel('Next to the logo, first line').fill('Custom community');
   await page.getByLabel('Next to the logo, second line').fill('Special edition');
   await expect.poll(async () => (await saved(page))?.auto?.subheader).toBe(false);
   await page.reload();
   await expect(page.getByLabel('Next to the logo, first line')).toHaveValue('Custom community', { timeout: 2000 });
   await expect(page.getByLabel('Next to the logo, second line')).toHaveValue('Special edition');
+});
+
+test('an emptied header line stays empty', async ({ page }) => {
+  const second = page.getByLabel('Next to the logo, second line');
+  await second.fill('');
+  await page.getByLabel('Footer highlight (optional)').fill('Free event');
+  await page.getByLabel('Edition number (optional)').fill('9');
+  await expect(second).toHaveValue('');
+  await expect.poll(async () => (await saved(page))?.subheader).toBe('');
+  await page.reload();
+  await expect(second).toHaveValue('');
 });
 
 test('migrates the old automatically generated title', async ({ page }) => {

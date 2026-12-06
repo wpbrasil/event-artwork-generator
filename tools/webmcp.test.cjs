@@ -18,6 +18,7 @@ function setup( modelContext ) {
 test( 'event patch validates all inputs before mutation and awaits rendering', async () => {
 	const s = setup();
 	assert.equal( ( await s.run( 'update_event', { title: 'Changed', time: '25:00' } ) ).code, 'INVALID_INPUT' );
+	assert.equal( ( await s.run( 'update_event', { title: 'Changed', time2: '7pm' } ) ).code, 'INVALID_INPUT' );
 	assert.equal( s.state.title, 'Original' );
 	assert.equal( ( await s.run( 'update_event', { title: 'Changed', date: '2026-02-30' } ) ).code, 'INVALID_INPUT' );
 	assert.equal( ( await s.run( 'update_event', { title: 'Changed', link: 'javascript:alert(1)' } ) ).code, 'INVALID_INPUT' );
