@@ -133,6 +133,12 @@ msgctxt "time zone abbreviation"
 msgid "TZ"
 msgstr ""
 
+msgid "Second time (optional)"
+msgstr ""
+
+msgid "The second time shows up below the first one, e.g. the same time in another time zone."
+msgstr ""
+
 msgid "Without date and time, the artwork shows the block editor toolbar."
 msgstr ""
 

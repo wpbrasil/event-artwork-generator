@@ -59,6 +59,8 @@
 			date: '',
 			time: '',
 			tz: 'BRT',
+			time2: '',
+			tz2: '',
 			title: '',
 			titleWeight: '400',
 			description: '',
@@ -71,6 +73,8 @@
 			theme: 'light',
 			format: config.formats.length ? config.formats[ 0 ].id : '',
 			auto: { header: true, subheader: true },
+			// Bump when saved data needs a one-time migration in load().
+			schema: 2,
 		};
 	}
 
@@ -82,8 +86,12 @@
 				if ( saved.auto && saved.auto.title ) {
 					saved.title = '';
 				}
-				// The header used to hold "Meetup Presencial"; it is now generated again.
-				return Object.assign( defaults(), saved, { auto: { header: true, subheader: true } } );
+				// Before schema 2 the header held "Meetup Presencial": generate both
+				// lines again once. After that, keep what the organizer typed.
+				const auto = ( saved.schema || 0 ) < 2 || ! saved.auto
+					? { header: true, subheader: true }
+					: { header: saved.auto.header !== false, subheader: saved.auto.subheader !== false };
+				return Object.assign( defaults(), saved, { auto, schema: 2 } );
 			}
 		} catch ( e ) {}
 		return defaults();
@@ -94,22 +102,29 @@
 
 	function save() {
 		clearTimeout( saveTimer );
-		saveTimer = setTimeout( () => {
-			try {
-				window.localStorage.setItem( STORAGE_KEY, JSON.stringify( state ) );
-			} catch ( e ) {
-				// Storage full: keep the texts, drop the images.
-				try {
-					const light = Object.assign( {}, state, {
-						watermark: '',
-						talks: state.talks.map( ( item ) => Object.assign( {}, item, { photo: '' } ) ),
-						sponsors: state.sponsors.map( ( item ) => Object.assign( {}, item, { logo: '' } ) ),
-					} );
-					window.localStorage.setItem( STORAGE_KEY, JSON.stringify( light ) );
-				} catch ( e2 ) {}
-			}
-		}, 300 );
+		saveTimer = setTimeout( saveNow, 300 );
 	}
+
+	function saveNow() {
+		clearTimeout( saveTimer );
+		saveTimer = null;
+		try {
+			window.localStorage.setItem( STORAGE_KEY, JSON.stringify( state ) );
+		} catch ( e ) {
+			// Storage full: keep the texts, drop the images.
+			try {
+				const light = Object.assign( {}, state, {
+					watermark: '',
+					talks: state.talks.map( ( item ) => Object.assign( {}, item, { photo: '' } ) ),
+					sponsors: state.sponsors.map( ( item ) => Object.assign( {}, item, { logo: '' } ) ),
+				} );
+				window.localStorage.setItem( STORAGE_KEY, JSON.stringify( light ) );
+			} catch ( e2 ) {}
+		}
+	}
+
+	// Write pending changes right away when the page is closed or reloaded.
+	window.addEventListener( 'pagehide', () => saveTimer && saveNow() );
 
 	const findCity = ( id ) => config.cities.find( ( c ) => c.id === id );
 	const normalize = ( text ) => String( text || '' ).normalize( 'NFD' ).replace( /[̀-ͯ]/g, '' ).trim().toLowerCase();
@@ -140,12 +155,13 @@
 	}
 
 	const AUTO = { header: communityName, subheader: autoSubheader };
+	// Fields the automatic lines are built from. Only these refill them.
+	const AUTO_SOURCES = [ 'cityQuery', 'edition', 'mode' ];
 
 	function applyAuto() {
 		Object.keys( AUTO ).forEach( ( field ) => {
-			if ( state.auto[ field ] || ! state[ field ] ) {
+			if ( state.auto[ field ] ) {
 				state[ field ] = AUTO[ field ]();
-				state.auto[ field ] = true;
 			}
 		} );
 	}
@@ -233,9 +249,12 @@
 			state[ field ] = el.type === 'checkbox' ? el.checked : el.value;
 		}
 		if ( AUTO[ field ] ) {
-			state.auto[ field ] = el.value.trim() === '';
+			// Typed by the organizer, even if left empty: never filled in again.
+			state.auto[ field ] = false;
 		} else {
-			applyAuto();
+			if ( AUTO_SOURCES.includes( field ) ) {
+				applyAuto();
+			}
 			syncFields();
 		}
 		changed();
@@ -525,6 +544,7 @@
 			subheader: state.subheader.trim(),
 			dateText: dateText( state.date ),
 			timeText: timeText( state.time, state.tz.trim().toUpperCase() ),
+			time2Text: state.time ? timeText( state.time2, state.tz2.trim().toUpperCase() ) : '',
 			title: state.title.trim() || t( 'titlePlaceholder' ),
 			titleWeight: state.titleWeight,
 			description: state.description.trim(),

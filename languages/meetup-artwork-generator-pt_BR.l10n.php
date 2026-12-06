@@ -44,6 +44,8 @@ return array(
 		'Time' => 'Horário',
 		'Time zone' => 'Fuso horário',
 		'time zone abbreviation' . "\4" . 'TZ' => 'Fuso',
+		'Second time (optional)' => 'Segundo horário (opcional)',
+		'The second time shows up below the first one, e.g. the same time in another time zone.' => 'O segundo horário aparece abaixo do primeiro, ex.: o mesmo horário em outro fuso.',
 		'Without date and time, the artwork shows the block editor toolbar.' => 'Sem data e horário, a arte mostra a barra de ferramentas do editor de blocos.',
 		'Meetup title (theme)' => 'Título do meetup (tema)',
 		'E.g.: Behind the scenes of WordPress projects' => 'Ex.: Bastidores de projetos com WordPress',

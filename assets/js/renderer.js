@@ -22,6 +22,7 @@
 			plusBg: '#1e1e1e',
 			plusFg: '#ffffff',
 			dots: [ 56, 88, 233 ],
+			dotsAlpha: 0.45,
 			shadow: [ 56, 88, 233 ],
 			shadowAlpha: [ 0.22, 0.08 ],
 			avatarBorder: '#1e1e1e',
@@ -39,6 +40,7 @@
 			plusBg: '#ffffff',
 			plusFg: '#1e1e1e',
 			dots: [ 123, 144, 255 ],
+			dotsAlpha: 0.4,
 			shadow: [ 123, 144, 255 ],
 			shadowAlpha: [ 0.3, 0.08 ],
 			avatarBorder: '#ffffff',
@@ -178,7 +180,25 @@
 		return lines;
 	}
 
-	function drawRichLine( ctx, pieces, x, baseline ) {
+	/**
+	 * Draws a line of styled pieces. With `halo` ({ color, width }), a
+	 * background-colored outline goes under the glyphs first, so the text
+	 * stays readable over the dots and the landmark.
+	 */
+	function drawRichLine( ctx, pieces, x, baseline, halo ) {
+		if ( halo ) {
+			let hx = x;
+			ctx.save();
+			ctx.strokeStyle = halo.color;
+			ctx.lineWidth = halo.width;
+			ctx.lineJoin = 'round';
+			pieces.forEach( ( piece ) => {
+				ctx.font = piece.font;
+				ctx.strokeText( piece.text, hx, baseline );
+				hx += piece.w;
+			} );
+			ctx.restore();
+		}
 		pieces.forEach( ( piece ) => {
 			ctx.font = piece.font;
 			ctx.fillStyle = piece.color;
@@ -215,17 +235,19 @@
 		ctx.fillStyle = theme.bg;
 		ctx.fillRect( 0, 0, W, H );
 
-		// Dot grid that fades in towards the bottom-right corner.
+		// Dot grid that fades in softly towards the bottom-right corner and
+		// never gets fully opaque, so it stays in the background.
 		const step = 67.5 * u;
-		const r = 3.6 * u;
+		const r = 3.2 * u;
 		ctx.fillStyle = `rgb(${ theme.dots.join( ',' ) })`;
 		for ( let y = H - 57 * u; y > 0; y -= step ) {
 			for ( let x = W - 57 * u; x > 0; x -= step ) {
-				const strength = ( ( x / W ) * 0.6 + ( y / H ) * 0.8 - 0.42 ) / 0.5;
+				const strength = Math.min( 1, ( ( x / W ) * 0.6 + ( y / H ) * 0.8 - 0.42 ) / 0.9 );
 				if ( strength <= 0 ) {
 					continue;
 				}
-				ctx.globalAlpha = Math.min( 1, strength );
+				// Ease in, so the edge of the fade is gradual.
+				ctx.globalAlpha = theme.dotsAlpha * strength * strength * ( 3 - 2 * strength );
 				ctx.beginPath();
 				ctx.arc( x, y, r, 0, Math.PI * 2 );
 				ctx.fill();
@@ -467,6 +489,10 @@
 				ctx.strokeStyle = theme.ink;
 				if ( item.icon ) {
 					ICONS[ item.icon ]( ctx, ix, y + ( h - item.w ) / 2, item.w, theme.box );
+				} else if ( item.sub ) {
+					ctx.font = item.font;
+					ctx.fillText( item.text, ix, y + h * 0.45 );
+					ctx.fillText( item.sub, ix, y + h * 0.8 );
 				} else if ( item.text ) {
 					ctx.font = item.font;
 					ctx.textBaseline = 'middle';
@@ -528,10 +554,20 @@
 		ctx.font = textFont;
 
 		if ( d.dateText || d.timeText ) {
-			[ [ 'calendar', d.dateText ], [ 'clock', d.timeText ] ].forEach( ( [ name, text ] ) => {
-				if ( text ) {
-					cells.push( { pad, items: [ { icon: name, w: icon }, { gap: h * 0.16 }, { text, font: textFont, w: ctx.measureText( text ).width } ] } );
+			[ [ 'calendar', d.dateText ], [ 'clock', d.timeText, d.time2Text ] ].forEach( ( [ name, text, sub ] ) => {
+				if ( ! text ) {
+					return;
 				}
+				let item = { text, font: textFont, w: ctx.measureText( text ).width };
+				if ( sub ) {
+					// Second time stacked below the first, same style, a bit smaller to fit.
+					const lineFont = font( 600, h * 0.3, SANS );
+					ctx.font = lineFont;
+					const w = Math.max( ctx.measureText( text ).width, ctx.measureText( sub ).width );
+					ctx.font = textFont;
+					item = { text, font: lineFont, sub, w };
+				}
+				cells.push( { pad, items: [ { icon: name, w: icon }, { gap: h * 0.16 }, item ] } );
 			} );
 			return cells;
 		}
@@ -565,6 +601,21 @@
 			}
 			size *= 0.92;
 		} while ( true );
+
+		// A title that just misses one line fewer ("Novidades do / WordPress 7.2")
+		// shrinks a little (up to 20%) to save that line.
+		if ( lines.length > 1 ) {
+			for ( let smaller = size * 0.97; smaller >= size * 0.8; smaller *= 0.97 ) {
+				ctx.font = font( weight, smaller, SANS );
+				const fewer = wrapText( ctx, d.title, maxW );
+				if ( fewer.length < lines.length && widest( ctx, fewer ) <= maxW ) {
+					size = smaller;
+					lines = fewer;
+					break;
+				}
+			}
+			ctx.font = font( weight, size, SANS );
+		}
 
 		// Avoid a lonely short word ("Parte / 2") on the last line.
 		const last = lines.length - 1;
@@ -720,13 +771,22 @@
 		return blocks;
 	}
 
+	const haloFor = ( size, theme ) => ( { color: theme.bg, width: size * 0.35 } );
+
+	/**
+	 * Room the footer highlight takes (see extraBlocks). When it is empty the
+	 * layouts still keep this room free, so the title and texts get the same
+	 * size with or without it instead of growing into the space.
+	 */
+	const highlightRoom = ( d, lh ) => ( d.highlight ? 0 : 2.1 * lh );
+
 	function drawTextBlock( ctx, block, x, y, size, theme ) {
 		if ( block.icon ) {
 			ctx.fillStyle = theme.ink;
 			const s = size * 0.8;
 			ICONS[ block.icon ]( ctx, x, y + ( block.lh - s ) / 2, s, theme.bg );
 		}
-		block.lines.forEach( ( line, i ) => drawRichLine( ctx, line, x + block.indent, y + i * block.lh + block.lh * 0.74 ) );
+		block.lines.forEach( ( line, i ) => drawRichLine( ctx, line, x + block.indent, y + i * block.lh + block.lh * 0.74, haloFor( size, theme ) ) );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -807,7 +867,7 @@
 
 		return {
 			ops,
-			overflow: contentBottom > limit,
+			overflow: contentBottom + highlightRoom( d, lh ) > limit,
 			landmark: { maxW: W * 0.42, maxH: H * 0.4, right: 30 * u },
 		};
 	}
@@ -871,7 +931,7 @@
 						drawAvatar( ctx, talk.photo, talk.speaker, M + avatar / 2, y + h / 2, avatar, theme );
 					}
 					const ty = y + ( h - textH ) / 2;
-					all.forEach( ( line, i ) => drawRichLine( ctx, line, textX, ty + i * lh + lh * 0.74 ) );
+					all.forEach( ( line, i ) => drawRichLine( ctx, line, textX, ty + i * lh + lh * 0.74, haloFor( size, theme ) ) );
 				},
 			} );
 			first = false;
@@ -898,7 +958,7 @@
 
 		return {
 			ops,
-			overflow: free < 0,
+			overflow: free < highlightRoom( d, lh ),
 			landmark: { maxW: W * 0.78, maxH: H * 0.3, right: 0 },
 		};
 	}
@@ -910,7 +970,7 @@
 	/**
 	 * Renders `data` onto `canvas` at the format's full resolution.
 	 *
-	 * data: { theme, header, subheader, dateText, timeText, title, titleWeight,
+	 * data: { theme, header, subheader, dateText, timeText, time2Text, title, titleWeight,
 	 *         description, venue, highlight,
 	 *         talks: [{ title, speaker, photo: Image|null }],
 	 *         sponsors: [{ name, logo: Image|null }], landmark: Image|null }
