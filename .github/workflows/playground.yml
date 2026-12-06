@@ -29,7 +29,7 @@ jobs:
         run: |
           out="$RUNNER_TEMP/playground"
           mkdir -p "$out"
-          cp dist/meetup-artwork-generator.zip playground/blueprint.json "$out/"
+          cp dist/event-artwork-generator.zip playground/blueprint.json "$out/"
           cat > "$out/README.md" <<EOF
           # Playground build
 

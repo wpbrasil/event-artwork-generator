@@ -294,3 +294,15 @@ test('a single long word in the description is not reported as overflow', async 
   });
   expect(result).toEqual({ overflow: false, overflowX: false });
 });
+
+test('translations load with the plugin text domain', async ({ page }) => {
+  await page.goto(`${site.serverUrl}/?wpbr_lang=pt_BR`);
+  await expect(page.getByLabel('Cidade')).toBeVisible();
+  await expect(page.locator('#wpbr-size')).not.toBeEmpty();
+});
+
+test('pages with the old shortcode still show the generator', async ({ page }) => {
+  await page.goto(`${site.serverUrl}/legacy-shortcode/?wpbr_lang=en_US`);
+  await expect(page.locator('#wpbr-artes-form')).toBeVisible();
+  await expect(page.locator('#wpbr-size')).not.toBeEmpty();
+});

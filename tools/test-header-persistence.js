@@ -15,20 +15,20 @@ const { chromium } = require( 'playwright' );
 
 const root = path.resolve( __dirname, '..' );
 const key = 'wpbr-artes-state-v1';
-const plugin = 'meetup-artwork-generator/meetup-artwork-generator.php';
+const plugin = 'event-artwork-generator/event-artwork-generator.php';
 
 async function main() {
 	const dir = await mkdtemp( path.join( tmpdir(), 'meetup-headers-' ) );
 	let server;
 	let browser;
 	try {
-		for ( const file of [ 'meetup-artwork-generator.php', 'includes', 'templates', 'assets', 'languages' ] ) {
+		for ( const file of [ 'event-artwork-generator.php', 'includes', 'templates', 'assets', 'languages' ] ) {
 			await cp( path.join( root, file ), path.join( dir, file ), { recursive: true } );
 		}
 		server = await runCLI( {
 			command: 'server', port: 0, workers: 1,
 			wp: process.env.WP_VERSION || '6.5.14', php: process.env.PHP_VERSION || '7.4',
-			'mount-before-install': [ { hostPath: dir, vfsPath: '/wordpress/wp-content/plugins/meetup-artwork-generator' } ],
+			'mount-before-install': [ { hostPath: dir, vfsPath: '/wordpress/wp-content/plugins/event-artwork-generator' } ],
 			blueprint: { steps: [ { step: 'activatePlugin', pluginPath: plugin } ] },
 		} );
 		const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;

@@ -18,7 +18,7 @@ jobs:
       - name: Verify release archive excludes development files
         run: |
           tools/build-playground-bundle.sh
-          if unzip -Z1 dist/meetup-artwork-generator.zip | grep -E '(^|/)(node_modules|tests|playwright-report|test-results)(/|$)|(^|/)(package(-lock)?\.json|playwright\.config\.js)$'; then
+          if unzip -Z1 dist/event-artwork-generator.zip | grep -E '(^|/)(node_modules|tests|playwright-report|test-results)(/|$)|(^|/)(package(-lock)?\.json|playwright\.config\.js)$'; then
             echo 'Development files found in release archive' >&2
             exit 1
           fi

@@ -4,24 +4,26 @@ const { tmpdir } = require('node:os');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '../..');
-const pluginPath = 'meetup-artwork-generator/meetup-artwork-generator.php';
+const pluginPath = 'event-artwork-generator/event-artwork-generator.php';
 
 async function startPlayground() {
-  const dir = await mkdtemp(path.join(tmpdir(), 'meetup-artwork-e2e-'));
+  const dir = await mkdtemp(path.join(tmpdir(), 'event-artwork-e2e-'));
   try {
-    for (const file of ['meetup-artwork-generator.php', 'includes', 'templates', 'assets', 'languages']) {
+    for (const file of ['event-artwork-generator.php', 'includes', 'templates', 'assets', 'languages']) {
       await cp(path.join(root, file), path.join(dir, file), { recursive: true });
     }
     const server = await runCLI({
       command: 'server', port: 0, workers: 1,
       wp: process.env.WP_VERSION || '6.5.14', php: process.env.PHP_VERSION || '7.4',
-      'mount-before-install': [{ hostPath: dir, vfsPath: '/wordpress/wp-content/plugins/meetup-artwork-generator' }],
+      'mount-before-install': [{ hostPath: dir, vfsPath: '/wordpress/wp-content/plugins/event-artwork-generator' }],
       blueprint: { steps: [
         { step: 'runPHP', code: `<?php
           require '/wordpress/wp-load.php';
           $page = wp_insert_post(array('post_title' => 'Original front page', 'post_status' => 'publish', 'post_type' => 'page'));
           update_option('show_on_front', 'page');
           update_option('page_on_front', $page);
+          // A page made by versions before the rename, with the old shortcode.
+          wp_insert_post(array('post_title' => 'Legacy shortcode', 'post_name' => 'legacy-shortcode', 'post_status' => 'publish', 'post_type' => 'page', 'post_content' => '[meetup_artwork_generator]'));
         ` },
         { step: 'activatePlugin', pluginPath },
       ] },
