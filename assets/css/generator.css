@@ -294,6 +294,10 @@ body.wpbr-artes-page {
 	gap: 12px;
 }
 
+.wpbr-field-row--secondary .wpbr-field:first-child {
+	grid-column: 2;
+}
+
 .wpbr-field-row abbr {
 	text-decoration: none;
 }

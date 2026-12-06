@@ -96,7 +96,17 @@ function wpbr_artes_render_generator() {
 							<input type="text" id="wpbr-tz" data-field="tz" maxlength="6" placeholder="BRT" autocapitalize="characters" spellcheck="false">
 						</div>
 					</div>
-					<p class="wpbr-help wpbr-field-hint"><?php esc_html_e( 'Without date and time, the artwork shows the block editor toolbar.', 'meetup-artwork-generator' ); ?></p>
+					<div class="wpbr-field-row wpbr-field-row--secondary">
+						<div class="wpbr-field">
+							<label for="wpbr-time2"><?php esc_html_e( 'Second time (optional)', 'meetup-artwork-generator' ); ?></label>
+							<input type="time" id="wpbr-time2" data-field="time2">
+						</div>
+						<div class="wpbr-field">
+							<label for="wpbr-tz2"><abbr title="<?php esc_attr_e( 'Time zone', 'meetup-artwork-generator' ); ?>"><?php echo esc_html_x( 'TZ', 'time zone abbreviation', 'meetup-artwork-generator' ); ?></abbr></label>
+							<input type="text" id="wpbr-tz2" data-field="tz2" maxlength="6" placeholder="UTC" autocapitalize="characters" spellcheck="false">
+						</div>
+					</div>
+					<p class="wpbr-help wpbr-field-hint"><?php esc_html_e( 'The second time shows up below the first one, e.g. the same time in another time zone.', 'meetup-artwork-generator' ); ?> <?php esc_html_e( 'Without date and time, the artwork shows the block editor toolbar.', 'meetup-artwork-generator' ); ?></p>
 
 					<div class="wpbr-field">
 						<label for="wpbr-title"><?php esc_html_e( 'Meetup title (theme)', 'meetup-artwork-generator' ); ?></label>

@@ -44,6 +44,8 @@ return array(
 		'Time' => 'Hora',
 		'Time zone' => 'Zona horaria',
 		'time zone abbreviation' . "\4" . 'TZ' => 'Zona',
+		'Second time (optional)' => 'Segunda hora (opcional)',
+		'The second time shows up below the first one, e.g. the same time in another time zone.' => 'La segunda hora aparece debajo de la primera, ej.: la misma hora en otra zona horaria.',
 		'Without date and time, the artwork shows the block editor toolbar.' => 'Sin fecha ni hora, el arte muestra la barra de herramientas del editor de bloques.',
 		'Meetup title (theme)' => 'Título del meetup (tema)',
 		'E.g.: Behind the scenes of WordPress projects' => 'Ej.: Detrás de escena de proyectos con WordPress',

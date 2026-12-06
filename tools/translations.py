@@ -233,6 +233,8 @@ T[('E.g.: Ana Souza', None)] = ('Ex.: Ana Souza', 'Ej.: Ana Souza')
 T[('E.g.: Example Agency', None)] = ('Ex.: Agência Exemplo', 'Ej.: Agencia Ejemplo')
 T[('Time zone', None)] = ('Fuso horário', 'Zona horaria')
 T[('TZ', 'time zone abbreviation')] = ('Fuso', 'Zona')
+T[('Second time (optional)', None)] = ('Segundo horário (opcional)', 'Segunda hora (opcional)')
+T[('The second time shows up below the first one, e.g. the same time in another time zone.', None)] = ('O segundo horário aparece abaixo do primeiro, ex.: o mesmo horário em outro fuso.', 'La segunda hora aparece debajo de la primera, ej.: la misma hora en otra zona horaria.')
 
 
 def php_string(s):
