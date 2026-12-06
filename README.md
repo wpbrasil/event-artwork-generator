@@ -1,6 +1,6 @@
 # Meetup Artwork Generator
 
-[![Open in WordPress Playground](https://img.shields.io/badge/Open%20in-WordPress%20Playground-3858e9?logo=wordpress&logoColor=white)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/caiohferreiradev/meetup-artwork-generator/main/playground/blueprint.json)
+[![Open in WordPress Playground](https://img.shields.io/badge/Open%20in-WordPress%20Playground-3858e9?logo=wordpress&logoColor=white)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/wpbrasil/event-artwork-generator/playground/blueprint.json)
 
 Standardized artwork and announcement texts for WordPress community meetups, ready for Meetup.com, Facebook, Instagram, LinkedIn, X and WhatsApp. Made by and for the WordPress community in Brazil, usable anywhere.
 
@@ -17,7 +17,7 @@ tools/build-playground-bundle.sh
 npx @wp-playground/cli server --blueprint=dist/meetup-artwork-generator-playground.zip
 ```
 
-Or install the plugin on any WordPress 6.5+ site: download the zip from [Releases](https://github.com/caiohferreiradev/meetup-artwork-generator/releases) and upload it in **Plugins → Add New → Upload Plugin**. On activation the generator becomes the front page; deactivating restores the previous one.
+Or install the plugin on any WordPress 6.5+ site: download the zip from [Releases](https://github.com/wpbrasil/event-artwork-generator/releases) and upload it in **Plugins → Add New → Upload Plugin**. On activation the generator becomes the front page; deactivating restores the previous one.
 
 ## What organizers get
 

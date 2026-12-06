@@ -40,7 +40,7 @@ The landmark list covers Brazilian WordPress communities. Any city can be typed 
 
 No installation needed, it runs in the browser:
 
-`https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/caiohferreiradev/meetup-artwork-generator/main/playground/blueprint.json`
+`https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/wpbrasil/event-artwork-generator/playground/blueprint.json`
 
 To run it on your own computer without depending on GitHub, build the bundle with `tools/build-playground-bundle.sh` and run:
 
@@ -97,6 +97,7 @@ Source strings are in English. Translations live in `languages/*.l10n.php` (Word
 * WebMCP support: browser agents can edit the event, talks, sponsors and artwork, download PNGs and read the announcement texts.
 * Automated tests: Playwright and WordPress Playground end-to-end tests, syntax checks and a GitHub Actions workflow.
 * `tools/serve-playground.sh` serves a local Playground on a fixed port.
+* The "Open in WordPress Playground" link works again: it installs a zip built on every push to main (published to the `playground` branch) instead of fetching the repository through git.
 
 = 1.4.0 =
 * The top left of the artwork shows the WordPress logo with two lines and no box: the community name and the edition and event type (e.g. "#18 In person"). Both are filled in automatically and editable.

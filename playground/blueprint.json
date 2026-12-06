@@ -4,7 +4,10 @@
 		"title": "Meetup Artwork Generator",
 		"author": "WordPress Brasil community",
 		"description": "A WordPress site whose front page generates meetup artwork and announcement texts for Meetup.com, Facebook, Instagram, LinkedIn, X and WhatsApp. Available in Portuguese, English and Spanish.",
-		"categories": [ "Community", "Events" ]
+		"categories": [
+			"Community",
+			"Events"
+		]
 	},
 	"landingPage": "/",
 	"preferredVersions": {
@@ -18,11 +21,8 @@
 		{
 			"step": "installPlugin",
 			"pluginData": {
-				"resource": "git:directory",
-				"url": "https://github.com/caiohferreiradev/meetup-artwork-generator",
-				"ref": "main",
-				"refType": "branch",
-				"path": "/"
+				"resource": "url",
+				"url": "https://raw.githubusercontent.com/wpbrasil/event-artwork-generator/playground/meetup-artwork-generator.zip"
 			},
 			"options": {
 				"activate": true,

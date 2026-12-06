@@ -8,7 +8,9 @@
 set -euo pipefail
 
 PLUGIN_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-SLUG="$(basename "$PLUGIN_DIR")"
+# Fixed folder name inside the zip: the checkout may be called otherwise
+# (event-artwork-generator on GitHub Actions).
+SLUG="meetup-artwork-generator"
 DIST="$PLUGIN_DIR/dist"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -23,7 +25,8 @@ while IFS= read -r line; do
 	EXCLUDES+=( -x "$SLUG/$pattern" -x "$SLUG/$pattern/*" -x "*/$pattern" )
 done < "$PLUGIN_DIR/.distignore"
 EXCLUDES+=( -x "$SLUG/dist/*" )
-( cd "$PLUGIN_DIR/.." && zip -rq "$WORK/$SLUG.zip" "$SLUG" "${EXCLUDES[@]}" )
+ln -s "$PLUGIN_DIR" "$WORK/$SLUG"
+( cd "$WORK" && zip -rq "$WORK/$SLUG.zip" "$SLUG" "${EXCLUDES[@]}" )
 cp "$WORK/$SLUG.zip" "$DIST/$SLUG.zip"
 
 # 2. Bundle: same blueprint, but the plugin comes from inside the bundle.
