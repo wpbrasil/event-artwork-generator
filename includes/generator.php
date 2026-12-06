@@ -20,6 +20,8 @@ function wpbr_artes_render_generator() {
 			<p class="wpbr-notice"><?php esc_html_e( 'The generator needs JavaScript enabled in your browser.', 'meetup-artwork-generator' ); ?></p>
 		</noscript>
 
+		<div class="wpbr-notice wpbr-artes__notice" id="wpbr-notice" role="status" aria-live="polite" hidden></div>
+
 		<div class="wpbr-artes__layout">
 			<form class="wpbr-artes__form" id="wpbr-artes-form" autocomplete="off" onsubmit="return false;">
 

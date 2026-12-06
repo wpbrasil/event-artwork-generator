@@ -146,6 +146,18 @@ body.wpbr-artes-page {
 	background: #fff;
 }
 
+.wpbr-artes__notice {
+	margin: 0 0 16px;
+}
+
+.wpbr-artes__notice p {
+	margin: 0;
+}
+
+.wpbr-artes__notice p + p {
+	margin-top: 8px;
+}
+
 .wpbr-artes__layout {
 	display: grid;
 	grid-template-columns: minmax(340px, 480px) minmax(0, 1fr);

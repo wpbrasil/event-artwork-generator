@@ -194,6 +194,21 @@ function wpbr_artes_js_strings() {
 		'sponsorLabel'       => __( 'Supporter %d', 'meetup-artwork-generator' ),
 		'imageError'         => __( 'This image could not be opened. Try a JPG or PNG file.', 'meetup-artwork-generator' ),
 		'tooLong'            => __( 'The text is too long for this format; try shortening the title or the description.', 'meetup-artwork-generator' ),
+		/* translators: %d: talk number. */
+		'uploadPhoto'        => __( 'Upload photo for talk %d', 'meetup-artwork-generator' ),
+		/* translators: %d: talk number. */
+		'changePhoto'        => __( 'Change photo for talk %d', 'meetup-artwork-generator' ),
+		/* translators: %d: supporter number. */
+		'uploadLogo'         => __( 'Upload logo for supporter %d', 'meetup-artwork-generator' ),
+		/* translators: %d: supporter number. */
+		'changeLogo'         => __( 'Change logo for supporter %d', 'meetup-artwork-generator' ),
+		'unsavedAll'         => __( 'This browser is not saving your draft (its storage is full or blocked). Everything you filled in will be lost when you leave or reload this page, so download the artwork first.', 'meetup-artwork-generator' ),
+		/* translators: %s: list of images, e.g. "speaker photos and supporter logos". */
+		'unsavedImages'      => __( 'This browser has no room to save the images. Your texts are saved, but the %s will be lost when you leave or reload this page, so download the artwork first.', 'meetup-artwork-generator' ),
+		'lostPhotos'         => __( 'speaker photos', 'meetup-artwork-generator' ),
+		'lostLogos'          => __( 'supporter logos', 'meetup-artwork-generator' ),
+		'lostWatermark'      => __( 'background image', 'meetup-artwork-generator' ),
+		'draftRecovered'     => __( 'Part of your saved draft could not be read and was reset. Check the form before downloading.', 'meetup-artwork-generator' ),
 		'resetConfirm'       => __( 'Erase everything you filled in and start a new artwork?', 'meetup-artwork-generator' ),
 		'copied'             => __( 'Text copied!', 'meetup-artwork-generator' ),
 		'copyFailed'         => __( 'Could not copy automatically. The text is selected: press Ctrl+C (or Cmd+C).', 'meetup-artwork-generator' ),

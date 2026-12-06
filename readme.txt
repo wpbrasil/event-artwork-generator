@@ -87,6 +87,11 @@ Source strings are in English. Translations live in `languages/*.l10n.php` (Word
 * The two lines next to the logo keep what the organizer typed, including when left empty, and no longer change when unrelated fields are edited.
 * Custom header lines survive a reload, and drafts saved by older versions are migrated correctly.
 * Changes are saved right away when the page is closed or reloaded.
+* When the browser runs out of room for the images, they are kept in IndexedDB instead of being dropped. If even that fails, a persistent notice says exactly which images (or the whole draft) will be lost, and the browser asks before leaving the page.
+* A damaged saved draft no longer breaks the generator: valid fields are kept, the rest is reset, and a notice says so.
+* Many speakers no longer break the artwork: in landscape formats the photos wrap into rows, and the "too long" warning appears when they don't fit.
+* Long words and URLs wrap at the edge instead of being cut off, and text past the side edge counts as overflow.
+* The photo and logo buttons keep an accessible name after an image is uploaded, e.g. "Change photo for talk 1".
 * The X text includes the time zone for online events.
 * Invalid language parameters in the URL or cookie no longer cause a fatal error.
 * WebMCP support: browser agents can edit the event, talks, sponsors and artwork, download PNGs and read the announcement texts.

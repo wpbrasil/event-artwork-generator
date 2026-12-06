@@ -236,6 +236,23 @@ T[('TZ', 'time zone abbreviation')] = ('Fuso', 'Zona')
 T[('Second time (optional)', None)] = ('Segundo horário (opcional)', 'Segunda hora (opcional)')
 T[('The second time shows up below the first one, e.g. the same time in another time zone.', None)] = ('O segundo horário aparece abaixo do primeiro, ex.: o mesmo horário em outro fuso.', 'La segunda hora aparece debajo de la primera, ej.: la misma hora en otra zona horaria.')
 
+T[('Upload photo for talk %d', None)] = ('Enviar foto da palestra %d', 'Subir foto de la charla %d')
+T[('Change photo for talk %d', None)] = ('Trocar foto da palestra %d', 'Cambiar foto de la charla %d')
+T[('Upload logo for supporter %d', None)] = ('Enviar logo do apoiador %d', 'Subir logo de Apoyo %d')
+T[('Change logo for supporter %d', None)] = ('Trocar logo do apoiador %d', 'Cambiar logo de Apoyo %d')
+T[('This browser is not saving your draft (its storage is full or blocked). Everything you filled in will be lost when you leave or reload this page, so download the artwork first.', None)] = (
+    'Este navegador não está salvando seu rascunho (o armazenamento está cheio ou bloqueado). Tudo o que você preencheu será perdido ao sair ou recarregar esta página, então baixe a arte antes.',
+    'Este navegador no está guardando tu borrador (el almacenamiento está lleno o bloqueado). Todo lo que completaste se perderá al salir o recargar esta página, así que descarga el arte antes.')
+T[('This browser has no room to save the images. Your texts are saved, but the %s will be lost when you leave or reload this page, so download the artwork first.', None)] = (
+    'Este navegador não tem espaço para salvar as imagens. Seus textos estão salvos, mas isto será perdido ao sair ou recarregar esta página: %s. Baixe a arte antes.',
+    'Este navegador no tiene espacio para guardar las imágenes. Tus textos están guardados, pero esto se perderá al salir o recargar esta página: %s. Descarga el arte antes.')
+T[('speaker photos', None)] = ('fotos das pessoas palestrantes', 'fotos de las personas ponentes')
+T[('supporter logos', None)] = ('logos dos apoiadores', 'logos de los patrocinadores')
+T[('background image', None)] = ('imagem de fundo', 'imagen de fondo')
+T[('Part of your saved draft could not be read and was reset. Check the form before downloading.', None)] = (
+    'Parte do seu rascunho salvo não pôde ser lida e foi redefinida. Confira o formulário antes de baixar.',
+    'Parte de tu borrador guardado no se pudo leer y se restableció. Revisa el formulario antes de descargar.')
+
 
 def php_string(s):
     return "'" + s.replace('\\', '\\\\').replace("'", "\\'") + "'"

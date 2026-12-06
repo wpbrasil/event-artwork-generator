@@ -78,37 +78,233 @@
 		};
 	}
 
-	function load() {
-		try {
-			const saved = JSON.parse( window.localStorage.getItem( STORAGE_KEY ) || 'null' );
-			if ( saved && typeof saved === 'object' ) {
-				const auto = saved.auto && typeof saved.auto === 'object' ? saved.auto : {};
-				const needsMigration = typeof saved.version !== 'number' || saved.version < STATE_VERSION;
-				// Earlier versions filled the title with the community name.
-				if ( needsMigration && auto.title === true ) {
-					saved.title = '';
-				}
-				// Flag from an interim version, replaced by `version`.
-				delete saved.schema;
-				const legacyHeader = needsMigration && ! Object.prototype.hasOwnProperty.call( saved, 'subheader' );
-				if ( legacyHeader && auto.header === false && typeof saved.header === 'string' ) {
-					// The old header described the event type, now the second line.
-					saved.subheader = saved.header;
-				}
-				return Object.assign( defaults(), saved, {
-					version: needsMigration ? STATE_VERSION : saved.version,
-					auto: {
-						header: legacyHeader ? true : auto.header !== false,
-						subheader: legacyHeader ? auto.header !== false : auto.subheader !== false,
-					},
-				} );
+	// Allowed values for fields with a fixed set of choices.
+	const CHOICES = { mode: [ 'presencial', 'online' ], theme: [ 'light', 'dark' ], titleWeight: [ '400', '700' ] };
+	const ITEM_KEYS = { talks: [ 'title', 'speaker', 'photo' ], sponsors: [ 'name', 'logo' ] };
+
+	// Set by load() and shown once the page is ready.
+	let recovered = false;
+	// Token of the images kept in IndexedDB for the saved draft, if any.
+	let savedImagesToken = '';
+
+	/**
+	 * Builds a clean state from saved data, field by field: valid values are
+	 * kept, missing ones get defaults, and anything of the wrong type or
+	 * shape is dropped (and `recovered` is set so the organizer is told).
+	 */
+	function sanitizeState( saved ) {
+		const clean = defaults();
+		Object.keys( clean ).forEach( ( key ) => {
+			if ( ! Object.prototype.hasOwnProperty.call( saved, key ) ) {
+				return;
 			}
-		} catch ( e ) {}
-		return defaults();
+			const value = saved[ key ];
+			const fallback = clean[ key ];
+			if ( ITEM_KEYS[ key ] ) {
+				if ( ! Array.isArray( value ) ) {
+					recovered = true;
+					return;
+				}
+				clean[ key ] = value
+					.filter( ( item ) => {
+						const ok = item && typeof item === 'object' && ! Array.isArray( item );
+						recovered = recovered || ! ok;
+						return ok;
+					} )
+					.map( ( item ) =>
+						Object.fromEntries(
+							ITEM_KEYS[ key ].map( ( field ) => {
+								const ok = typeof item[ field ] === 'string';
+								recovered = recovered || ( ! ok && item[ field ] !== undefined );
+								return [ field, ok ? item[ field ] : '' ];
+							} )
+						)
+					);
+			} else if ( key === 'auto' ) {
+				if ( value && typeof value === 'object' ) {
+					clean.auto = { header: value.header !== false, subheader: value.subheader !== false };
+				}
+			} else if ( CHOICES[ key ] ) {
+				if ( CHOICES[ key ].includes( String( value ) ) ) {
+					clean[ key ] = String( value );
+				} else {
+					recovered = true;
+				}
+			} else if ( typeof value === typeof fallback ) {
+				clean[ key ] = value;
+			} else if ( typeof fallback === 'string' && typeof value === 'number' ) {
+				clean[ key ] = String( value );
+			} else {
+				recovered = true;
+			}
+		} );
+		return clean;
 	}
+
+	function load() {
+		let raw = null;
+		try {
+			raw = window.localStorage.getItem( STORAGE_KEY );
+		} catch ( e ) {
+			return defaults();
+		}
+		if ( ! raw ) {
+			return defaults();
+		}
+		let saved;
+		try {
+			saved = JSON.parse( raw );
+		} catch ( e ) {
+			recovered = true;
+			return defaults();
+		}
+		if ( ! saved || typeof saved !== 'object' || Array.isArray( saved ) ) {
+			recovered = true;
+			return defaults();
+		}
+		const auto = saved.auto && typeof saved.auto === 'object' ? saved.auto : {};
+		const needsMigration = typeof saved.version !== 'number' || saved.version < STATE_VERSION;
+		// Earlier versions filled the title with the community name.
+		if ( needsMigration && auto.title === true ) {
+			saved.title = '';
+		}
+		const legacyHeader = needsMigration && ! Object.prototype.hasOwnProperty.call( saved, 'subheader' );
+		if ( legacyHeader && auto.header === false && typeof saved.header === 'string' ) {
+			// The old header described the event type, now the second line.
+			saved.subheader = saved.header;
+		}
+		savedImagesToken = typeof saved.imagesToken === 'string' ? saved.imagesToken : '';
+		return Object.assign( sanitizeState( saved ), {
+			version: STATE_VERSION,
+			auto: {
+				header: legacyHeader ? true : auto.header !== false,
+				subheader: legacyHeader ? auto.header !== false : auto.subheader !== false,
+			},
+		} );
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Images in IndexedDB                                                 */
+	/* ------------------------------------------------------------------ */
+
+	// When localStorage is too small for the images, they go to IndexedDB
+	// (much larger quota) and the texts stay in localStorage with a token
+	// pointing at them.
+	const imageStore = {
+		open() {
+			return new Promise( ( resolve, reject ) => {
+				const request = window.indexedDB.open( 'wpbr-artes', 1 );
+				request.onupgradeneeded = () => request.result.createObjectStore( 'drafts' );
+				request.onsuccess = () => resolve( request.result );
+				request.onerror = () => reject( request.error );
+			} );
+		},
+		async run( mode, action ) {
+			const db = await this.open();
+			return new Promise( ( resolve, reject ) => {
+				const tx = db.transaction( 'drafts', mode );
+				const request = action( tx.objectStore( 'drafts' ) );
+				tx.oncomplete = () => {
+					db.close();
+					resolve( request.result );
+				};
+				tx.onerror = tx.onabort = () => {
+					db.close();
+					reject( tx.error );
+				};
+			} );
+		},
+		get: () => imageStore.run( 'readonly', ( store ) => store.get( 'images' ) ),
+		put: ( value ) => imageStore.run( 'readwrite', ( store ) => store.put( value, 'images' ) ),
+		clear: () => imageStore.run( 'readwrite', ( store ) => store.delete( 'images' ) ),
+	};
+
+	const imagesOf = ( source ) => ( {
+		watermark: source.watermark,
+		photos: source.talks.map( ( item ) => item.photo ),
+		logos: source.sponsors.map( ( item ) => item.logo ),
+	} );
+
+	/** Puts back images kept in IndexedDB by an earlier visit. */
+	async function restoreImages() {
+		if ( ! savedImagesToken ) {
+			return;
+		}
+		try {
+			const record = await imageStore.get();
+			if ( ! record || record.token !== savedImagesToken ) {
+				return;
+			}
+			const text = ( value ) => ( typeof value === 'string' ? value : '' );
+			state.watermark = state.watermark || text( record.watermark );
+			state.talks.forEach( ( item, i ) => ( item.photo = item.photo || text( ( record.photos || [] )[ i ] ) ) );
+			state.sponsors.forEach( ( item, i ) => ( item.logo = item.logo || text( ( record.logos || [] )[ i ] ) ) );
+			usingImageStore = true;
+			showPreview( watermarkButton, state.watermark );
+			renderList( 'talks' );
+			renderList( 'sponsors' );
+			changed( false );
+		} catch ( e ) {}
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Notices                                                             */
+	/* ------------------------------------------------------------------ */
+
+	/** Lists the images that would be lost, e.g. "speaker photos and the custom image". */
+	function imageList() {
+		const parts = [];
+		if ( state.talks.some( ( item ) => item.photo ) ) {
+			parts.push( t( 'lostPhotos' ) );
+		}
+		if ( state.sponsors.some( ( item ) => item.logo ) ) {
+			parts.push( t( 'lostLogos' ) );
+		}
+		if ( state.watermark ) {
+			parts.push( t( 'lostWatermark' ) );
+		}
+		try {
+			return new Intl.ListFormat( LOCALE, { type: 'conjunction' } ).format( parts );
+		} catch ( e ) {
+			return parts.join( ', ' );
+		}
+	}
+
+	/** Persistent notices: draft recovery and anything that is not saved. */
+	function showNotices() {
+		const box = $( '#wpbr-notice' );
+		if ( ! box ) {
+			return;
+		}
+		const messages = [];
+		if ( unsaved === 'all' ) {
+			messages.push( t( 'unsavedAll' ) );
+		} else if ( unsaved === 'images' ) {
+			messages.push( t( 'unsavedImages', imageList() ) );
+		}
+		if ( recovered ) {
+			messages.push( t( 'draftRecovered' ) );
+		}
+		box.replaceChildren( ...messages.map( ( text ) => Object.assign( document.createElement( 'p' ), { textContent: text } ) ) );
+		box.hidden = ! messages.length;
+	}
+
+	function setUnsaved( value ) {
+		if ( unsaved !== value ) {
+			unsaved = value;
+			showNotices();
+		}
+	}
+
+	/* ------------------------------------------------------------------ */
+	/* Saving                                                              */
+	/* ------------------------------------------------------------------ */
 
 	let state = load();
 	let saveTimer = null;
+	let usingImageStore = false;
+	// '' when everything is saved, 'images' or 'all' when something is not.
+	let unsaved = '';
 
 	function save() {
 		clearTimeout( saveTimer );
@@ -120,21 +316,56 @@
 		saveTimer = null;
 		try {
 			window.localStorage.setItem( STORAGE_KEY, JSON.stringify( state ) );
+			setUnsaved( '' );
+			if ( usingImageStore ) {
+				usingImageStore = false;
+				imageStore.clear().catch( () => {} );
+			}
+			return;
+		} catch ( e ) {}
+
+		// Too big for localStorage (or blocked): texts there, images in IndexedDB.
+		const token = String( Date.now() ) + Math.random().toString( 36 ).slice( 2, 6 );
+		const light = Object.assign( {}, state, {
+			imagesToken: token,
+			watermark: '',
+			talks: state.talks.map( ( item ) => Object.assign( {}, item, { photo: '' } ) ),
+			sponsors: state.sponsors.map( ( item ) => Object.assign( {}, item, { logo: '' } ) ),
+		} );
+		try {
+			window.localStorage.setItem( STORAGE_KEY, JSON.stringify( light ) );
 		} catch ( e ) {
-			// Storage full: keep the texts, drop the images.
-			try {
-				const light = Object.assign( {}, state, {
-					watermark: '',
-					talks: state.talks.map( ( item ) => Object.assign( {}, item, { photo: '' } ) ),
-					sponsors: state.sponsors.map( ( item ) => Object.assign( {}, item, { logo: '' } ) ),
-				} );
-				window.localStorage.setItem( STORAGE_KEY, JSON.stringify( light ) );
-			} catch ( e2 ) {}
+			setUnsaved( 'all' );
+			return;
 		}
+		const images = imagesOf( state );
+		const hasImages = images.watermark || images.photos.some( Boolean ) || images.logos.some( Boolean );
+		if ( ! hasImages ) {
+			setUnsaved( '' );
+			return;
+		}
+		Promise.resolve()
+			.then( () => imageStore.put( Object.assign( { token }, images ) ) )
+			.then( () => {
+				usingImageStore = true;
+				setUnsaved( '' );
+			} )
+			.catch( () => setUnsaved( 'images' ) );
 	}
 
 	// Write pending changes right away when the page is closed or reloaded.
 	window.addEventListener( 'pagehide', () => saveTimer && saveNow() );
+
+	// Ask before leaving when part of the draft could not be saved.
+	window.addEventListener( 'beforeunload', ( event ) => {
+		if ( saveTimer ) {
+			saveNow();
+		}
+		if ( unsaved ) {
+			event.preventDefault();
+			event.returnValue = '';
+		}
+	} );
 
 	const findCity = ( id ) => config.cities.find( ( c ) => c.id === id );
 	const normalize = ( text ) => String( text || '' ).normalize( 'NFD' ).replace( /[̀-ͯ]/g, '' ).trim().toLowerCase();
@@ -344,6 +575,7 @@
 			template: $( '#wpbr-talk-template' ),
 			image: 'photo',
 			label: ( i ) => t( 'talkLabel', i + 1 ),
+			buttonLabel: ( i, has ) => t( has ? 'changePhoto' : 'uploadPhoto', i + 1 ),
 			empty: () => ( { title: '', speaker: '', photo: '' } ),
 			maxSize: 600,
 		},
@@ -352,6 +584,7 @@
 			template: $( '#wpbr-sponsor-template' ),
 			image: 'logo',
 			label: ( i ) => t( 'sponsorLabel', i + 1 ),
+			buttonLabel: ( i, has ) => t( has ? 'changeLogo' : 'uploadLogo', i + 1 ),
 			empty: () => ( { name: '', logo: '' } ),
 			maxSize: 800,
 		},
@@ -377,6 +610,8 @@
 			const showImage = () => {
 				showPreview( button, item[ list.image ] );
 				remove.hidden = ! item[ list.image ];
+				// The visible text is hidden once an image is shown; keep a name.
+				button.setAttribute( 'aria-label', list.buttonLabel( index, !! item[ list.image ] ) );
 			};
 			showImage();
 
@@ -593,8 +828,11 @@
 		return previewPromise;
 	}
 
-	function changed() {
-		save();
+	/** Re-renders after a change; `persist` false skips saving (page load). */
+	function changed( persist = true ) {
+		if ( persist ) {
+			save();
+		}
 		renderCopy();
 		++renderToken;
 		if ( frame ) {
@@ -662,6 +900,9 @@
 		try {
 			window.localStorage.removeItem( STORAGE_KEY );
 		} catch ( e ) {}
+		imageStore.clear().catch( () => {} );
+		usingImageStore = false;
+		recovered = false;
 		state = defaults();
 		init();
 	} );
@@ -780,18 +1021,28 @@
 		if ( ! config.formats.some( ( f ) => f.id === state.format ) ) {
 			state.format = config.formats[ 0 ].id;
 		}
+		if ( state.landmark && state.landmark !== CUSTOM && ! config.landmarks[ state.landmark ] ) {
+			const city = findCity( state.city );
+			state.landmark = city && config.landmarks[ city.landmark ] ? city.landmark : '';
+			recovered = true;
+		}
+		showNotices();
 		applyAuto();
 		syncFields();
 		syncFormats();
 		showPreview( watermarkButton, state.watermark );
 		renderList( 'talks' );
 		renderList( 'sponsors' );
-		changed();
+		// Nothing was edited yet: render without saving, so loading the page
+		// never overwrites the stored draft. A repaired draft is saved once,
+		// so the recovery notice does not come back on every visit.
+		changed( recovered );
 	}
 
 	buildSelects();
 	buildFormats();
 	init();
+	restoreImages();
 
 	if ( window.WPBRArtesWebMCP ) {
 		const refreshAgentView = async () => {
