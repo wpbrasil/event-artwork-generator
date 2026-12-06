@@ -4,7 +4,7 @@
 #   tools/build-playground-bundle.sh            -> dist/meetup-artwork-generator-playground.zip
 #
 # Run it locally with:
-#   npx @wp-playground/cli server --blueprint=dist/meetup-artwork-generator-playground.zip
+#   tools/serve-playground.sh   (rebuilds and serves on a fixed port, 9400)
 set -euo pipefail
 
 PLUGIN_DIR="$(cd "$(dirname "$0")/.." && pwd)"
