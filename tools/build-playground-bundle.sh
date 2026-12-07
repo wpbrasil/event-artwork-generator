@@ -39,6 +39,7 @@ for step in blueprint["steps"]:
         step["pluginData"] = {"resource": "bundled", "path": f"/{slug}.zip"}
 json.dump(blueprint, open(target, "w"), indent="\t", ensure_ascii=False)
 PY
+rm -f "$DIST/event-artwork-generator-playground.zip"
 ( cd "$WORK" && zip -q "$DIST/event-artwork-generator-playground.zip" blueprint.json "$SLUG.zip" )
 
 echo "Plugin: $DIST/$SLUG.zip"

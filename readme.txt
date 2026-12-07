@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
 Stable tag: 1.5.0
-License: GPLv2 or later
+License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Standardized artwork and announcement texts for WordPress community meetups, ready for Meetup.com, Facebook, Instagram, LinkedIn, X and WhatsApp.
@@ -33,6 +33,14 @@ Everything happens in the browser: no image or text is sent to any server. What 
 The Inter and IBM Plex Mono fonts ship with the plugin (SIL Open Font License 1.1), so it also works offline.
 
 The landmark list covers Brazilian WordPress communities. Any city can be typed in, and new cities, landmarks, formats and languages can be added with filters or contributions.
+
+= Privacy =
+
+All artwork rendering, image resizing and announcement text generation happen locally in your browser. No event details, speaker photos, sponsor logos or generated files are sent to any server or external service. Form drafts stay in your browser storage (`localStorage` and, when images are large, `IndexedDB`) until you click "Start over". Switching the generator language sets a single functional cookie (`wpbr_artes_lang`, `HttpOnly`, `SameSite=Lax`, `Secure` on HTTPS) to remember your language preference.
+
+= Source code =
+
+The complete, unminified source code and development tools are publicly available at [GitHub](https://github.com/wpbrasil/event-artwork-generator).
 
 == Installation ==
 

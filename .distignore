@@ -9,7 +9,6 @@
 .DS_Store
 /dist
 /README.md
-/LICENSE
 /.gitignore
 /node_modules
 /tests
