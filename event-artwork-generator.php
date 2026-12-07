@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Event Artwork Generator
- * Description:       Standardized artwork and announcement texts for WordPress community meetups (Meetup.com, Facebook, Instagram, LinkedIn, X and WhatsApp). On activation, the generator becomes the site front page.
+ * Description:       Standardized artwork and announcement texts for WordPress community meetups (Meetup.com, Facebook, Instagram, LinkedIn, X and WhatsApp).
  * Version:           1.5.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
@@ -33,7 +33,7 @@ require_once WPBR_ARTES_PATH . 'includes/generator.php';
  * On activation, creates the generator page and makes it the front page.
  * The previous front page settings are kept so deactivation can restore them.
  */
-function wpbr_artes_activate() {
+function wpbr_artes_activate_site() {
 	$page_id = (int) get_option( 'wpbr_artes_page_id' );
 
 	if ( ! $page_id || ! get_post( $page_id ) || 'trash' === get_post_status( $page_id ) ) {
@@ -52,7 +52,7 @@ function wpbr_artes_activate() {
 		update_option( 'wpbr_artes_page_id', $page_id );
 	}
 
-	if ( (int) get_option( 'page_on_front' ) !== $page_id || 'page' !== get_option( 'show_on_front' ) ) {
+	if ( 'publish' === get_post_status( $page_id ) && ( (int) get_option( 'page_on_front' ) !== $page_id || 'page' !== get_option( 'show_on_front' ) ) ) {
 		update_option(
 			'wpbr_artes_previous_front',
 			array(
@@ -64,12 +64,29 @@ function wpbr_artes_activate() {
 		update_option( 'page_on_front', $page_id );
 	}
 }
+
+/**
+ * Runs activation on the current site or across all sites when network-activated.
+ *
+ * @param bool $network_wide Whether the plugin is being network-activated.
+ */
+function wpbr_artes_activate( $network_wide = false ) {
+	if ( is_multisite() && $network_wide ) {
+		foreach ( get_sites( array( 'fields' => 'ids' ) ) as $site_id ) {
+			switch_to_blog( (int) $site_id );
+			wpbr_artes_activate_site();
+			restore_current_blog();
+		}
+		return;
+	}
+	wpbr_artes_activate_site();
+}
 register_activation_hook( __FILE__, 'wpbr_artes_activate' );
 
 /**
  * Restores the previous front page if the generator is still the front page.
  */
-function wpbr_artes_deactivate() {
+function wpbr_artes_deactivate_site() {
 	$page_id  = (int) get_option( 'wpbr_artes_page_id' );
 	$previous = get_option( 'wpbr_artes_previous_front' );
 
@@ -78,6 +95,23 @@ function wpbr_artes_deactivate() {
 		update_option( 'page_on_front', $previous['page_on_front'] );
 	}
 	delete_option( 'wpbr_artes_previous_front' );
+}
+
+/**
+ * Runs deactivation on the current site or across all sites when network-deactivated.
+ *
+ * @param bool $network_wide Whether the plugin is being network-deactivated.
+ */
+function wpbr_artes_deactivate( $network_wide = false ) {
+	if ( is_multisite() && $network_wide ) {
+		foreach ( get_sites( array( 'fields' => 'ids' ) ) as $site_id ) {
+			switch_to_blog( (int) $site_id );
+			wpbr_artes_deactivate_site();
+			restore_current_blog();
+		}
+		return;
+	}
+	wpbr_artes_deactivate_site();
 }
 register_deactivation_hook( __FILE__, 'wpbr_artes_deactivate' );
 
@@ -97,11 +131,12 @@ function wpbr_artes_is_generator_page() {
  * @return bool
  */
 function wpbr_artes_is_generator_view() {
-	if ( wpbr_artes_is_generator_page() ) {
-		return true;
+	$is_view = wpbr_artes_is_generator_page();
+	if ( ! $is_view ) {
+		$post    = get_post();
+		$is_view = is_singular() && $post && ( has_shortcode( $post->post_content, WPBR_ARTES_SHORTCODE ) || has_shortcode( $post->post_content, WPBR_ARTES_OLD_SHORTCODE ) );
 	}
-	$post = get_post();
-	return is_singular() && $post && ( has_shortcode( $post->post_content, WPBR_ARTES_SHORTCODE ) || has_shortcode( $post->post_content, WPBR_ARTES_OLD_SHORTCODE ) );
+	return (bool) apply_filters( 'wpbr_artes_is_generator_view', $is_view );
 }
 
 /**
@@ -140,22 +175,30 @@ function wpbr_artes_enqueue_assets() {
 	wp_enqueue_style( 'wpbr-artes-fonts', WPBR_ARTES_URL . 'assets/css/fonts.css', array(), WPBR_ARTES_VERSION );
 	wp_enqueue_style( 'wpbr-artes', WPBR_ARTES_URL . 'assets/css/generator.css', array( 'wpbr-artes-fonts', 'dashicons' ), WPBR_ARTES_VERSION );
 
-	wp_enqueue_script( 'wpbr-artes-renderer', WPBR_ARTES_URL . 'assets/js/renderer.js', array(), WPBR_ARTES_VERSION, true );
-	wp_enqueue_script( 'wpbr-artes-copy', WPBR_ARTES_URL . 'assets/js/copy.js', array(), WPBR_ARTES_VERSION, true );
-	wp_enqueue_script( 'wpbr-artes-webmcp', WPBR_ARTES_URL . 'assets/js/webmcp.js', array(), WPBR_ARTES_VERSION, true );
-	wp_enqueue_script( 'wpbr-artes-app', WPBR_ARTES_URL . 'assets/js/app.js', array( 'wpbr-artes-renderer', 'wpbr-artes-copy', 'wpbr-artes-webmcp' ), WPBR_ARTES_VERSION, true );
+	$script_args = array(
+		'in_footer' => true,
+		'strategy'  => 'defer',
+	);
+
+	wp_enqueue_script( 'wpbr-artes-renderer', WPBR_ARTES_URL . 'assets/js/renderer.js', array(), WPBR_ARTES_VERSION, $script_args );
+	wp_enqueue_script( 'wpbr-artes-copy', WPBR_ARTES_URL . 'assets/js/copy.js', array(), WPBR_ARTES_VERSION, $script_args );
+	wp_enqueue_script( 'wpbr-artes-webmcp', WPBR_ARTES_URL . 'assets/js/webmcp.js', array(), WPBR_ARTES_VERSION, $script_args );
+	wp_enqueue_script( 'wpbr-artes-app', WPBR_ARTES_URL . 'assets/js/app.js', array( 'wpbr-artes-renderer', 'wpbr-artes-copy', 'wpbr-artes-webmcp' ), WPBR_ARTES_VERSION, $script_args );
+
+	$config_json = wp_json_encode(
+		array(
+			'cities'    => wpbr_artes_get_cities(),
+			'landmarks' => wpbr_artes_get_landmarks(),
+			'formats'   => wpbr_artes_get_formats(),
+			'locale'    => str_replace( '_', '-', wpbr_artes_current_language() ),
+			'i18n'      => wpbr_artes_js_strings(),
+		),
+		JSON_HEX_TAG
+	);
 
 	wp_add_inline_script(
 		'wpbr-artes-renderer',
-		'window.wpbrArtes = ' . wp_json_encode(
-			array(
-				'cities'    => wpbr_artes_get_cities(),
-				'landmarks' => wpbr_artes_get_landmarks(),
-				'formats'   => wpbr_artes_get_formats(),
-				'locale'    => str_replace( '_', '-', wpbr_artes_current_language() ),
-				'i18n'      => wpbr_artes_js_strings(),
-			)
-		) . ';',
+		'window.wpbrArtes = ' . ( false !== $config_json ? $config_json : '{}' ) . ';',
 		'before'
 	);
 }
@@ -167,6 +210,7 @@ function wpbr_artes_enqueue_assets() {
  * @return string
  */
 function wpbr_artes_shortcode() {
+	wpbr_artes_load_translations( wpbr_artes_current_language() );
 	wpbr_artes_enqueue_assets();
 	ob_start();
 	wpbr_artes_render_generator();
@@ -183,12 +227,14 @@ add_shortcode( WPBR_ARTES_OLD_SHORTCODE, 'wpbr_artes_shortcode' );
  */
 function wpbr_artes_action_links( $links ) {
 	$page_id = (int) get_option( 'wpbr_artes_page_id' );
-	if ( $page_id && get_post( $page_id ) ) {
+	if ( $page_id && get_post( $page_id ) && 'trash' !== get_post_status( $page_id ) ) {
 		array_unshift( $links, '<a href="' . esc_url( get_permalink( $page_id ) ) . '">' . esc_html__( 'Open generator', 'event-artwork-generator' ) . '</a>' );
 	}
 	return $links;
 }
-add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'wpbr_artes_action_links' );
+if ( is_admin() ) {
+	add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'wpbr_artes_action_links' );
+}
 
 /**
  * Output formats. Filterable so communities can add new sizes.

@@ -37,6 +37,7 @@
 	if ( ! form || ! Renderer ) {
 		return;
 	}
+	form.addEventListener( 'submit', ( event ) => event.preventDefault() );
 
 	// Fields live in the form and in the preview card (artwork colors).
 	const root = form.closest( '.wpbr-artes' ) || form;
@@ -592,7 +593,7 @@
 
 	function renderList( key ) {
 		const list = lists[ key ];
-		list.root.innerHTML = '';
+		list.root.replaceChildren();
 		state[ key ].forEach( ( item, index ) => {
 			const node = list.template.content.firstElementChild.cloneNode( true );
 			$( '.wpbr-item__label', node ).textContent = list.label( index );
