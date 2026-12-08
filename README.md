@@ -27,6 +27,16 @@ Or install the plugin on any WordPress 6.5+ site: download the zip from [Release
 - Ready-to-copy announcement texts for each network, following its best practices.
 - Portuguese (Brazil and Portugal), English and Spanish, following the browser language.
 
+### Portugal examples (`pt_PT`)
+
+| Porto (Light · 1920×1080) | Lisboa (Light · 1920×1080) |
+| --- | --- |
+| ![Porto WordPress Meetup artwork](.github/screenshots/portugal/porto-meetup.png) | ![WordPress Lisboa artwork](.github/screenshots/portugal/lisboa-meetup.png) |
+
+| Faro (Dark · 1920×1080) | Lisboa (Square · 1080×1080) |
+| --- | --- |
+| ![WordPress Faro dark artwork](.github/screenshots/portugal/faro-meetup-dark.png) | ![WordPress Lisboa square artwork](.github/screenshots/portugal/lisboa-quadrado.png) |
+
 ## Contributing
 
 Contributions are welcome, especially from communities worldwide.

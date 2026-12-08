@@ -378,7 +378,11 @@
 	}
 
 	function drawLogo( ctx, x, y, size, color ) {
-		const hasDashicons = document.fonts && document.fonts.check( '20px dashicons', WP_GLYPH );
+		const hasDashicons =
+			document.fonts &&
+			( typeof document.fonts[ Symbol.iterator ] === 'function'
+				? Array.from( document.fonts ).some( ( face ) => face.family.replace( /['"]/g, '' ) === 'dashicons' && face.status === 'loaded' )
+				: document.fonts.check( '20px dashicons', WP_GLYPH ) );
 		ctx.fillStyle = color;
 		if ( hasDashicons ) {
 			ctx.font = '100px dashicons';
@@ -1072,10 +1076,14 @@
 
 	const rgba = ( rgb, alpha ) => `rgba(${ rgb[ 0 ] },${ rgb[ 1 ] },${ rgb[ 2 ] },${ alpha })`;
 
+	const luminance = ( [ r, g, b ] ) => ( 0.2126 * r + 0.7152 * g + 0.0722 * b ) / 255;
+
 	function portugalTheme( data ) {
 		const dark = data.theme === 'dark';
 		const accent = dark ? ( data.accentDark || '#7fa3ff' ) : ( data.accent || '#3863c1' );
-		const accentSecondary = data.accentSecondary || accent;
+		const rawSecondary = data.accentSecondary || accent;
+		const secondaryRgb = hexToRgb( rawSecondary, [ 56, 99, 193 ] );
+		const accentSecondary = dark && luminance( secondaryRgb ) < 0.18 ? accent : rawSecondary;
 		const accentRgb = hexToRgb( accent, [ 56, 99, 193 ] );
 		const baseRgb = hexToRgb( data.accent || '#3863c1', [ 56, 99, 193 ] );
 
@@ -1084,9 +1092,9 @@
 			ink: dark ? '#ffffff' : '#17212b',
 			soft: dark ? '#c5cedb' : '#475467',
 			accent,
-			accentSecondary: dark && ! data.accentSecondary ? accent : accentSecondary,
-			subheaderColor: dark ? accent : accentSecondary,
-			highlightColor: dark ? accent : accentSecondary,
+			accentSecondary,
+			subheaderColor: accentSecondary,
+			highlightColor: accentSecondary,
 			accentRgb,
 			panelBg: rgba( accentRgb, dark ? 0.14 : 0.10 ),
 			tileRgb: accentRgb,
@@ -1424,7 +1432,10 @@
 		const contentW = W - 2 * M;
 		f *= H / W > 1.6 ? 1.12 : 1;
 
-		const bandH = Math.max( H * 0.28, safeBottom + 180 * u );
+		const sponsorH = 72 * u;
+		const sponsorY = H - Math.max( 64 * u, safeBottom ) - sponsorH;
+		const limit = d.sponsors.length ? sponsorY - 40 * u : H - Math.max( 64 * u, safeBottom );
+		const bandH = d.sponsors.length ? H - sponsorY + 24 * u : Math.max( H * 0.16, safeBottom + 96 * u );
 		const drawBg = () => {
 			ctx.fillStyle = theme.bg;
 			ctx.fillRect( 0, 0, W, H );
@@ -1458,9 +1469,6 @@
 		const titleH = portugalTitleBlock( ctx, d, M, 0, contentW, titleSize, 4, u, theme, false );
 		items.push( { gap: 36 * u, h: titleH, draw: ( y ) => portugalTitleBlock( ctx, d, M, y, contentW, titleSize, 4, u, theme, true ) } );
 
-		const sponsorH = 72 * u;
-		const sponsorY = H - Math.max( 64 * u, safeBottom ) - sponsorH;
-		const limit = d.sponsors.length ? sponsorY - 40 * u : H - Math.max( 64 * u, safeBottom );
 		if ( d.sponsors.length ) {
 			ops.push( () => sponsorsRow( ctx, d.sponsors, M, sponsorY, sponsorH, contentW, u, theme ) );
 		}
