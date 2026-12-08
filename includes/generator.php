@@ -173,10 +173,10 @@ function wpbr_artes_render_generator() {
 			</form>
 
 			<div class="wpbr-artes__preview">
-				<section class="wpbr-step wpbr-preview-card">
+				<section class="wpbr-step">
 					<h2 class="wpbr-step__title"><span class="wpbr-step__number">5</span><?php esc_html_e( 'Choose the format and download', 'event-artwork-generator' ); ?></h2>
 
-					<fieldset class="wpbr-field wpbr-theme-field">
+					<fieldset class="wpbr-field">
 						<legend><?php esc_html_e( 'Artwork colors', 'event-artwork-generator' ); ?></legend>
 						<div class="wpbr-segmented">
 							<label><input type="radio" name="wpbr-theme" value="light" data-field="theme"><span><?php esc_html_e( 'Light', 'event-artwork-generator' ); ?></span></label>

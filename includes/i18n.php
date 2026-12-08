@@ -182,7 +182,6 @@ add_action( 'template_redirect', 'wpbr_artes_switch_language' );
 function wpbr_artes_js_strings() {
 	return array(
 		// Interface.
-		'otherCity'          => __( 'Other city…', 'event-artwork-generator' ),
 		'none'               => __( 'None', 'event-artwork-generator' ),
 		'customImage'        => __( 'My own image…', 'event-artwork-generator' ),
 		'titlePlaceholder'   => __( 'Your meetup title', 'event-artwork-generator' ),

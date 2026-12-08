@@ -331,9 +331,6 @@ msgstr ""
 msgid "Copy text"
 msgstr ""
 
-msgid "Other city…"
-msgstr ""
-
 msgid "None"
 msgstr ""
 
