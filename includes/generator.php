@@ -11,6 +11,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Prints the shared header controls for repeatable talk and sponsor items.
+ */
+function wpbr_artes_render_item_head() {
+	?>
+	<div class="wpbr-item__head">
+		<strong class="wpbr-item__label"></strong>
+		<span class="wpbr-item__tools">
+			<button type="button" class="wpbr-link" data-action="up" aria-label="<?php esc_attr_e( 'Move up', 'event-artwork-generator' ); ?>"><span class="dashicons dashicons-arrow-up-alt2" aria-hidden="true"></span></button>
+			<button type="button" class="wpbr-link" data-action="down" aria-label="<?php esc_attr_e( 'Move down', 'event-artwork-generator' ); ?>"><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button>
+			<button type="button" class="wpbr-link wpbr-link--danger" data-action="remove"><?php esc_html_e( 'Remove', 'event-artwork-generator' ); ?></button>
+		</span>
+	</div>
+	<?php
+}
+
+/**
  * Prints the generator.
  */
 function wpbr_artes_render_generator() {
@@ -173,10 +189,10 @@ function wpbr_artes_render_generator() {
 			</form>
 
 			<div class="wpbr-artes__preview">
-				<section class="wpbr-step wpbr-preview-card">
+				<section class="wpbr-step">
 					<h2 class="wpbr-step__title"><span class="wpbr-step__number">5</span><?php esc_html_e( 'Choose the format and download', 'event-artwork-generator' ); ?></h2>
 
-					<fieldset class="wpbr-field wpbr-theme-field">
+					<fieldset class="wpbr-field">
 						<legend><?php esc_html_e( 'Artwork colors', 'event-artwork-generator' ); ?></legend>
 						<div class="wpbr-segmented">
 							<label><input type="radio" name="wpbr-theme" value="light" data-field="theme"><span><?php esc_html_e( 'Light', 'event-artwork-generator' ); ?></span></label>
@@ -212,14 +228,7 @@ function wpbr_artes_render_generator() {
 
 		<template id="wpbr-talk-template">
 			<div class="wpbr-item">
-				<div class="wpbr-item__head">
-					<strong class="wpbr-item__label"></strong>
-					<span class="wpbr-item__tools">
-						<button type="button" class="wpbr-link" data-action="up" aria-label="<?php esc_attr_e( 'Move up', 'event-artwork-generator' ); ?>"><span class="dashicons dashicons-arrow-up-alt2" aria-hidden="true"></span></button>
-						<button type="button" class="wpbr-link" data-action="down" aria-label="<?php esc_attr_e( 'Move down', 'event-artwork-generator' ); ?>"><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button>
-						<button type="button" class="wpbr-link wpbr-link--danger" data-action="remove"><?php esc_html_e( 'Remove', 'event-artwork-generator' ); ?></button>
-					</span>
-				</div>
+				<?php wpbr_artes_render_item_head(); ?>
 				<div class="wpbr-item__body">
 					<div class="wpbr-photo">
 						<button type="button" class="wpbr-photo__button" data-action="photo">
@@ -239,14 +248,7 @@ function wpbr_artes_render_generator() {
 
 		<template id="wpbr-sponsor-template">
 			<div class="wpbr-item">
-				<div class="wpbr-item__head">
-					<strong class="wpbr-item__label"></strong>
-					<span class="wpbr-item__tools">
-						<button type="button" class="wpbr-link" data-action="up" aria-label="<?php esc_attr_e( 'Move up', 'event-artwork-generator' ); ?>"><span class="dashicons dashicons-arrow-up-alt2" aria-hidden="true"></span></button>
-						<button type="button" class="wpbr-link" data-action="down" aria-label="<?php esc_attr_e( 'Move down', 'event-artwork-generator' ); ?>"><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button>
-						<button type="button" class="wpbr-link wpbr-link--danger" data-action="remove"><?php esc_html_e( 'Remove', 'event-artwork-generator' ); ?></button>
-					</span>
-				</div>
+				<?php wpbr_artes_render_item_head(); ?>
 				<div class="wpbr-item__body">
 					<div class="wpbr-photo wpbr-photo--logo">
 						<button type="button" class="wpbr-photo__button" data-action="photo">

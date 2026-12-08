@@ -86,7 +86,6 @@ T = {
     ('Name (shown in the texts, and on the artwork if there is no logo)', None): ('Nome (aparece nos textos e na arte se não houver logo)', 'Nombre (aparece en los textos y en el arte si no hay logo)'),
     ('Missing info', None): ('Falta preencher', 'Falta completar'),
     ('Copy text', None): ('Copiar texto', 'Copiar texto'),
-    ('Other city…', None): ('Outra cidade…', 'Otra ciudad…'),
     ('None', None): ('Nenhum', 'Ninguno'),
     ('My own image…', None): ('Minha própria imagem…', 'Mi propia imagen…'),
     ('Your meetup title', None): ('Título do seu meetup', 'Título de tu meetup'),

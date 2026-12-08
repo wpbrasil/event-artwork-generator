@@ -17,10 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'WPBR_ARTES_VERSION', '1.5.0' );
-define( 'WPBR_ARTES_FILE', __FILE__ );
 define( 'WPBR_ARTES_URL', plugin_dir_url( __FILE__ ) );
 define( 'WPBR_ARTES_PATH', plugin_dir_path( __FILE__ ) );
-define( 'WPBR_ARTES_SLUG', 'event-artwork-generator' );
 define( 'WPBR_ARTES_SHORTCODE', 'event_artwork_generator' );
 // Shortcode of versions before 1.5.0, still used by pages they created.
 define( 'WPBR_ARTES_OLD_SHORTCODE', 'meetup_artwork_generator' );

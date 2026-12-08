@@ -170,6 +170,7 @@ body.wpbr-artes-page {
 		grid-template-columns: minmax(0, 1fr);
 	}
 	.wpbr-artes__preview {
+		position: static;
 		order: -1;
 	}
 }
@@ -598,12 +599,6 @@ body.wpbr-artes-page {
 	top: 56px;
 }
 
-@media (max-width: 1100px) {
-	.wpbr-artes__preview {
-		position: static;
-	}
-}
-
 .wpbr-formats {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -822,25 +817,6 @@ body.wpbr-artes-page {
 	font-weight: 500;
 }
 
-@media (max-width: 600px) {
-	.wpbr-page {
-		padding: 24px 16px 8px;
-	}
-	.wpbr-topbar__inner {
-		padding: 0 16px;
-	}
-	.wpbr-step {
-		padding: 16px;
-	}
-	.wpbr-actions .wpbr-btn,
-	.wpbr-copy__bar .wpbr-btn {
-		width: 100%;
-	}
-	.wpbr-copy__status {
-		margin-left: 0;
-	}
-}
-
 /* Searchable city field */
 
 .wpbr-search {
@@ -912,10 +888,6 @@ body.wpbr-artes-page {
 	object-fit: contain;
 }
 
-.wpbr-theme-field {
-	margin-bottom: 16px;
-}
-
 /* Language selector in the top bar */
 
 .wpbr-topbar__tools {
@@ -969,6 +941,22 @@ body.wpbr-artes-page {
 }
 
 @media (max-width: 600px) {
+	.wpbr-page {
+		padding: 24px 16px 8px;
+	}
+	.wpbr-topbar__inner {
+		padding: 0 16px;
+	}
+	.wpbr-step {
+		padding: 16px;
+	}
+	.wpbr-actions .wpbr-btn,
+	.wpbr-copy__bar .wpbr-btn {
+		width: 100%;
+	}
+	.wpbr-copy__status {
+		margin-left: 0;
+	}
 	.wpbr-language__label {
 		position: absolute;
 		width: 1px;

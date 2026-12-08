@@ -75,18 +75,25 @@
 		if ( ! src ) {
 			return Promise.resolve( null );
 		}
-		if ( ! imageCache.has( src ) ) {
-			imageCache.set(
-				src,
-				new Promise( ( resolve ) => {
-					const img = new Image();
-					img.onload = () => resolve( img );
-					img.onerror = () => resolve( null );
-					img.src = src;
-				} )
-			);
+		const cacheable = ! src.startsWith( 'data:' );
+		if ( cacheable && imageCache.has( src ) ) {
+			return imageCache.get( src );
 		}
-		return imageCache.get( src );
+		const pending = new Promise( ( resolve ) => {
+			const img = new Image();
+			img.onload = () => resolve( img );
+			img.onerror = () => {
+				if ( cacheable ) {
+					imageCache.delete( src );
+				}
+				resolve( null );
+			};
+			img.src = src;
+		} );
+		if ( cacheable ) {
+			imageCache.set( src, pending );
+		}
+		return pending;
 	}
 
 	function ready() {
@@ -642,9 +649,9 @@
 
 	/**
 	 * Title inside the blue "selected block" frame with the inserter button.
-	 * Returns the frame height; draws only when `draw` is true.
+	 * Measures once and returns { h, draw( x, y ) }.
 	 */
-	function titleBlock( ctx, d, x, y, w, size, maxLines, u, theme, draw ) {
+	function titleBlock( ctx, d, w, size, maxLines, u, theme ) {
 		const weight = String( d.titleWeight ) === '700' ? 700 : 400;
 		const padX = 18 * u;
 		const plus = 90 * u;
@@ -689,33 +696,35 @@
 		const padY = 16 * u;
 		const h = lines.length * lh + padY * 2;
 
-		if ( draw ) {
-			roundRect( ctx, x, y, w, h, 18 * u );
-			ctx.fillStyle = theme.box;
-			ctx.fill();
-			ctx.strokeStyle = theme.accent;
-			ctx.lineWidth = 4 * u;
-			ctx.stroke();
+		return {
+			h,
+			draw( x, y ) {
+				roundRect( ctx, x, y, w, h, 18 * u );
+				ctx.fillStyle = theme.box;
+				ctx.fill();
+				ctx.strokeStyle = theme.accent;
+				ctx.lineWidth = 4 * u;
+				ctx.stroke();
 
-			ctx.fillStyle = theme.ink;
-			ctx.font = font( weight, size, SANS );
-			lines.forEach( ( line, i ) => {
-				ctx.fillText( line, x + padX, y + padY + i * lh + lh / 2 + size * 0.36 );
-				reach( x + padX + ctx.measureText( line ).width );
-			} );
+				ctx.fillStyle = theme.ink;
+				ctx.font = font( weight, size, SANS );
+				lines.forEach( ( line, i ) => {
+					ctx.fillText( line, x + padX, y + padY + i * lh + lh / 2 + size * 0.36 );
+					reach( x + padX + ctx.measureText( line ).width );
+				} );
 
-			const px = x + w - plus;
-			const py = y + h - plus + 2 * u;
-			ctx.fillStyle = theme.plusBg;
-			roundRect( ctx, px, py, plus, plus, 3 * u );
-			ctx.fill();
-			ctx.fillStyle = theme.plusFg;
-			const arm = plus * 0.46;
-			const t = Math.max( 2, plus * 0.055 );
-			ctx.fillRect( px + ( plus - arm ) / 2, py + ( plus - t ) / 2, arm, t );
-			ctx.fillRect( px + ( plus - t ) / 2, py + ( plus - arm ) / 2, t, arm );
-		}
-		return h;
+				const px = x + w - plus;
+				const py = y + h - plus + 2 * u;
+				ctx.fillStyle = theme.plusBg;
+				roundRect( ctx, px, py, plus, plus, 3 * u );
+				ctx.fill();
+				ctx.fillStyle = theme.plusFg;
+				const arm = plus * 0.46;
+				const t = Math.max( 2, plus * 0.055 );
+				ctx.fillRect( px + ( plus - arm ) / 2, py + ( plus - t ) / 2, arm, t );
+				ctx.fillRect( px + ( plus - t ) / 2, py + ( plus - arm ) / 2, t, arm );
+			},
+		};
 	}
 
 	function drawAvatar( ctx, img, name, cx, cy, size, theme ) {
@@ -877,8 +886,9 @@
 		// Title.
 		const titleY = top + rowH + 64 * u;
 		const titleW = W - 2 * M;
-		const titleH = titleBlock( ctx, d, M, titleY, titleW, 110 * u * f, 3, u, theme, false );
-		ops.push( () => titleBlock( ctx, d, M, titleY, titleW, 110 * u * f, 3, u, theme, true ) );
+		const title = titleBlock( ctx, d, titleW, 110 * u * f, 3, u, theme );
+		const titleH = title.h;
+		ops.push( () => title.draw( M, titleY ) );
 
 		// Sponsors.
 		const sponsorH = 80 * u;
@@ -975,8 +985,8 @@
 		}
 
 		const titleSize = 84 * u * f;
-		const titleH = titleBlock( ctx, d, M, 0, contentW, titleSize, 4, u, theme, false );
-		items.push( { gap: 40 * u, h: titleH, draw: ( y ) => titleBlock( ctx, d, M, y, contentW, titleSize, 4, u, theme, true ) } );
+		const title = titleBlock( ctx, d, contentW, titleSize, 4, u, theme );
+		items.push( { gap: 40 * u, h: title.h, draw: ( y ) => title.draw( M, y ) } );
 
 		const size = 34 * u * f;
 		const lh = size * 1.3;

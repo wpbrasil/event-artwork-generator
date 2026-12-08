@@ -51,3 +51,39 @@ test( 'in-person events and empty time zones do not add a zone', () => {
 	assert.ok( ! x( { tz: '' }, 'pt-BR' ).text.includes( '()' ) );
 	assert.ok( x( { title: '', tz: 'XYZ' }, 'pt-BR' ).text.includes( '(XYZ)' ) );
 } );
+
+test( 'builds all 6 networks with complete in-person event details and no missing flags', () => {
+	const full = context.window.WPBRArtesCopy.build( {
+		...event,
+		online: false,
+		venue: 'Community Hall',
+		description: 'An open WordPress meetup.',
+		highlight: 'Free entry',
+		talks: [ { title: 'Block Themes', speaker: 'Ana Souza' } ],
+		sponsors: [ 'Agency A', 'Agency B' ],
+	}, t, 'en-US' );
+
+	assert.deepEqual( Array.from( full, ( item ) => item.id ), [ 'meetup', 'facebook', 'instagram', 'linkedin', 'x', 'whatsapp' ] );
+	for ( const item of full ) {
+		assert.equal( item.missing, false, `${ item.id } should not report missing fields` );
+		assert.ok( item.text.includes( 'Block Themes' ) || item.id === 'x', `${ item.id } should include talk` );
+	}
+	assert.ok( full.find( ( item ) => item.id === 'meetup' ).text.includes( 'Community Hall' ) );
+	assert.ok( full.find( ( item ) => item.id === 'instagram' ).text.includes( '#WordPressBeloHorizonte' ) );
+	assert.ok( full.find( ( item ) => item.id === 'whatsapp' ).text.includes( '*Meetup online*' ) );
+} );
+
+test( 'marks missing placeholders when required event details are empty', () => {
+	const incomplete = context.window.WPBRArtesCopy.build( {
+		...event,
+		online: false,
+		date: '',
+		time: '',
+		venue: '',
+		link: '',
+	}, t, 'en-US' );
+
+	for ( const item of incomplete ) {
+		assert.equal( item.missing, true, `${ item.id } should flag missing placeholders` );
+	}
+} );

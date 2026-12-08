@@ -492,10 +492,10 @@
 		if ( AUTO[ field ] ) {
 			// Typed by the organizer, even if left empty: never filled in again.
 			state.auto[ field ] = false;
-		} else {
-			if ( AUTO_SOURCES.includes( field ) ) {
-				applyAuto();
-			}
+		} else if ( AUTO_SOURCES.includes( field ) ) {
+			applyAuto();
+			syncFields();
+		} else if ( field === 'landmark' ) {
 			syncFields();
 		}
 		changed();

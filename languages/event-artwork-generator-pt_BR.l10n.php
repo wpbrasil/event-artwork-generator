@@ -105,7 +105,6 @@ return array(
 		'E.g.: Example Agency' => 'Ex.: Agência Exemplo',
 		'Missing info' => 'Falta preencher',
 		'Copy text' => 'Copiar texto',
-		'Other city…' => 'Outra cidade…',
 		'None' => 'Nenhum',
 		'My own image…' => 'Minha própria imagem…',
 		'Your meetup title' => 'Título do seu meetup',
