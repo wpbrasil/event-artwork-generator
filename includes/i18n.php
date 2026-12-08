@@ -52,6 +52,21 @@ function wpbr_artes_match_language( $locale ) {
 }
 
 /**
+ * Reads and validates a language code from a request array (e.g. $_GET or $_COOKIE).
+ *
+ * @param array  $source Input array.
+ * @param string $key    Array key.
+ * @return string Valid language code, or empty string.
+ */
+function wpbr_artes_read_language( $source, $key ) {
+	if ( ! isset( $source[ $key ] ) || ! is_string( $source[ $key ] ) ) {
+		return '';
+	}
+	$value = preg_replace( '/[^A-Za-z_]/', '', wp_unslash( $source[ $key ] ) );
+	return isset( wpbr_artes_languages()[ $value ] ) ? $value : '';
+}
+
+/**
  * The language requested in the URL, if valid.
  *
  * @return string Empty when none.
@@ -59,8 +74,7 @@ function wpbr_artes_match_language( $locale ) {
 function wpbr_artes_requested_language() {
 	// Display preference only; nothing is saved besides a cookie.
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	$requested = isset( $_GET['wpbr_lang'] ) && is_string( $_GET['wpbr_lang'] ) ? preg_replace( '/[^A-Za-z_]/', '', wp_unslash( $_GET['wpbr_lang'] ) ) : '';
-	return isset( wpbr_artes_languages()[ $requested ] ) ? $requested : '';
+	return wpbr_artes_read_language( $_GET, 'wpbr_lang' );
 }
 
 /**
@@ -107,8 +121,8 @@ function wpbr_artes_current_language() {
 	if ( $requested ) {
 		return $requested;
 	}
-	$cookie = isset( $_COOKIE[ WPBR_ARTES_LANG_COOKIE ] ) && is_string( $_COOKIE[ WPBR_ARTES_LANG_COOKIE ] ) ? preg_replace( '/[^A-Za-z_]/', '', wp_unslash( $_COOKIE[ WPBR_ARTES_LANG_COOKIE ] ) ) : '';
-	if ( isset( wpbr_artes_languages()[ $cookie ] ) ) {
+	$cookie = wpbr_artes_read_language( $_COOKIE, WPBR_ARTES_LANG_COOKIE );
+	if ( $cookie ) {
 		return $cookie;
 	}
 	$browser = wpbr_artes_browser_language();
