@@ -117,14 +117,17 @@
 		const city = info.city || missing.city;
 		const atTime = t( 'atTime', time || missing.time );
 
+		const isPortugal = info.country === 'PT';
 		const hook = info.title || t( info.online ? 'hookOnline' : 'hook', info.group );
-		const about = info.description || ( info.online ? t( 'aboutOnline' ) : t( 'aboutCity', city ) );
+		const aboutOnline = isPortugal ? t( 'aboutOnlinePortugal' ) : t( 'aboutOnline' );
+		const about = info.description || ( info.online ? aboutOnline : t( 'aboutCity', city ) );
 		const on = date ? t( WEEKDAY_KEYS[ date.getDay() ] ) : t( 'onUnknown' );
 		const lead = `${ on } ${ dateLong }, ${ atTime }${ tz }, ` + ( info.online ? t( 'weMeetOnline' ) : t( 'weMeetIn', city ) );
 
-		const cityTag = info.city ? 'WordPress' + camel( info.city ) : 'WordPressBrasil';
+		const countryTag = isPortugal ? 'WordPressPortugal' : 'WordPressBrasil';
+		const cityTag = info.city ? 'WordPress' + camel( info.city ) : countryTag;
 		const tags = ( count ) =>
-			[ 'WordPress', cityTag, 'WordPressBrasil', t( 'tagCommunity' ), 'Meetup' ]
+			[ 'WordPress', cityTag, countryTag, t( 'tagCommunity' ), 'Meetup' ]
 				.filter( ( tag, i, all ) => tag && all.indexOf( tag ) === i )
 				.slice( 0, count )
 				.map( ( tag ) => '#' + tag )

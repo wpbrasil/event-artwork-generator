@@ -912,6 +912,17 @@ body.wpbr-artes-page {
 	object-fit: contain;
 }
 
+.wpbr-preview-controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 24px;
+	margin-bottom: 16px;
+}
+
+.wpbr-preview-controls .wpbr-theme-field {
+	margin-bottom: 0;
+}
+
 .wpbr-theme-field {
 	margin-bottom: 16px;
 }

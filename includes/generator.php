@@ -176,13 +176,23 @@ function wpbr_artes_render_generator() {
 				<section class="wpbr-step wpbr-preview-card">
 					<h2 class="wpbr-step__title"><span class="wpbr-step__number">5</span><?php esc_html_e( 'Choose the format and download', 'event-artwork-generator' ); ?></h2>
 
-					<fieldset class="wpbr-field wpbr-theme-field">
-						<legend><?php esc_html_e( 'Artwork colors', 'event-artwork-generator' ); ?></legend>
-						<div class="wpbr-segmented">
-							<label><input type="radio" name="wpbr-theme" value="light" data-field="theme"><span><?php esc_html_e( 'Light', 'event-artwork-generator' ); ?></span></label>
-							<label><input type="radio" name="wpbr-theme" value="dark" data-field="theme"><span><?php esc_html_e( 'Dark', 'event-artwork-generator' ); ?></span></label>
-						</div>
-					</fieldset>
+					<div class="wpbr-preview-controls">
+						<fieldset class="wpbr-field wpbr-theme-field">
+							<legend><?php esc_html_e( 'Artwork colors', 'event-artwork-generator' ); ?></legend>
+							<div class="wpbr-segmented">
+								<label><input type="radio" name="wpbr-theme" value="light" data-field="theme"><span><?php esc_html_e( 'Light', 'event-artwork-generator' ); ?></span></label>
+								<label><input type="radio" name="wpbr-theme" value="dark" data-field="theme"><span><?php esc_html_e( 'Dark', 'event-artwork-generator' ); ?></span></label>
+							</div>
+						</fieldset>
+
+						<fieldset class="wpbr-field wpbr-theme-field">
+							<legend><?php esc_html_e( 'Artwork template', 'event-artwork-generator' ); ?></legend>
+							<div class="wpbr-segmented">
+								<label><input type="radio" name="wpbr-template" value="brasil" data-field="template"><span><?php esc_html_e( 'Brazil', 'event-artwork-generator' ); ?></span></label>
+								<label><input type="radio" name="wpbr-template" value="portugal" data-field="template"><span><?php esc_html_e( 'Portugal', 'event-artwork-generator' ); ?></span></label>
+							</div>
+						</fieldset>
+					</div>
 
 					<div class="wpbr-formats" id="wpbr-formats" role="radiogroup" aria-label="<?php esc_attr_e( 'Artwork format', 'event-artwork-generator' ); ?>"></div>
 					<div class="wpbr-canvas-wrap">

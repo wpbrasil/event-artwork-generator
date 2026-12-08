@@ -48,11 +48,12 @@
 	/* ------------------------------------------------------------------ */
 
 	function defaults() {
+		const isPT = LOCALE.toLowerCase() === 'pt-pt';
 		return {
 			version: STATE_VERSION,
-			city: 'belo-horizonte',
+			city: isPT ? 'lisboa' : 'belo-horizonte',
 			cityName: '',
-			landmark: 'igreja-pampulha',
+			landmark: isPT ? 'eletrico-28' : 'igreja-pampulha',
 			watermark: '',
 			mode: 'presencial',
 			edition: '',
@@ -60,7 +61,7 @@
 			subheader: '',
 			date: '',
 			time: '',
-			tz: 'BRT',
+			tz: isPT ? 'WET' : 'BRT',
 			time2: '',
 			tz2: '',
 			title: '',
@@ -73,13 +74,14 @@
 			talks: [ { title: t( 'defaultTalk' ), speaker: t( 'defaultSpeaker' ), photo: '' } ],
 			sponsors: [],
 			theme: 'light',
+			template: isPT ? 'portugal' : 'brasil',
 			format: config.formats.length ? config.formats[ 0 ].id : '',
 			auto: { header: true, subheader: true },
 		};
 	}
 
 	// Allowed values for fields with a fixed set of choices.
-	const CHOICES = { mode: [ 'presencial', 'online' ], theme: [ 'light', 'dark' ], titleWeight: [ '400', '700' ] };
+	const CHOICES = { mode: [ 'presencial', 'online' ], theme: [ 'light', 'dark' ], template: [ 'brasil', 'portugal' ], titleWeight: [ '400', '700' ] };
 	const ITEM_KEYS = { talks: [ 'title', 'speaker', 'photo' ], sponsors: [ 'name', 'logo' ] };
 
 	// Set by load() and shown once the page is ready.
@@ -369,7 +371,7 @@
 
 	const findCity = ( id ) => config.cities.find( ( c ) => c.id === id );
 	const normalize = ( text ) => String( text || '' ).normalize( 'NFD' ).replace( /[̀-ͯ]/g, '' ).trim().toLowerCase();
-	const cityLabel = ( city ) => ( city.online ? t( 'onlineCommunity', city.name ) : `${ city.name } – ${ city.uf }` );
+	const cityLabel = ( city ) => ( city.online ? t( 'onlineCommunity', city.name ) : city.uf ? `${ city.name } – ${ city.uf }` : city.name );
 
 	function cityName() {
 		if ( state.city === OTHER ) {
@@ -426,6 +428,7 @@
 			state.mode = match && match.online ? 'online' : 'presencial';
 			if ( match ) {
 				state.tz = match.tz;
+				state.template = match.template || 'brasil';
 			}
 		}
 	}
@@ -783,8 +786,14 @@
 			Promise.all( state.talks.map( ( item ) => Renderer.loadImage( item.photo ) ) ),
 			Promise.all( state.sponsors.map( ( item ) => Renderer.loadImage( item.logo ) ) ),
 		] );
+		const city = findCity( state.city );
 		return {
+			template: state.template || 'brasil',
 			theme: state.theme,
+			accent: city && city.accent ? city.accent : '',
+			accentDark: city && city.accentDark ? city.accentDark : '',
+			accentSecondary: city && city.accentSecondary ? city.accentSecondary : '',
+			avatarShape: city && city.avatarShape ? city.avatarShape : 'circle',
 			header: state.header.trim(),
 			subheader: state.subheader.trim(),
 			dateText: dateText( state.date ),
@@ -916,9 +925,11 @@
 	const copyNodes = {};
 
 	function copyInfo() {
+		const city = findCity( state.city );
 		return {
 			group: communityName(),
-			city: state.city === 'brasil' ? '' : cityName(),
+			city: state.city === 'brasil' || state.city === 'portugal' ? '' : cityName(),
+			country: city && city.country ? city.country : state.template === 'portugal' ? 'PT' : 'BR',
 			online: state.mode === 'online',
 			tz: state.tz.trim().toUpperCase(),
 			title: state.title.trim(),

@@ -48,6 +48,9 @@ test( 'catalog, appearance validation, image handoff and pure reads', async () =
 	assert.equal( ( await s.run( 'configure_artwork', { theme: 'dark', format: 'Unknown' } ) ).code, 'INVALID_INPUT' ); assert.equal( s.state.theme, undefined );
 	assert.equal( ( await s.run( 'configure_artwork', { landmark: 'custom' } ) ).code, 'INVALID_INPUT' );
 	assert.equal( ( await s.run( 'configure_artwork', { theme: 'dark', format: 'Square' } ) ).status, 'updated' );
+	assert.equal( ( await s.run( 'configure_artwork', { template: 'portugal' } ) ).status, 'updated' );
+	assert.equal( s.state.template, 'portugal' );
+	assert.equal( ( await s.run( 'configure_artwork', { template: 'invalid' } ) ).code, 'INVALID_INPUT' );
 	assert.equal( ( await s.run( 'initiate_image_selection', { target: 'talk', index: 1, expected_name: 'Ana' } ) ).status, 'requires_user_action' );
 } );
 test( 'relative dates resolve locally and unsupported phrases return guidance', () => {

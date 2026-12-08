@@ -96,10 +96,22 @@ msgstr ""
 msgid "Rio Branco Palace"
 msgstr ""
 
+msgid "Dom Luís I Bridge"
+msgstr ""
+
+msgid "Tram 28"
+msgstr ""
+
+msgid "Arco da Vila"
+msgstr ""
+
 msgid "City buildings (generic)"
 msgstr ""
 
 msgid "Brazil"
+msgstr ""
+
+msgid "Portugal"
 msgstr ""
 
 msgid "The generator needs JavaScript enabled in your browser."
@@ -263,6 +275,9 @@ msgid "Light"
 msgstr ""
 
 msgid "Dark"
+msgstr ""
+
+msgid "Artwork template"
 msgstr ""
 
 msgid "Artwork format"
@@ -456,6 +471,9 @@ msgstr ""
 msgid "An open gathering to learn, share experiences and meet people who use WordPress all over Brazil."
 msgstr ""
 
+msgid "An open gathering to learn, share experiences and meet people who use WordPress all over Portugal."
+msgstr ""
+
 #, php-format
 msgid "An open gathering to learn, share experiences and meet other people who use WordPress in %s."
 msgstr ""
@@ -510,6 +528,18 @@ msgid "Acre time"
 msgstr ""
 
 msgid "Manaus time"
+msgstr ""
+
+msgid "Lisbon time"
+msgstr ""
+
+msgid "Lisbon summer time"
+msgstr ""
+
+msgid "Azores time"
+msgstr ""
+
+msgid "Azores summer time"
 msgstr ""
 
 msgid "When:"

@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from extract import found  # noqa: E402  (runs the extraction on argv[1])
 
 # Same text in every language: brand and proper names.
-SAME = {'MASP', 'Usina do Gasômetro', 'Meetup.com', 'Facebook', 'Facebook / LinkedIn', 'X (Twitter)', 'Online', 'Status / Stories'}
+SAME = {'MASP', 'Usina do Gasômetro', 'Arco da Vila', 'Portugal', 'Meetup.com', 'Facebook', 'Facebook / LinkedIn', 'X (Twitter)', 'Online', 'Status / Stories'}
 
 # (english, context) -> (pt_BR, es_ES)
 T = {
@@ -23,6 +23,8 @@ T = {
     ('São Tomé Lighthouse', None): ('Farol de São Tomé', 'Faro de São Tomé'),
     ('Cristo Luz and the waterfront', None): ('Cristo Luz e orla', 'Cristo Luz y la costa'),
     ('Rio Branco Palace', None): ('Palácio Rio Branco', 'Palacio Rio Branco'),
+    ('Dom Luís I Bridge', None): ('Ponte Dom Luís I', 'Puente Don Luis I'),
+    ('Tram 28', None): ('Bonde 28', 'Tranvía 28'),
     ('City buildings (generic)', None): ('Prédios da cidade (genérico)', 'Edificios de la ciudad (genérico)'),
     ('Brazil', None): ('Brasil', 'Brasil'),
     ('The generator needs JavaScript enabled in your browser.', None): ('O gerador precisa do JavaScript ativado no navegador.', 'El generador necesita JavaScript activado en el navegador.'),
@@ -63,6 +65,7 @@ T = {
     ('Start over', None): ('Recomeçar do zero', 'Empezar de nuevo'),
     ('Choose the format and download', None): ('Escolha o formato e baixe', 'Elige el formato y descarga'),
     ('Artwork colors', None): ('Cores da arte', 'Colores del arte'),
+    ('Artwork template', None): ('Modelo da arte', 'Plantilla del arte'),
     ('Light', None): ('Claro', 'Claro'),
     ('Dark', None): ('Escuro', 'Oscuro'),
     ('Artwork format', None): ('Formato da arte', 'Formato del arte'),
@@ -115,6 +118,9 @@ T = {
     ('An open gathering to learn, share experiences and meet people who use WordPress all over Brazil.', None):
         ('Um encontro aberto para aprender, trocar experiências e conhecer gente que usa WordPress em todo o Brasil.',
          'Un encuentro abierto para aprender, compartir experiencias y conocer gente que usa WordPress en todo Brasil.'),
+    ('An open gathering to learn, share experiences and meet people who use WordPress all over Portugal.', None):
+        ('Um encontro aberto para aprender, trocar experiências e conhecer gente que usa WordPress em todo Portugal.',
+         'Un encuentro abierto para aprender, compartir experiencias y conocer gente que usa WordPress en todo Portugal.'),
     ('An open gathering to learn, share experiences and meet other people who use WordPress in %s.', None):
         ('Um encontro aberto para aprender, trocar experiências e conhecer quem também usa WordPress em %s.',
          'Un encuentro abierto para aprender, compartir experiencias y conocer a otras personas que usan WordPress en %s.'),
@@ -132,6 +138,10 @@ T = {
     ('Brasília time', None): ('horário de Brasília', 'hora de Brasilia'),
     ('Acre time', None): ('horário do Acre', 'hora de Acre'),
     ('Manaus time', None): ('horário de Manaus', 'hora de Manaos'),
+    ('Lisbon time', None): ('horário de Lisboa', 'hora de Lisboa'),
+    ('Lisbon summer time', None): ('horário de verão de Lisboa', 'horario de verano de Lisboa'),
+    ('Azores time', None): ('horário dos Açores', 'hora de las Azores'),
+    ('Azores summer time', None): ('horário de verão dos Açores', 'horario de verano de las Azores'),
     ('When:', None): ('Quando:', 'Cuándo:'),
     ('Where:', None): ('Onde:', 'Dónde:'),
     ('%1$s — with %2$s', None): ('%1$s — com %2$s', '%1$s — con %2$s'),
@@ -254,6 +264,123 @@ T[('Part of your saved draft could not be read and was reset. Check the form bef
     'Parte de tu borrador guardado no se pudo leer y se restableció. Revisa el formulario antes de descargar.')
 
 
+# European Portuguese (pt_PT) overrides over pt_BR.
+PT_PT = {
+    ('Tram 28', None): 'Elétrico 28',
+    ('Your community', None): 'A sua comunidade',
+    ('Type to search, e.g.: Curitiba', None): 'Escreva para pesquisar, ex.: Curitiba',
+    ('Pick a community from the list or type any city.', None): 'Escolha uma comunidade da lista ou escreva qualquer cidade.',
+    ('Your image', None): 'A sua imagem',
+    ('Upload image', None): 'Carregar imagem',
+    ('A photo or drawing of a local landmark. It becomes a blue watermark: dark areas show up, light areas disappear. Images with a transparent background work best.', None):
+        'Uma fotografia ou desenho de um monumento local. Torna-se uma marca de água azul: as zonas escuras aparecem e as claras desaparecem. Imagens com fundo transparente funcionam melhor.',
+    ('Time', None): 'Hora',
+    ('Without date and time, the artwork shows the block editor toolbar.', None): 'Sem data e hora, a arte mostra a barra de ferramentas do editor de blocos.',
+    ('Footer highlight (optional)', None): 'Destaque de rodapé (opcional)',
+    ('Venue and address', None): 'Local e morada',
+    ('The event page on Meetup.com or wherever people RSVP. Used in the announcement texts.', None): 'A página do evento no Meetup.com ou onde as pessoas confirmam presença. Usado nos textos de divulgação.',
+    ('Talks and speakers', None): 'Palestras e oradores',
+    ('Logos of whoever supports or hosts the event. PNG with a transparent background works best.', None): 'Logótipos de quem apoia ou acolhe o evento. PNG com fundo transparente funciona melhor.',
+    ('Add logo', None): 'Adicionar logótipo',
+    ('Start over', None): 'Começar de novo',
+    ('Choose the format and download', None): 'Escolha o formato e descarregue',
+    ('Artwork preview', None): 'Pré-visualização da arte',
+    ('Download this artwork', None): 'Descarregar esta arte',
+    ('Download all formats', None): 'Descarregar todos os formatos',
+    ('Announcement texts', None): 'Textos de divulgação',
+    ('Ready-made texts with the event details, written the way each network works. Open a network, review and copy. Anything [in brackets] still needs to be filled in the form.', None):
+        'Textos prontos com os detalhes do evento, adaptados a cada rede. Abra uma rede, reveja e copie. Tudo o que estiver [entre parênteses retos] ainda precisa de ser preenchido no formulário.',
+    ('Remove photo', None): 'Remover foto',
+    ('Speaker name', None): 'Nome do orador',
+    ('Upload logo', None): 'Carregar logótipo',
+    ('Remove logo', None): 'Remover logótipo',
+    ('Name (shown in the texts, and on the artwork if there is no logo)', None): 'Nome (mostrado nos textos e na arte se não houver logótipo)',
+    ('Missing info', None): 'Informação em falta',
+    ('My own image…', None): 'A minha própria imagem…',
+    ('Supporter %d', None): 'Apoiante %d',
+    ('This image could not be opened. Try a JPG or PNG file.', None): 'Não foi possível abrir esta imagem. Tente um ficheiro JPG ou PNG.',
+    ('The text is too long for this format; try shortening the title or the description.', None): 'O texto é demasiado longo para este formato; tente encurtar o título ou a descrição.',
+    ('Erase everything you filled in and start a new artwork?', None): 'Apagar tudo o que preencheu e começar uma nova arte?',
+    ('Could not copy automatically. The text is selected: press Ctrl+C (or Cmd+C).', None): 'Não foi possível copiar automaticamente. O texto está selecionado: prima Ctrl+C (ou Cmd+C).',
+    ('[time]', None): '[hora]',
+    ('[venue and address]', None): '[local e morada]',
+    ('[registration link]', None): '[ligação de inscrição]',
+    ('A new %s meetup is coming up!', None): 'Vem aí um novo meetup da %s!',
+    ('A new online %s meetup is coming up!', None): 'Vem aí um novo meetup online da %s!',
+    ('An open gathering to learn, share experiences and meet people who use WordPress all over Brazil.', None):
+        'Um encontro aberto para aprender, partilhar experiências e conhecer pessoas que usam WordPress em todo o Brasil.',
+    ('An open gathering to learn, share experiences and meet people who use WordPress all over Portugal.', None):
+        'Um encontro aberto para aprender, partilhar experiências e conhecer pessoas que usam WordPress por todo o país.',
+    ('An open gathering to learn, share experiences and meet other people who use WordPress in %s.', None):
+        'Um encontro aberto para aprender, partilhar experiências e conhecer outras pessoas que usam WordPress em %s.',
+    ('we meet in %s.', None): 'encontramo-nos em %s.',
+    ('we meet online.', None): 'encontramo-nos online.',
+    ('Brasília time', None): 'hora de Brasília',
+    ('Acre time', None): 'hora do Acre',
+    ('Manaus time', None): 'hora de Manaus',
+    ('Lisbon time', None): 'hora de Lisboa',
+    ('Lisbon summer time', None): 'hora de verão de Lisboa',
+    ('Azores time', None): 'hora dos Açores',
+    ('Azores summer time', None): 'hora de verão dos Açores',
+    ('Online. The streaming link is available here on Meetup for everyone who RSVPs.', None):
+        'Online. A ligação da transmissão fica disponível aqui no Meetup para quem confirmar presença.',
+    ('SCHEDULE', None): 'PROGRAMA',
+    ('For people who use WordPress, build sites, develop or are just getting started. No experience needed: the community is open and welcoming.', None):
+        'Para quem usa WordPress, cria sites, desenvolve ou está a começar. Não precisa de experiência: a comunidade é aberta e acolhedora.',
+    ('RSVP here on Meetup to get the event reminders. If you can no longer make it, update your RSVP to free up the spot for someone else.', None):
+        'Confirme a sua presença aqui no Meetup para receber os lembretes do evento. Se já não puder ir, atualize a sua resposta para libertar o lugar para outra pessoa.',
+    ('WordPress community events follow the community code of conduct: respect and a welcoming space come first.', None):
+        'Os eventos da comunidade WordPress seguem o código de conduta da comunidade: o respeito e um espaço acolhedor vêm em primeiro lugar.',
+    ('On the schedule:', None): 'No programa:',
+    ('Save your spot: %s', None): 'Reserve o seu lugar: %s',
+    ('Thanks for the support, %s!', None): 'Obrigado pelo apoio, %s!',
+    ('Know someone who would enjoy this? Tag them in the comments or share!', None): 'Conhece alguém que gostaria disto? Identifique nos comentários ou partilhe!',
+    ('Speakers:', None): 'Oradores:',
+    ('Registration via the link in bio.', None): 'Inscrições através da ligação na bio.',
+    ('Tag who is coming with you!', None): 'Identifique quem vai consigo!',
+    ('Know someone who would enjoy this? Share it or tag them in the comments.', None): 'Conhece alguém que gostaria disto? Partilhe ou identifique nos comentários.',
+    ('WordPress meetup in %s', None): 'Meetup WordPress em %s',
+    ('Online WordPress meetup', None): 'Meetup WordPress online',
+    ('%d talks on the schedule', None): '%d palestras no programa',
+    ('Schedule:', None): 'Programa:',
+    ('Forward this to anyone who would enjoy it!', None): 'Reencaminhe para quem também possa gostar!',
+    ('Paste it in the event description. Use the artwork title as the event name and upload the "Meetup.com" artwork as the cover image.', None):
+        'Cole na descrição do evento. Utilize o título da arte como nome do evento e carregue a arte "Meetup.com" como imagem de capa.',
+    ('Post it with the "Facebook" or "Square" artwork. If you create a Facebook event, use this text as its description.', None):
+        'Publique com a arte "Facebook" ou "Quadrado". Se criar um evento no Facebook, utilize este texto como descrição.',
+    ('Post caption', None): 'Legenda da publicação',
+    ('Links in captions are not clickable on Instagram: put the registration link in your bio or use the link sticker in Stories. Tag the speakers and supporters on the image.', None):
+        'As ligações nas legendas não são clicáveis no Instagram: coloque a ligação de inscrição na bio ou use o autocolante de ligação nas Histórias. Identifique os oradores e apoiantes na imagem.',
+    ('Post', None): 'Publicação',
+    ('After pasting, tag the speakers and supporting companies by typing @ before their names. This increases the reach of the post.', None):
+        'Depois de colar, identifique os oradores e as empresas apoiantes escrevendo @ antes dos nomes. Isso aumenta o alcance da publicação.',
+    ('The text is adjusted to fit 280 characters (each link counts as 23). To detail the schedule, reply to your own post.', None):
+        'O texto é ajustado para caber em 280 caracteres (cada ligação conta como 23). Para detalhar o programa, responda à sua própria publicação.',
+    ('Asterisks make text bold on WhatsApp. Send it with the "Square" artwork (chats) or the "Status / Stories" one (status).', None):
+        'Os asteriscos colocam o texto a negrito no WhatsApp. Envie com a arte "Quadrado" (conversas) ou "Status / Stories" (estado).',
+    ('Change', None): 'Alterar',
+    ('Fill in your meetup details, check the preview and download the artwork in the format of each network. At the end, copy the ready-made texts to spread the word. Everything stays saved in this browser until you start over.', None):
+        'Preencha os dados do seu meetup, veja a pré-visualização e descarregue a arte no formato de cada rede. No final, copie os textos prontos para divulgar. Tudo fica guardado neste navegador até começar de novo.',
+    ('Link post', None): 'Publicação com ligação',
+    ('Image post', None): 'Publicação com imagem',
+    ('Filled in from the city, edition and event type. Edit them if you want.', None): 'Preenchidas a partir da cidade, da edição e do tipo de evento. Edite se desejar.',
+    ('Second time (optional)', None): 'Segunda hora (opcional)',
+    ('The second time shows up below the first one, e.g. the same time in another time zone.', None): 'A segunda hora aparece abaixo da primeira, ex.: a mesma hora noutro fuso horário.',
+    ('Upload photo for talk %d', None): 'Carregar foto da palestra %d',
+    ('Change photo for talk %d', None): 'Alterar foto da palestra %d',
+    ('Upload logo for supporter %d', None): 'Carregar logótipo do apoiante %d',
+    ('Change logo for supporter %d', None): 'Alterar logótipo do apoiante %d',
+    ('This browser is not saving your draft (its storage is full or blocked). Everything you filled in will be lost when you leave or reload this page, so download the artwork first.', None):
+        'Este navegador não está a guardar o seu rascunho (o armazenamento está cheio ou bloqueado). Tudo o que preencheu será perdido ao sair ou recarregar esta página, pelo que deve descarregar a arte primeiro.',
+    ('This browser has no room to save the images. Your texts are saved, but the %s will be lost when you leave or reload this page, so download the artwork first.', None):
+        'Este navegador não tem espaço para guardar as imagens. Os seus textos estão guardados, mas isto será perdido ao sair ou recarregar esta página: %s. Descarregue a arte primeiro.',
+    ('speaker photos', None): 'fotos dos oradores',
+    ('supporter logos', None): 'logótipos dos apoiantes',
+    ('Part of your saved draft could not be read and was reset. Check the form before downloading.', None):
+        'Parte do seu rascunho guardado não pôde ser lida e foi reposta. Verifique o formulário antes de descarregar.',
+}
+
+
 def php_string(s):
     return "'" + s.replace('\\', '\\\\').replace("'", "\\'") + "'"
 
@@ -263,15 +390,15 @@ if missing:
     sys.exit('Missing translations: ' + repr(missing))
 
 extra = [k for k in T if k not in found]
-for locale, index, plural in (('pt_BR', 0, 'nplurals=2; plural=n > 1;'), ('es_ES', 1, 'nplurals=2; plural=n != 1;')):
+for locale, index, plural in (('pt_BR', 0, 'nplurals=2; plural=n > 1;'), ('pt_PT', -1, 'nplurals=2; plural=n != 1;'), ('es_ES', 1, 'nplurals=2; plural=n != 1;')):
     lines = []
     for key in found:
         if key not in T:
             continue
         original, context = key
-        msgid = f"{context}\x04{original}" if context else original
         msgid_php = php_string(original) if not context else php_string(context) + ' . "\\4" . ' + php_string(original)
-        lines.append(f"\t\t{msgid_php} => {php_string(T[key][index])},")
+        translated = PT_PT.get(key, T[key][0]) if locale == 'pt_PT' else T[key][index]
+        lines.append(f"\t\t{msgid_php} => {php_string(translated)},")
     body = '\n'.join(lines)
     content = (
         "<?php\n"

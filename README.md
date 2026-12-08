@@ -23,13 +23,13 @@ Or install the plugin on any WordPress 6.5+ site: download the zip from [Release
 
 - A guided form: city (searchable), event type, date, time and time zone (plus an optional second time), meetup title, talks with speaker photos, venue and supporter logos.
 - A live preview and PNG downloads in 7 formats: Meetup.com, Facebook event cover, link post, X, square, portrait and Status/Stories.
-- Light and dark artwork, with a local landmark silhouette or your own image as a watermark.
+- Light and dark artwork, with reusable regional templates (Brazil and Portugal) and a local landmark silhouette or your own image as a watermark.
 - Ready-to-copy announcement texts for each network, following its best practices.
-- Portuguese, English and Spanish, following the browser language.
+- Portuguese (Brazil and Portugal), English and Spanish, following the browser language.
 
 ## Contributing
 
-Contributions are welcome, especially from communities outside Brazil.
+Contributions are welcome, especially from communities worldwide.
 
 - **New city or landmark:** add the city to `includes/cities.php` and a single-color SVG to `assets/landmarks/`. See the FAQ in [`readme.txt`](readme.txt).
 - **New language:** start from `languages/event-artwork-generator.pot`, add your translations to `tools/translations.py` and run `python3 tools/translations.py .`

@@ -19,20 +19,20 @@ Event Artwork Generator turns a WordPress site into a simple tool for meetup org
 * Venue, optionally shown on the artwork.
 * Talks with title, speaker name and photo, as many as you need.
 * Supporter and sponsor logos.
-* Light or dark artwork.
+* Light or dark artwork, and reusable regional templates (Brazil and Portugal).
 * Formats: Meetup.com (1920×1080), Facebook event cover (1920×1005), link post (1200×630), X (1600×900), square (1080×1080), portrait (1080×1350) and Status/Stories (1080×1920).
 
 After downloading, the optional "Announcement texts" section offers a ready-made text for each network, filled with the form details and with a copy button. Each text follows its network: a hook on the first line, scannable essentials, one clear call to action, CamelCase hashtags, "link in bio" on Instagram, WhatsApp bold and the 280-character limit on X. Missing details show up [in brackets].
 
 In browsers with WebMCP support, AI agents can fill in the event details, edit talks and sponsors, change the artwork, download it and read the announcement texts, using the same form. Choosing local images stays with the organizer.
 
-The generator speaks Portuguese, English and Spanish. It follows the visitor's browser language and can be switched at the top of the page; the choice is kept in a cookie.
+The generator speaks Portuguese (Brazil and Portugal), English and Spanish. It follows the visitor's browser language and can be switched at the top of the page; the choice is kept in a cookie.
 
 Everything happens in the browser: no image or text is sent to any server. What you fill in is saved in your own browser until you click "Start over".
 
 The Inter and IBM Plex Mono fonts ship with the plugin (SIL Open Font License 1.1), so it also works offline.
 
-The landmark list covers Brazilian WordPress communities. Any city can be typed in, and new cities, landmarks, formats and languages can be added with filters or contributions.
+The landmark list covers Brazilian and Portuguese WordPress communities (including Porto, Lisboa and Faro). Any city can be typed in, and new cities, landmarks, templates, formats and languages can be added with filters or contributions.
 
 == Installation ==
 

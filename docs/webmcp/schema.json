@@ -252,6 +252,14 @@
       "inputSchema": {
         "type": "object",
         "properties": {
+          "template": {
+            "type": "string",
+            "enum": [
+              "brasil",
+              "portugal"
+            ],
+            "description": "Visual artwork template."
+          },
           "theme": {
             "type": "string",
             "enum": [

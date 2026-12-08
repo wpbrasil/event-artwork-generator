@@ -26,6 +26,7 @@ function wpbr_artes_languages() {
 		'wpbr_artes_languages',
 		array(
 			'pt_BR' => 'Português (Brasil)',
+			'pt_PT' => 'Português (Portugal)',
 			'en_US' => 'English',
 			'es_ES' => 'Español',
 		)
@@ -88,7 +89,13 @@ function wpbr_artes_browser_language() {
 	$languages = wpbr_artes_languages();
 	foreach ( array_keys( $ranked ) as $tag ) {
 		foreach ( array_keys( $languages ) as $code ) {
-			if ( strcasecmp( $code, $tag ) === 0 || strcasecmp( strtok( $code, '_' ), strtok( $tag, '_' ) ) === 0 ) {
+			if ( strcasecmp( $code, $tag ) === 0 ) {
+				return $code;
+			}
+		}
+		$tag_lang = strtok( $tag, '_' );
+		foreach ( array_keys( $languages ) as $code ) {
+			if ( $tag_lang && strcasecmp( strtok( $code, '_' ), $tag_lang ) === 0 ) {
 				return $code;
 			}
 		}
@@ -240,6 +247,7 @@ function wpbr_artes_js_strings() {
 		/* translators: %s: community name. */
 		'hookOnline'         => __( 'A new online %s meetup is coming up!', 'event-artwork-generator' ),
 		'aboutOnline'        => __( 'An open gathering to learn, share experiences and meet people who use WordPress all over Brazil.', 'event-artwork-generator' ),
+		'aboutOnlinePortugal' => __( 'An open gathering to learn, share experiences and meet people who use WordPress all over Portugal.', 'event-artwork-generator' ),
 		/* translators: %s: city name. */
 		'aboutCity'          => __( 'An open gathering to learn, share experiences and meet other people who use WordPress in %s.', 'event-artwork-generator' ),
 		'onSunday'           => _x( 'On', 'before Sunday', 'event-artwork-generator' ),
@@ -258,6 +266,10 @@ function wpbr_artes_js_strings() {
 		'tzBRT'              => __( 'Brasília time', 'event-artwork-generator' ),
 		'tzACT'              => __( 'Acre time', 'event-artwork-generator' ),
 		'tzAMT'              => __( 'Manaus time', 'event-artwork-generator' ),
+		'tzWET'              => __( 'Lisbon time', 'event-artwork-generator' ),
+		'tzWEST'             => __( 'Lisbon summer time', 'event-artwork-generator' ),
+		'tzAZOT'             => __( 'Azores time', 'event-artwork-generator' ),
+		'tzAZOST'            => __( 'Azores summer time', 'event-artwork-generator' ),
 		'online'             => __( 'Online', 'event-artwork-generator' ),
 		'when'               => __( 'When:', 'event-artwork-generator' ),
 		'where'              => __( 'Where:', 'event-artwork-generator' ),

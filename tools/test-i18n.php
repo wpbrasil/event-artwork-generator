@@ -50,5 +50,14 @@ check_language( 'Nested cookie uses site', null, array( array( 'pt_BR' ) ), '', 
 check_language( 'Both invalid use default', array( array( 'pt_BR' ) ), array( array( 'es_ES' ) ), '', 'fr_FR', '', 'en_US' );
 check_language( 'Invalid cookie uses browser', null, 'fr_FR', 'es-ES', 'en_US', '', 'es_ES' );
 check_language( 'Non-string values use fallback', 123, false, '', 'pt_BR', '', 'pt_BR' );
+check_language( 'URL pt_PT takes precedence', 'pt_PT', 'pt_BR', 'en-US', 'en_US', 'pt_PT', 'pt_PT' );
+check_language( 'Cookie pt_PT', null, 'pt_PT', 'en-US', 'en_US', '', 'pt_PT' );
+check_language( 'Browser pt-PT matches pt_PT over pt_BR', null, null, 'pt-PT,pt;q=0.9,en;q=0.8', 'en_US', '', 'pt_PT' );
+check_language( 'Site locale pt_PT', null, null, '', 'pt_PT', '', 'pt_PT' );
+
+if ( 'pt_PT' !== wpbr_artes_match_language( 'pt_PT' ) ) {
+	fwrite( STDERR, "wpbr_artes_match_language(pt_PT): expected pt_PT\n" );
+	exit( 1 );
+}
 
 echo "Language selection regression checks passed.\n";

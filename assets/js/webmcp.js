@@ -18,7 +18,7 @@
 		{ name: 'edit_artwork_items', description: 'Edits talks and sponsors in a single validated batch while retaining images. Use to add, revise, reorder or remove entries the user specifies.',
 			inputSchema: object( { changes: { type: 'array', minItems: 1, maxItems: 20, items: object( { kind: choice( [ 'talk', 'sponsor' ], 'Entry type.' ), action: choice( [ 'add', 'update', 'remove', 'move' ], 'Requested edit.' ), index: integer( 'Current one-based position; required except for add.' ), expected_name: text( 'Current speaker or sponsor name from read_artwork; required except for add.', 60 ), position: integer( 'Destination one-based position for move.' ), title: text( 'Talk title.', 80 ), speaker: text( 'Speaker name.', 60 ), name: text( 'Sponsor name.', 40 ) }, [ 'kind', 'action' ] ) } }, [ 'changes' ] ) },
 		{ name: 'configure_artwork', description: 'Changes artwork styling and refreshes the preview. Use when adjusting the layout or visual treatment of an existing draft.',
-			inputSchema: object( { theme: choice( [ 'light', 'dark' ], 'Artwork color theme.' ), format: text( 'Format name or ID from list_artwork_options.', 100 ), landmark: text( 'Landmark name or ID; none hides it, custom uses an already uploaded image.', 100 ), titleWeight: choice( [ '400', '700' ], 'Regular or bold title.' ) } ) },
+			inputSchema: object( { template: choice( [ 'brasil', 'portugal' ], 'Visual artwork template.' ), theme: choice( [ 'light', 'dark' ], 'Artwork color theme.' ), format: text( 'Format name or ID from list_artwork_options.', 100 ), landmark: text( 'Landmark name or ID; none hides it, custom uses an already uploaded image.', 100 ), titleWeight: choice( [ '400', '700' ], 'Regular or bold title.' ) } ) },
 		{ name: 'download_artwork', description: 'Requests PNG downloads from the current draft. Use only when the user asks to download artwork; the browser may require permission for multiple files.',
 			inputSchema: object( { all: { type: 'boolean', description: 'Download all available formats; defaults to the selected format.' }, formats: { type: 'array', minItems: 1, maxItems: 20, uniqueItems: true, items: text( 'Format name or ID from the catalog.', 100 ) } } ) },
 		{ name: 'read_announcement', description: 'Reads exact generated announcement text and missing event facts. Use to review a draft for sharing, continuing through long text as needed.', annotations: untrusted,
@@ -112,7 +112,7 @@
 				if ( [ 'talks', 'sponsors' ].includes( args.section ) ) {
 					return paginate( state[ args.section ].map( ( item, index ) => ( { index: index + 1, ...( args.section === 'talks' ? { title: item.title, speaker: item.speaker } : { name: item.name } ), has_image: !! ( item.photo || item.logo ) } ) ), args.page, args.offset );
 				}
-				const keys = args.section === 'event' ? Object.keys( definitions[ 2 ].inputSchema.properties ) : [ 'theme', 'format', 'landmark', 'titleWeight' ];
+				const keys = args.section === 'event' ? Object.keys( definitions[ 2 ].inputSchema.properties ) : [ 'template', 'theme', 'format', 'landmark', 'titleWeight' ];
 				return paginate( keys.map( ( key ) => ( { field: key, value: key === 'city' ? app.cityName() : state[ key ] } ) ), args.page, args.offset );
 			},
 			update_event: async ( args, signal ) => {
