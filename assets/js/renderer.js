@@ -53,7 +53,8 @@
 
 	const SANS = '"WPBR Inter", Inter, "Helvetica Neue", Arial, sans-serif';
 	const MONO = '"WPBR Plex Mono", "IBM Plex Mono", Menlo, Consolas, monospace';
-	const WP_GLYPH = '';
+	const WP_GLYPH = '\uf120';
+	const LOCATION_GLYPH = '\uf230';
 	const SCALES = [ 1, 0.94, 0.88, 0.82, 0.76, 0.7, 0.64, 0.58, 0.52, 0.46 ];
 
 	// Right edge of the text drawn in the current render, to report text
@@ -100,7 +101,7 @@
 			document.fonts.load( font( 400, 40, MONO ), 'Aã' ),
 			document.fonts.load( font( 500, 40, MONO ), 'Aã' ),
 			document.fonts.load( font( 700, 40, MONO ), 'Aã' ),
-			document.fonts.load( '40px dashicons', WP_GLYPH ),
+			document.fonts.load( '40px dashicons', WP_GLYPH + LOCATION_GLYPH ),
 		] ).catch( () => {} );
 	}
 
@@ -377,25 +378,35 @@
 		}
 	}
 
-	function drawLogo( ctx, x, y, size, color ) {
-		const hasDashicons =
+	function hasDashiconsFont( glyph ) {
+		return (
 			document.fonts &&
 			( typeof document.fonts[ Symbol.iterator ] === 'function'
 				? Array.from( document.fonts ).some( ( face ) => face.family.replace( /['"]/g, '' ) === 'dashicons' && face.status === 'loaded' )
-				: document.fonts.check( '20px dashicons', WP_GLYPH ) );
+				: document.fonts.check( '20px dashicons', glyph ) )
+		);
+	}
+
+	function drawDashicon( ctx, glyph, x, y, size ) {
+		ctx.font = '100px dashicons';
+		ctx.textBaseline = 'alphabetic';
+		const m = ctx.measureText( glyph );
+		const gw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+		const gh = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+		const scale = size / Math.max( gw, gh, 1 );
+		const dx = ( size - gw * scale ) / 2;
+		const dy = ( size - gh * scale ) / 2;
+		ctx.save();
+		ctx.translate( x + dx, y + dy );
+		ctx.scale( scale, scale );
+		ctx.fillText( glyph, m.actualBoundingBoxLeft, m.actualBoundingBoxAscent );
+		ctx.restore();
+	}
+
+	function drawLogo( ctx, x, y, size, color ) {
 		ctx.fillStyle = color;
-		if ( hasDashicons ) {
-			ctx.font = '100px dashicons';
-			ctx.textBaseline = 'alphabetic';
-			const m = ctx.measureText( WP_GLYPH );
-			const gw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
-			const gh = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
-			const scale = size / Math.max( gw, gh, 1 );
-			ctx.save();
-			ctx.translate( x, y );
-			ctx.scale( scale, scale );
-			ctx.fillText( WP_GLYPH, m.actualBoundingBoxLeft, m.actualBoundingBoxAscent );
-			ctx.restore();
+		if ( hasDashiconsFont( WP_GLYPH ) ) {
+			drawDashicon( ctx, WP_GLYPH, x, y, size );
 			return;
 		}
 		// Fallback: ring with a serif W.
@@ -456,6 +467,10 @@
 			ctx.lineCap = 'butt';
 		},
 		pin( ctx, x, y, s, bg ) {
+			if ( hasDashiconsFont( LOCATION_GLYPH ) ) {
+				drawDashicon( ctx, LOCATION_GLYPH, x, y, s );
+				return;
+			}
 			const fg = ctx.fillStyle;
 			const r = s * 0.34;
 			const cx = x + s / 2;
@@ -871,7 +886,7 @@
 
 	function drawTextBlock( ctx, block, x, y, size, theme ) {
 		if ( block.icon ) {
-			ctx.fillStyle = theme.ink;
+			ctx.fillStyle = theme.iconColor || theme.ink;
 			const s = size * 0.8;
 			ICONS[ block.icon ]( ctx, x, y + ( block.lh - s ) / 2, s, theme.bg );
 		}
@@ -1095,6 +1110,7 @@
 			accentSecondary,
 			subheaderColor: accentSecondary,
 			highlightColor: accentSecondary,
+			iconColor: accent,
 			accentRgb,
 			panelBg: rgba( accentRgb, dark ? 0.14 : 0.10 ),
 			tileRgb: accentRgb,

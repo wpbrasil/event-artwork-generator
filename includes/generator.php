@@ -136,7 +136,10 @@ function wpbr_artes_render_generator() {
 
 					<div class="wpbr-field" data-show-when="mode=presencial">
 						<label for="wpbr-venue"><?php esc_html_e( 'Venue and address', 'event-artwork-generator' ); ?></label>
-						<input type="text" id="wpbr-venue" data-field="venue" maxlength="140" placeholder="<?php esc_attr_e( 'E.g.: University auditorium · 123 Example St – Downtown', 'event-artwork-generator' ); ?>">
+						<div class="wpbr-search">
+							<span class="dashicons dashicons-location" aria-hidden="true"></span>
+							<input type="text" id="wpbr-venue" data-field="venue" maxlength="140" placeholder="<?php esc_attr_e( 'E.g.: University auditorium · 123 Example St – Downtown', 'event-artwork-generator' ); ?>">
+						</div>
 						<label class="wpbr-check">
 							<input type="checkbox" data-field="showVenue">
 							<span><?php esc_html_e( 'Show the venue on the artwork', 'event-artwork-generator' ); ?></span>
