@@ -22,7 +22,8 @@ if [[ -n "$old_pids" ]]; then
 		sleep 0.5
 	done
 fi
-if ss -ltn "sport = :$PORT" | grep -q LISTEN; then
+# Bash's own /dev/tcp works on Linux and macOS (which has no `ss`).
+if (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; then
 	echo "Port $PORT is in use by another program. Try: PORT=9500 $0" >&2
 	exit 1
 fi
