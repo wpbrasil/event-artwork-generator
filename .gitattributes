@@ -1,5 +1,6 @@
 # Keep development files out of GitHub's "Download ZIP" archives.
 /.github export-ignore
+/.coderabbit.yaml export-ignore
 /.wordpress-org export-ignore
 /tools export-ignore
 /playground export-ignore

@@ -1,6 +1,7 @@
 # Files left out of the distributed plugin zip.
 /.git
 /.github
+/.coderabbit.yaml
 /.wordpress-org
 /tools
 /playground
