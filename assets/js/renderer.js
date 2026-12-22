@@ -1091,19 +1091,29 @@
 
 	const rgba = ( rgb, alpha ) => `rgba(${ rgb[ 0 ] },${ rgb[ 1 ] },${ rgb[ 2 ] },${ alpha })`;
 
-	const luminance = ( [ r, g, b ] ) => ( 0.2126 * r + 0.7152 * g + 0.0722 * b ) / 255;
+	/** WCAG contrast ratio between two [ r, g, b ] colors. */
+	function contrast( a, b ) {
+		const luminance = ( rgb ) => {
+			const [ r, g, bl ] = rgb.map( ( v ) => ( v / 255 <= 0.04045 ? v / 255 / 12.92 : ( ( v / 255 + 0.055 ) / 1.055 ) ** 2.4 ) );
+			return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+		};
+		const [ dark, light ] = [ luminance( a ), luminance( b ) ].sort( ( x, y ) => x - y );
+		return ( light + 0.05 ) / ( dark + 0.05 );
+	}
 
 	function portugalTheme( data ) {
 		const dark = data.theme === 'dark';
+		const bg = dark ? '#11161f' : '#ffffff';
 		const accent = dark ? ( data.accentDark || '#7fa3ff' ) : ( data.accent || '#3863c1' );
 		const rawSecondary = data.accentSecondary || accent;
 		const secondaryRgb = hexToRgb( rawSecondary, [ 56, 99, 193 ] );
-		const accentSecondary = dark && luminance( secondaryRgb ) < 0.18 ? accent : rawSecondary;
+		// Secondary colors are picked for white; on dark artwork most are unreadable.
+		const accentSecondary = dark && contrast( secondaryRgb, hexToRgb( bg ) ) < 4.5 ? accent : rawSecondary;
 		const accentRgb = hexToRgb( accent, [ 56, 99, 193 ] );
 		const baseRgb = hexToRgb( data.accent || '#3863c1', [ 56, 99, 193 ] );
 
 		return {
-			bg: dark ? '#11161f' : '#ffffff',
+			bg,
 			ink: dark ? '#ffffff' : '#17212b',
 			soft: dark ? '#c5cedb' : '#475467',
 			accent,
