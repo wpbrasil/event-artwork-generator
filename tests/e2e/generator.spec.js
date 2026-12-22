@@ -7,7 +7,12 @@ let site;
 
 test.beforeAll(async () => { site = await startPlayground(); });
 test.afterAll(async () => { await site?.close(); });
-test.beforeEach(async ({ page }) => { await page.goto(`${site.serverUrl}/?wpbr_lang=en_US`); await expect(page.locator('#wpbr-size')).not.toBeEmpty(); });
+test.beforeEach(async ({ page }) => { await page.goto(`${site.serverUrl}/?wpbr_lang=en_US`); await expect(page.locator('#wpbr-size')).not.toBeEmpty(); await openGroups(page); });
+
+/** Opens the collapsed groups, so every field can be used. */
+async function openGroups(page) {
+  await page.locator('details.wpbr-group').evaluateAll((groups) => groups.forEach((group) => { group.open = true; }));
+}
 
 async function saved(page) {
   return page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
@@ -305,4 +310,49 @@ test('pages with the old shortcode still show the generator', async ({ page }) =
   await page.goto(`${site.serverUrl}/legacy-shortcode/?wpbr_lang=en_US`);
   await expect(page.locator('#wpbr-artes-form')).toBeVisible();
   await expect(page.locator('#wpbr-size')).not.toBeEmpty();
+});
+
+test('optional groups start closed and open when they have content', async ({ page }) => {
+  await page.reload();
+  await expect(page.locator('#wpbr-size')).not.toBeEmpty();
+  await expect(page.getByLabel('Description (optional)')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Add logo' })).toBeHidden();
+  await expect(page.getByLabel('Meetup title (theme)')).toBeVisible();
+  await page.locator('#wpbr-optional > summary').focus();
+  await page.keyboard.press('Enter');
+  await page.getByLabel('Description (optional)').fill('A friendly event');
+  await page.locator('#wpbr-group-sponsors > summary').click();
+  await page.getByRole('button', { name: 'Add logo' }).click();
+  await expect.poll(async () => (await saved(page))?.sponsors?.length).toBe(1);
+  await page.reload();
+  await expect(page.getByLabel('Description (optional)')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add logo' })).toBeVisible();
+});
+
+test('artwork, formats and download fit on a desktop screen and stay there', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.evaluate(() => window.scrollTo(0, 600));
+  for (const selector of ['#wpbr-canvas', '#wpbr-formats', '#wpbr-download']) {
+    await expect(page.locator(selector)).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test('on a phone the form starts on the first screen and the artwork stays pinned', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByLabel('City')).toBeInViewport({ ratio: 1 });
+  const canvas = page.locator('#wpbr-canvas');
+  for (const format of ['meetup', 'status']) {
+    await page.locator(`[data-format="${format}"]`).click();
+    await page.getByLabel('Registration link').scrollIntoViewIfNeeded();
+    await expect(canvas).toBeInViewport({ ratio: 1 });
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test('the generator page loads no icon font and no theme fonts', async ({ page }) => {
+  const requests = [];
+  page.on('request', (request) => requests.push(request.url()));
+  await page.reload();
+  await expect(page.locator('#wpbr-size')).not.toBeEmpty();
+  expect(requests.filter((url) => /dashicons|\/themes\/.*\.woff2?/.test(url))).toEqual([]);
 });

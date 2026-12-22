@@ -24,14 +24,15 @@ $wpbr_artes_language = wpbr_artes_current_language();
 
 <header class="wpbr-topbar">
 	<div class="wpbr-topbar__inner">
-		<span class="wpbr-topbar__brand">
-			<span class="dashicons dashicons-wordpress" aria-hidden="true"></span>
-			<?php esc_html_e( 'WordPress Brazil Community', 'event-artwork-generator' ); ?>
-		</span>
+		<div class="wpbr-topbar__brand">
+			<span class="wpbr-icon wpbr-icon--wordpress" aria-hidden="true"></span>
+			<h1 class="wpbr-topbar__title"><?php esc_html_e( 'Event Artwork Generator', 'event-artwork-generator' ); ?></h1>
+			<span class="wpbr-topbar__community"><?php esc_html_e( 'WordPress Brazil Community', 'event-artwork-generator' ); ?></span>
+		</div>
 		<div class="wpbr-topbar__tools">
 			<form class="wpbr-language" method="get" action="">
 				<label for="wpbr-language">
-					<span class="dashicons dashicons-translation" aria-hidden="true"></span>
+					<span class="wpbr-icon wpbr-icon--translation" aria-hidden="true"></span>
 					<span class="wpbr-language__label"><?php esc_html_e( 'Language', 'event-artwork-generator' ); ?></span>
 				</label>
 				<select id="wpbr-language" name="wpbr_lang">
@@ -49,14 +50,7 @@ $wpbr_artes_language = wpbr_artes_current_language();
 </header>
 
 <main id="wpbr-main" class="wpbr-page">
-	<div class="wpbr-hero">
-		<h1 class="wpbr-hero__title"><?php esc_html_e( 'Event Artwork Generator', 'event-artwork-generator' ); ?></h1>
-		<p class="wpbr-hero__text">
-			<?php esc_html_e( 'Fill in your meetup details, check the preview and download the artwork in the format of each network. At the end, copy the ready-made texts to spread the word. Everything stays saved in this browser until you start over.', 'event-artwork-generator' ); ?>
-		</p>
-	</div>
-
-	<?php wpbr_artes_render_generator(); ?>
+	<?php wpbr_artes_render_generator( __( 'Fill in your meetup details, check the preview and download the artwork in the format of each network. At the end, copy the ready-made texts to spread the word. Everything stays saved in this browser until you start over.', 'event-artwork-generator' ) ); ?>
 </main>
 
 <footer class="wpbr-footer">

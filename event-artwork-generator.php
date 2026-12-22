@@ -129,6 +129,38 @@ function wpbr_artes_maybe_enqueue() {
 add_action( 'wp_enqueue_scripts', 'wpbr_artes_maybe_enqueue' );
 
 /**
+ * Loads the interface font early, so the text does not move when it arrives.
+ *
+ * @param array $resources Resources to preload.
+ * @return array
+ */
+function wpbr_artes_preload_font( $resources ) {
+	if ( wpbr_artes_is_generator_view() ) {
+		$resources[] = array(
+			'href'        => WPBR_ARTES_URL . 'assets/fonts/inter-latin.woff2',
+			'as'          => 'font',
+			'type'        => 'font/woff2',
+			'crossorigin' => 'anonymous',
+		);
+	}
+	return $resources;
+}
+add_filter( 'wp_preload_resources', 'wpbr_artes_preload_font' );
+
+/**
+ * The generator page has its own template and styles, so the fonts and global
+ * styles of the active block theme are not loaded there.
+ */
+function wpbr_artes_skip_theme_styles() {
+	if ( ! wpbr_artes_is_generator_page() ) {
+		return;
+	}
+	wp_dequeue_style( 'global-styles' );
+	remove_action( 'wp_head', 'wp_print_font_faces', 50 );
+}
+add_action( 'wp_enqueue_scripts', 'wpbr_artes_skip_theme_styles', 100 );
+
+/**
  * Enqueues styles, scripts and the community data.
  */
 function wpbr_artes_enqueue_assets() {
@@ -136,9 +168,8 @@ function wpbr_artes_enqueue_assets() {
 		return;
 	}
 
-	wp_enqueue_style( 'dashicons' );
 	wp_enqueue_style( 'wpbr-artes-fonts', WPBR_ARTES_URL . 'assets/css/fonts.css', array(), WPBR_ARTES_VERSION );
-	wp_enqueue_style( 'wpbr-artes', WPBR_ARTES_URL . 'assets/css/generator.css', array( 'wpbr-artes-fonts', 'dashicons' ), WPBR_ARTES_VERSION );
+	wp_enqueue_style( 'wpbr-artes', WPBR_ARTES_URL . 'assets/css/generator.css', array( 'wpbr-artes-fonts' ), WPBR_ARTES_VERSION );
 
 	wp_enqueue_script( 'wpbr-artes-renderer', WPBR_ARTES_URL . 'assets/js/renderer.js', array(), WPBR_ARTES_VERSION, true );
 	wp_enqueue_script( 'wpbr-artes-copy', WPBR_ARTES_URL . 'assets/js/copy.js', array(), WPBR_ARTES_VERSION, true );

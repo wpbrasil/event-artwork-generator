@@ -48,15 +48,21 @@ async function main() {
 		const switchLanguage = async ( lang ) => {
 			await Promise.all( [ page.waitForURL( `**/?wpbr_lang=${ lang }` ), page.selectOption( '#wpbr-language', lang ) ] );
 		};
+		// The header fields are in a group that starts closed.
+		const openOptional = async () => {
+			await page.locator( '#wpbr-size:not(:empty)' ).waitFor();
+			await page.locator( '#wpbr-optional' ).evaluate( ( group ) => ( group.open = true ) );
+		};
 		const seed = async ( saved, lang = 'en_US' ) => {
 			// Let the previous page's debounced save finish before seeding a draft.
 			await page.waitForTimeout( 500 );
 			await page.evaluate( ( { k, value } ) => localStorage.setItem( k, JSON.stringify( value ) ), { k: key, value: saved } );
 			await page.goto( url( lang ) );
-			await page.locator( '#wpbr-header' ).waitFor();
+			await openOptional();
 		};
 		const values = async () => [ await page.locator( '#wpbr-header' ).inputValue(), await page.locator( '#wpbr-subheader' ).inputValue() ];
 		await page.goto( url( 'en_US' ) );
+		await openOptional();
 		await page.locator( '#wpbr-header' ).fill( 'Custom community' );
 		await page.locator( '#wpbr-subheader' ).fill( 'Special edition' );
 		await waitForState( ( saved ) => saved.auto.header === false && saved.auto.subheader === false );

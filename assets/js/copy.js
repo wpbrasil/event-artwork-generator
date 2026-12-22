@@ -288,12 +288,12 @@
 	}
 
 	const NETWORKS = [
-		{ id: 'meetup', label: 'Meetup.com', icon: 'dashicons-groups', build: meetup },
-		{ id: 'facebook', label: 'Facebook', icon: 'dashicons-facebook', build: facebook },
-		{ id: 'instagram', label: 'Instagram', icon: 'dashicons-instagram', limit: 2200, build: instagram },
-		{ id: 'linkedin', label: 'LinkedIn', icon: 'dashicons-linkedin', limit: 3000, build: linkedin },
-		{ id: 'x', label: 'X (Twitter)', icon: 'dashicons-twitter', limit: X_LIMIT, weighted: true, build: x },
-		{ id: 'whatsapp', label: 'WhatsApp', icon: 'dashicons-whatsapp', build: whatsapp },
+		{ id: 'meetup', label: 'Meetup.com', icon: 'wpbr-icon--groups', build: meetup },
+		{ id: 'facebook', label: 'Facebook', icon: 'wpbr-icon--facebook', build: facebook },
+		{ id: 'instagram', label: 'Instagram', icon: 'wpbr-icon--instagram', limit: 2200, build: instagram },
+		{ id: 'linkedin', label: 'LinkedIn', icon: 'wpbr-icon--linkedin', limit: 3000, build: linkedin },
+		{ id: 'x', label: 'X (Twitter)', icon: 'wpbr-icon--twitter', limit: X_LIMIT, weighted: true, build: x },
+		{ id: 'whatsapp', label: 'WhatsApp', icon: 'wpbr-icon--whatsapp', build: whatsapp },
 	];
 
 	/**

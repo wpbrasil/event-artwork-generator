@@ -667,6 +667,22 @@
 		} );
 	}
 
+	/**
+	 * Opens the collapsed groups that already have something filled in.
+	 * Groups the organizer opened stay open unless `reset` is set.
+	 */
+	function openFilledGroups( reset = false ) {
+		const clean = defaults();
+		const optional = [ 'edition', 'description', 'time2', 'highlight', 'titleWeight' ].some( ( field ) => state[ field ] !== clean[ field ] ) || ! state.auto.header || ! state.auto.subheader;
+		const open = ( selector, filled ) => {
+			const group = $( selector );
+			group.open = filled || ( ! reset && group.open );
+		};
+		open( '#wpbr-optional', optional );
+		open( '#wpbr-group-talks', true );
+		open( '#wpbr-group-sponsors', state.sponsors.length > 0 );
+	}
+
 	function addItem( key ) {
 		state[ key ].push( lists[ key ].empty() );
 		renderList( key );
@@ -686,6 +702,12 @@
 
 	const formatsRoot = $( '#wpbr-formats' );
 
+	/** Slides the paving of the stage a little for each format. */
+	function syncStage() {
+		const index = Math.max( 0, config.formats.findIndex( ( f ) => f.id === state.format ) );
+		root.style.setProperty( '--wpbr-paving', `${ ( index * 240 ) / Math.max( 1, config.formats.length ) }px` );
+	}
+
 	function currentFormat() {
 		return config.formats.find( ( f ) => f.id === state.format ) || config.formats[ 0 ];
 	}
@@ -697,13 +719,14 @@
 			button.className = 'wpbr-format';
 			button.setAttribute( 'role', 'radio' );
 			button.dataset.format = format.id;
+			button.title = format.hint;
 
 			const ratio = format.width / format.height;
 			const shape = document.createElement( 'span' );
 			shape.className = 'wpbr-format__shape';
 			const box = document.createElement( 'i' );
-			box.style.width = `${ Math.round( ratio >= 1 ? 24 : 24 * ratio ) }px`;
-			box.style.height = `${ Math.round( ratio >= 1 ? 24 / ratio : 24 ) }px`;
+			box.style.width = `${ Math.round( ratio >= 1 ? 36 : 36 * ratio ) }px`;
+			box.style.height = `${ Math.round( ratio >= 1 ? 36 / ratio : 36 ) }px`;
 			shape.appendChild( box );
 
 			const text = document.createElement( 'span' );
@@ -726,6 +749,7 @@
 	}
 
 	function syncFormats() {
+		syncStage();
 		formatsRoot.querySelectorAll( '.wpbr-format' ).forEach( ( button ) => {
 			const active = button.dataset.format === state.format;
 			button.setAttribute( 'aria-checked', active ? 'true' : 'false' );
@@ -823,7 +847,7 @@
 			} while ( token !== renderToken );
 			const format = currentFormat();
 			const result = Renderer.render( canvas, data, format );
-			sizeLabel.textContent = `${ format.label } · ${ format.width } × ${ format.height } px` + ( result.overflow ? ' — ' + t( 'tooLong' ) : '' );
+			sizeLabel.textContent = `${ format.label } · ${ format.hint } · ${ format.width }\u00a0×\u00a0${ format.height }\u00a0px` + ( result.overflow ? ' — ' + t( 'tooLong' ) : '' );
 		} )().finally( () => { previewPromise = null; } );
 		return previewPromise;
 	}
@@ -1033,6 +1057,7 @@
 		showPreview( watermarkButton, state.watermark );
 		renderList( 'talks' );
 		renderList( 'sponsors' );
+		openFilledGroups( true );
 		// Nothing was edited yet: render without saving, so loading the page
 		// never overwrites the stored draft. A repaired draft is saved once,
 		// so the recovery notice does not come back on every visit.
@@ -1069,6 +1094,7 @@
 					state[ key ] = value;
 					if ( AUTO[ key ] ) { state.auto[ key ] = value.trim() === ''; }
 				}
+				openFilledGroups();
 				await refreshAgentView();
 			},
 			updateItems: async ( items ) => {
@@ -1076,6 +1102,7 @@
 				state.sponsors = items.sponsors;
 				renderList( 'talks' );
 				renderList( 'sponsors' );
+				openFilledGroups();
 				await refreshAgentView();
 			},
 			configure: async ( fields ) => {
@@ -1093,6 +1120,10 @@
 				if ( target === 'watermark' ) {
 					state.landmark = CUSTOM;
 					await refreshAgentView();
+				}
+				const group = button.closest( 'details' );
+				if ( group ) {
+					group.open = true;
 				}
 				button.focus();
 				button.scrollIntoView( { block: 'center' } );

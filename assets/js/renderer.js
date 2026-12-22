@@ -53,7 +53,8 @@
 
 	const SANS = '"WPBR Inter", Inter, "Helvetica Neue", Arial, sans-serif';
 	const MONO = '"WPBR Plex Mono", "IBM Plex Mono", Menlo, Consolas, monospace';
-	const WP_GLYPH = '';
+	// WordPress logo in a 512 × 512 box (outline from the Dashicons font, GPL).
+	const WP_LOGO = 'M512 256Q512 186 477.5 127.5Q443 69 384.5 34.5Q326 0 256 0Q186 0 127.5 34.5Q69 69 34.5 127.5Q0 186 0 256Q0 326 34.5 384.5Q69 443 127.5 477.5Q186 512 256 512Q326 512 384.5 477.5Q443 443 477.5 384.5Q512 326 512 256ZM256 26Q319 26 371.5 57Q424 88 455 140.5Q486 193 486 256Q486 319 455 371.5Q424 424 371.5 455Q319 486 256 486Q193 486 140.5 455Q88 424 57 371.5Q26 319 26 256Q26 193 57 140.5Q88 88 140.5 57Q193 26 256 26ZM205 379 127 169 154 167Q159 167 161 160.5Q163 154 160.5 148Q158 142 152 142L133 143Q111 144 98 144H84Q113 102 158 77Q203 52 256 52Q295 52 331 66Q367 80 394 105Q381 104 370 113Q357 123 357 142Q357 152 363 164Q366 172 375 187L378 190Q390 212 390 247Q390 268 374 317Q366 341 358 361L289 169Q296 169 303 167L308 165Q313 165 314.5 158Q316 151 314 144Q312 137 306 137L287 139Q265 140 252 140Q239 140 217 139L198 137Q192 137 190 144Q188 151 189.5 158Q191 165 196 165L218 167L247 245ZM359 434 426 256 430 243Q435 226 437 208Q439 183 436 158Q460 202 460 257Q460 312 432.5 359.5Q405 407 359 434ZM69 173 166 442Q115 416 83.5 366Q52 316 52 256Q52 210 69 173ZM259 289 318 449Q288 460 256 460Q230 460 203 452Z';
 	const SCALES = [ 1, 0.94, 0.88, 0.82, 0.76, 0.7, 0.64, 0.58, 0.52, 0.46 ];
 
 	// Right edge of the text drawn in the current render, to report text
@@ -100,7 +101,6 @@
 			document.fonts.load( font( 400, 40, MONO ), 'Aã' ),
 			document.fonts.load( font( 500, 40, MONO ), 'Aã' ),
 			document.fonts.load( font( 700, 40, MONO ), 'Aã' ),
-			document.fonts.load( '40px dashicons', WP_GLYPH ),
 		] ).catch( () => {} );
 	}
 
@@ -378,34 +378,12 @@
 	}
 
 	function drawLogo( ctx, x, y, size, color ) {
-		const hasDashicons = document.fonts && document.fonts.check( '20px dashicons', WP_GLYPH );
+		ctx.save();
 		ctx.fillStyle = color;
-		if ( hasDashicons ) {
-			ctx.font = '100px dashicons';
-			ctx.textBaseline = 'alphabetic';
-			const m = ctx.measureText( WP_GLYPH );
-			const gw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
-			const gh = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
-			const scale = size / Math.max( gw, gh, 1 );
-			ctx.save();
-			ctx.translate( x, y );
-			ctx.scale( scale, scale );
-			ctx.fillText( WP_GLYPH, m.actualBoundingBoxLeft, m.actualBoundingBoxAscent );
-			ctx.restore();
-			return;
-		}
-		// Fallback: ring with a serif W.
-		ctx.lineWidth = size * 0.07;
-		ctx.strokeStyle = color;
-		ctx.beginPath();
-		ctx.arc( x + size / 2, y + size / 2, size / 2 - ctx.lineWidth / 2, 0, Math.PI * 2 );
-		ctx.stroke();
-		ctx.font = font( 700, size * 0.62, 'Georgia, serif' );
-		ctx.textAlign = 'center';
-		ctx.textBaseline = 'middle';
-		ctx.fillText( 'W', x + size / 2, y + size / 2 + size * 0.03 );
-		ctx.textAlign = 'left';
-		ctx.textBaseline = 'alphabetic';
+		ctx.translate( x, y );
+		ctx.scale( size / 512, size / 512 );
+		ctx.fill( new Path2D( WP_LOGO ) );
+		ctx.restore();
 	}
 
 	/*
