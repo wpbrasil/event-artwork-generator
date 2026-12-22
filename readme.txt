@@ -79,6 +79,11 @@ Source strings are in English. Translations live in `languages/*.l10n.php` (Word
 == Changelog ==
 
 = 1.5.0 =
+* Portugal template with communities (Porto, Lisboa, Faro and Portugal online), landmarks and Portuguese (Portugal) translation.
+* Events in Portugal show WEST or WET according to the event date.
+* Typing a city whose name starts with a listed one (e.g. "Porto Velho") no longer applies the listed city's template and time zone, and changing the city keeps the event type you picked.
+* Speaker photos with a transparent background get a white background instead of black.
+* Keyboard focus stays in place when talks and supporters are moved or removed.
 * Optional second time and time zone, shown below the first time on the artwork in the same style (e.g. 14:00 BRT / 17:00 WEST).
 * Easier to read: texts below the title get a soft outline in the background color, so they stand out over the dots and the landmark.
 * Subtler background dots, with a smoother fade.

@@ -409,28 +409,51 @@
 		} );
 	}
 
+	// Settings as they were before the city being typed. Every keystroke starts
+	// from them, so typing "Porto Velho" does not keep what "Porto" applied.
+	let beforeCity = null;
+
 	/** Picks the city typed in the search field; unknown names become "other". */
 	function chooseCity( query ) {
+		beforeCity = beforeCity || { city: state.city, landmark: state.landmark, mode: state.mode, tz: state.tz, template: state.template };
 		const wanted = normalize( query );
 		const match = config.cities.find( ( c ) => normalize( cityLabel( c ) ) === wanted || normalize( c.name ) === wanted );
-		const previous = state.city;
+		Object.assign( state, beforeCity, { city: match ? match.id : OTHER, cityName: match ? '' : query.trim() } );
+		if ( state.city === beforeCity.city ) {
+			return;
+		}
+		if ( state.landmark !== CUSTOM ) {
+			state.landmark = match ? match.landmark : 'cidade';
+		}
+		// The event type only changes when entering or leaving an online community.
+		const previous = findCity( beforeCity.city );
+		const online = !! ( match && match.online );
+		if ( online !== !! ( previous && previous.online ) ) {
+			state.mode = online ? 'online' : 'presencial';
+		}
 		if ( match ) {
-			state.city = match.id;
-			state.cityName = '';
-		} else {
-			state.city = OTHER;
-			state.cityName = query.trim();
+			state.tz = match.tz;
+			state.template = match.template || 'brasil';
 		}
-		if ( state.city !== previous ) {
-			if ( state.landmark !== CUSTOM ) {
-				state.landmark = match ? match.landmark : 'cidade';
-			}
-			state.mode = match && match.online ? 'online' : 'presencial';
-			if ( match ) {
-				state.tz = match.tz;
-				state.template = match.template || 'brasil';
-			}
+	}
+
+	// Time zones whose abbreviation changes in summer.
+	const SUMMER_TIME = [
+		{ winter: 'WET', summer: 'WEST', zone: 'Europe/Lisbon' },
+		{ winter: 'AZOT', summer: 'AZOST', zone: 'Atlantic/Azores' },
+	];
+
+	/** Matches the time zone abbreviation to the event date (WET or WEST). */
+	function applySummerTime() {
+		const tz = state.tz.trim().toUpperCase();
+		const pair = SUMMER_TIME.find( ( item ) => item.winter === tz || item.summer === tz );
+		if ( ! pair ) {
+			return;
 		}
+		const hourAtNoonUTC = ( date ) => new Intl.DateTimeFormat( 'en-GB', { timeZone: pair.zone, hour: '2-digit', hourCycle: 'h23' } ).format( new Date( `${ date }T12:00:00Z` ) );
+		const valid = /^\d{4}-\d{2}-\d{2}$/.test( state.date );
+		const summer = valid && hourAtNoonUTC( state.date ) !== hourAtNoonUTC( `${ state.date.slice( 0, 4 ) }-01-01` );
+		state.tz = summer ? pair.summer : pair.winter;
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -492,6 +515,9 @@
 		} else {
 			state[ field ] = el.type === 'checkbox' ? el.checked : el.value;
 		}
+		if ( field === 'cityQuery' || field === 'date' ) {
+			applySummerTime();
+		}
 		if ( AUTO[ field ] ) {
 			// Typed by the organizer, even if left empty: never filled in again.
 			state.auto[ field ] = false;
@@ -506,7 +532,10 @@
 
 	// Show the full community label once the city field loses focus.
 	$( '#wpbr-city' ).addEventListener( 'change', () => syncFields() );
-	$( '#wpbr-city' ).addEventListener( 'blur', () => syncFields() );
+	$( '#wpbr-city' ).addEventListener( 'blur', () => {
+		beforeCity = null;
+		syncFields();
+	} );
 
 	/* ------------------------------------------------------------------ */
 	/* Images                                                              */
@@ -526,7 +555,13 @@
 					const c = document.createElement( 'canvas' );
 					c.width = Math.max( 1, Math.round( img.naturalWidth * scale ) );
 					c.height = Math.max( 1, Math.round( img.naturalHeight * scale ) );
-					c.getContext( '2d' ).drawImage( img, 0, 0, c.width, c.height );
+					const ctx = c.getContext( '2d' );
+					if ( ! keepAlpha ) {
+						// JPEG has no transparency: without this, cut-out photos turn black.
+						ctx.fillStyle = '#ffffff';
+						ctx.fillRect( 0, 0, c.width, c.height );
+					}
+					ctx.drawImage( img, 0, 0, c.width, c.height );
 					resolve( keepAlpha ? c.toDataURL( 'image/png' ) : c.toDataURL( 'image/jpeg', 0.88 ) );
 				};
 				img.onerror = () => {
@@ -576,6 +611,7 @@
 		talks: {
 			root: $( '#wpbr-talks' ),
 			template: $( '#wpbr-talk-template' ),
+			add: $( '#wpbr-add-talk' ),
 			image: 'photo',
 			label: ( i ) => t( 'talkLabel', i + 1 ),
 			buttonLabel: ( i, has ) => t( has ? 'changePhoto' : 'uploadPhoto', i + 1 ),
@@ -585,6 +621,7 @@
 		sponsors: {
 			root: $( '#wpbr-sponsors' ),
 			template: $( '#wpbr-sponsor-template' ),
+			add: $( '#wpbr-add-sponsor' ),
 			image: 'logo',
 			label: ( i ) => t( 'sponsorLabel', i + 1 ),
 			buttonLabel: ( i, has ) => t( has ? 'changeLogo' : 'uploadLogo', i + 1 ),
@@ -639,6 +676,7 @@
 					return;
 				}
 				const items = state[ key ];
+				let target = index;
 				switch ( action.dataset.action ) {
 					case 'photo':
 						file.click();
@@ -650,19 +688,31 @@
 						return;
 					case 'remove':
 						items.splice( index, 1 );
+						target = Math.min( index, items.length - 1 );
 						break;
 					case 'up':
 						if ( index > 0 ) {
-							items.splice( index - 1, 0, items.splice( index, 1 )[ 0 ] );
+							target = index - 1;
+							items.splice( target, 0, items.splice( index, 1 )[ 0 ] );
 						}
 						break;
 					case 'down':
 						if ( index < items.length - 1 ) {
-							items.splice( index + 1, 0, items.splice( index, 1 )[ 0 ] );
+							target = index + 1;
+							items.splice( target, 0, items.splice( index, 1 )[ 0 ] );
 						}
 						break;
 				}
 				renderList( key );
+				// The buttons were rebuilt: keep keyboard focus on the same action.
+				// The first item has no "up" and the last no "down" (hidden in CSS).
+				let next = action.dataset.action;
+				if ( next === 'up' && target === 0 ) {
+					next = 'down';
+				} else if ( next === 'down' && target === items.length - 1 ) {
+					next = 'up';
+				}
+				( target >= 0 ? $( `[data-action="${ next }"]`, list.root.children[ target ] ) : list.add ).focus();
 				changed();
 			} );
 
@@ -680,8 +730,7 @@
 		}
 	}
 
-	$( '#wpbr-add-talk' ).addEventListener( 'click', () => addItem( 'talks' ) );
-	$( '#wpbr-add-sponsor' ).addEventListener( 'click', () => addItem( 'sponsors' ) );
+	Object.keys( lists ).forEach( ( key ) => lists[ key ].add.addEventListener( 'click', () => addItem( key ) ) );
 
 	/* ------------------------------------------------------------------ */
 	/* Formats                                                             */
@@ -1074,12 +1123,17 @@
 			getState: () => state,
 			cityName,
 			updateEvent: async ( fields ) => {
-				if ( fields.city !== undefined ) { chooseCity( fields.city ); }
+				if ( fields.city !== undefined ) {
+					beforeCity = null;
+					chooseCity( fields.city );
+					beforeCity = null;
+				}
 				for ( const [ key, value ] of Object.entries( fields ) ) {
 					if ( key === 'city' ) { continue; }
 					state[ key ] = value;
 					if ( AUTO[ key ] ) { state.auto[ key ] = value.trim() === ''; }
 				}
+				if ( fields.tz === undefined && ( fields.city !== undefined || fields.date !== undefined ) ) { applySummerTime(); }
 				await refreshAgentView();
 			},
 			updateItems: async ( items ) => {
