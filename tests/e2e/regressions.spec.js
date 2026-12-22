@@ -146,3 +146,37 @@ test('every Portuguese community has readable accent text on dark artwork', asyn
   expect(ratios.map((city) => city.id).sort()).toEqual(['faro', 'lisboa', 'porto', 'portugal']);
   expect(ratios.filter((city) => city.worst < 4.5)).toEqual([]);
 });
+
+test('a draft saved before templates existed keeps the Brazil look in pt_PT', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('wpbr-artes-state-v1', JSON.stringify({ version: 2, city: 'sao-paulo', landmark: 'masp', tz: 'BRT', title: 'Old draft', auto: { header: true, subheader: true } })));
+  await open(page, 'pt_PT');
+  await expect(page.locator('#wpbr-title')).toHaveValue('Old draft');
+  await expect(template(page, 'brasil')).toBeChecked();
+});
+
+test('a first visit in pt_PT starts with the Portugal template', async ({ page }) => {
+  await open(page, 'pt_PT');
+  await expect(template(page, 'portugal')).toBeChecked();
+});
+
+test('starting over clears the unsaved draft warning', async ({ page }) => {
+  await page.evaluate(() => {
+    window.originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = () => { throw new DOMException('Blocked', 'SecurityError'); };
+  });
+  await page.locator('#wpbr-title').fill('Not saved');
+  await expect(page.locator('#wpbr-notice')).toBeVisible();
+  await page.evaluate(() => { Storage.prototype.setItem = window.originalSetItem; });
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(page.locator('#wpbr-title')).toHaveValue('');
+  await expect(page.locator('#wpbr-notice')).toBeHidden();
+});
+
+test('the page does not scroll sideways on a 320px screen in any language', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const language of ['en_US', 'pt_BR', 'pt_PT', 'es_ES']) {
+    await open(page, language);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), language).toBeLessThanOrEqual(0);
+  }
+});

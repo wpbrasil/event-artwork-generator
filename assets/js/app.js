@@ -175,6 +175,10 @@
 			// The old header described the event type, now the second line.
 			saved.subheader = saved.header;
 		}
+		// Drafts from before templates existed keep the look they had.
+		if ( saved.template === undefined ) {
+			saved.template = 'brasil';
+		}
 		savedImagesToken = typeof saved.imagesToken === 'string' ? saved.imagesToken : '';
 		return Object.assign( sanitizeState( saved ), {
 			version: STATE_VERSION,
@@ -960,6 +964,7 @@
 		} catch ( e ) {}
 		imageStore.clear().catch( () => {} );
 		usingImageStore = false;
+		unsaved = '';
 		recovered = false;
 		state = defaults();
 		init();

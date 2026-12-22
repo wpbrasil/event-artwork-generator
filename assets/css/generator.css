@@ -929,6 +929,13 @@ body.wpbr-artes-page {
 
 /* Language selector in the top bar */
 
+.wpbr-topbar__tools,
+.wpbr-language,
+.wpbr-language select {
+	/* Long language names shrink instead of widening the page. */
+	min-width: 0;
+}
+
 .wpbr-topbar__tools {
 	display: flex;
 	align-items: center;
