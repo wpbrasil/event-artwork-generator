@@ -356,3 +356,57 @@ test('the generator page loads no icon font and no theme fonts', async ({ page }
   await expect(page.locator('#wpbr-size')).not.toBeEmpty();
   expect(requests.filter((url) => /dashicons|\/themes\/.*\.woff2?/.test(url))).toEqual([]);
 });
+
+test('a second time zone alone opens the optional group', async ({ page }) => {
+  await page.getByLabel('TZ', { exact: true }).last().fill('WEST');
+  await expect.poll(async () => (await saved(page))?.tz2).toBe('WEST');
+  await page.reload();
+  await expect(page.locator('#wpbr-tz2')).toBeVisible();
+});
+
+test('a title style set by a browser agent is shown in the form', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.agentTools = {};
+    Object.defineProperty(document, 'modelContext', { configurable: true, value: { registerTool: (tool) => { window.agentTools[tool.name] = tool; } } });
+  });
+  await page.reload();
+  await expect(page.locator('#wpbr-size')).not.toBeEmpty();
+  const bold = page.locator('label:has([data-field="titleWeight"][value="700"])');
+  await expect(bold).toBeHidden();
+  await page.evaluate(() => window.agentTools.configure_artwork.execute({ titleWeight: '700' }));
+  await expect(bold).toBeVisible();
+});
+
+test('download can be reached while editing on a short desktop screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 480 });
+  for (const language of ['en_US', 'pt_BR', 'es_ES']) {
+    await page.goto(`${site.serverUrl}/?wpbr_lang=${language}`);
+    await expect(page.locator('#wpbr-size')).not.toBeEmpty();
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await expect(page.locator('#wpbr-download')).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test('images are restored when a cached page still has the markup without groups', async ({ page }) => {
+  await page.evaluate(async ({ key, photo }) => {
+    localStorage.setItem(key, JSON.stringify({ version: 2, title: 'Kept', imagesToken: 'token', talks: [{ title: 'Talk', speaker: 'Ana' }] }));
+    await new Promise((resolve, reject) => {
+      const open = indexedDB.open('wpbr-artes', 1);
+      open.onupgradeneeded = () => open.result.createObjectStore('drafts');
+      open.onerror = reject;
+      open.onsuccess = () => {
+        const tx = open.result.transaction('drafts', 'readwrite');
+        tx.objectStore('drafts').put({ token: 'token', watermark: '', photos: [photo], logos: [] }, 'images');
+        tx.oncomplete = () => { open.result.close(); resolve(); };
+      };
+    });
+  }, { key, photo: `data:image/png;base64,${png.toString('base64')}` });
+  await page.route(`${site.serverUrl}/?wpbr_lang=en_US`, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(/ id="wpbr-(optional|group-talks|group-sponsors)"/g, '');
+    await route.fulfill({ response, body });
+  });
+  await page.goto(`${site.serverUrl}/?wpbr_lang=en_US`);
+  await expect(page.locator('#wpbr-optional')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Change photo for talk 1' })).toBeAttached();
+});

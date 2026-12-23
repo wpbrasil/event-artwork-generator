@@ -435,13 +435,16 @@ body.wpbr-artes-page {
 
 	.wpbr-stage {
 		position: sticky;
-		top: var(--wpbr-top);
+		/* On short screens the bottom edge sticks, so Download stays in reach. */
+		--wpbr-stage-min: 600px;
+		top: min(var(--wpbr-top), 100vh - var(--wpbr-stage-min));
+		top: min(var(--wpbr-top), 100dvh - var(--wpbr-stage-min));
 		display: grid;
 		grid-template-rows: auto minmax(200px, 1fr) auto;
 		gap: 20px;
 		height: calc(100vh - var(--wpbr-bar) - var(--wpbr-top));
 		height: calc(100dvh - var(--wpbr-bar) - var(--wpbr-top));
-		min-height: 520px;
+		min-height: var(--wpbr-stage-min);
 		max-height: 1100px;
 		padding: 28px clamp(24px, 4cqw, 56px) 32px;
 	}
@@ -1083,7 +1086,7 @@ body.wpbr-artes-page {
 
 .wpbr-formats {
 	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-template-columns: repeat(4, minmax(min-content, 1fr));
 	gap: 4px;
 	min-height: 196px;
 	padding: 6px;
@@ -1229,7 +1232,7 @@ body.wpbr-artes-page {
 
 @container wpbr (min-width: 700px) {
 	.wpbr-formats {
-		grid-template-columns: repeat(7, minmax(0, 1fr));
+		grid-template-columns: repeat(7, minmax(min-content, 1fr));
 		min-height: 102px;
 	}
 }

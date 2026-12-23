@@ -161,6 +161,17 @@ function wpbr_artes_skip_theme_styles() {
 add_action( 'wp_enqueue_scripts', 'wpbr_artes_skip_theme_styles', 100 );
 
 /**
+ * Version for an asset URL. It changes with the file, so browsers never pair
+ * new markup with a cached script or stylesheet.
+ *
+ * @param string $file Path inside the plugin.
+ * @return string
+ */
+function wpbr_artes_asset_version( $file ) {
+	return WPBR_ARTES_VERSION . '.' . filemtime( WPBR_ARTES_PATH . $file );
+}
+
+/**
  * Enqueues styles, scripts and the community data.
  */
 function wpbr_artes_enqueue_assets() {
@@ -168,13 +179,13 @@ function wpbr_artes_enqueue_assets() {
 		return;
 	}
 
-	wp_enqueue_style( 'wpbr-artes-fonts', WPBR_ARTES_URL . 'assets/css/fonts.css', array(), WPBR_ARTES_VERSION );
-	wp_enqueue_style( 'wpbr-artes', WPBR_ARTES_URL . 'assets/css/generator.css', array( 'wpbr-artes-fonts' ), WPBR_ARTES_VERSION );
+	wp_enqueue_style( 'wpbr-artes-fonts', WPBR_ARTES_URL . 'assets/css/fonts.css', array(), wpbr_artes_asset_version( 'assets/css/fonts.css' ) );
+	wp_enqueue_style( 'wpbr-artes', WPBR_ARTES_URL . 'assets/css/generator.css', array( 'wpbr-artes-fonts' ), wpbr_artes_asset_version( 'assets/css/generator.css' ) );
 
-	wp_enqueue_script( 'wpbr-artes-renderer', WPBR_ARTES_URL . 'assets/js/renderer.js', array(), WPBR_ARTES_VERSION, true );
-	wp_enqueue_script( 'wpbr-artes-copy', WPBR_ARTES_URL . 'assets/js/copy.js', array(), WPBR_ARTES_VERSION, true );
-	wp_enqueue_script( 'wpbr-artes-webmcp', WPBR_ARTES_URL . 'assets/js/webmcp.js', array(), WPBR_ARTES_VERSION, true );
-	wp_enqueue_script( 'wpbr-artes-app', WPBR_ARTES_URL . 'assets/js/app.js', array( 'wpbr-artes-renderer', 'wpbr-artes-copy', 'wpbr-artes-webmcp' ), WPBR_ARTES_VERSION, true );
+	wp_enqueue_script( 'wpbr-artes-renderer', WPBR_ARTES_URL . 'assets/js/renderer.js', array(), wpbr_artes_asset_version( 'assets/js/renderer.js' ), true );
+	wp_enqueue_script( 'wpbr-artes-copy', WPBR_ARTES_URL . 'assets/js/copy.js', array(), wpbr_artes_asset_version( 'assets/js/copy.js' ), true );
+	wp_enqueue_script( 'wpbr-artes-webmcp', WPBR_ARTES_URL . 'assets/js/webmcp.js', array(), wpbr_artes_asset_version( 'assets/js/webmcp.js' ), true );
+	wp_enqueue_script( 'wpbr-artes-app', WPBR_ARTES_URL . 'assets/js/app.js', array( 'wpbr-artes-renderer', 'wpbr-artes-copy', 'wpbr-artes-webmcp' ), wpbr_artes_asset_version( 'assets/js/app.js' ), true );
 
 	wp_add_inline_script(
 		'wpbr-artes-renderer',

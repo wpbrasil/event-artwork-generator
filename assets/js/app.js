@@ -673,10 +673,13 @@
 	 */
 	function openFilledGroups( reset = false ) {
 		const clean = defaults();
-		const optional = [ 'edition', 'description', 'time2', 'highlight', 'titleWeight' ].some( ( field ) => state[ field ] !== clean[ field ] ) || ! state.auto.header || ! state.auto.subheader;
+		const optional = [ 'edition', 'description', 'time2', 'tz2', 'highlight', 'titleWeight' ].some( ( field ) => state[ field ] !== clean[ field ] ) || ! state.auto.header || ! state.auto.subheader;
 		const open = ( selector, filled ) => {
+			// A cached page can still have the markup from before the groups.
 			const group = $( selector );
-			group.open = filled || ( ! reset && group.open );
+			if ( group ) {
+				group.open = filled || ( ! reset && group.open );
+			}
 		};
 		open( '#wpbr-optional', optional );
 		open( '#wpbr-group-talks', true );
@@ -1107,6 +1110,7 @@
 			},
 			configure: async ( fields ) => {
 				Object.assign( state, fields );
+				openFilledGroups();
 				await refreshAgentView();
 			},
 			download: ( id, signal ) => {
