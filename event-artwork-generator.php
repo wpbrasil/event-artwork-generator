@@ -30,8 +30,8 @@ require_once WPBR_ARTES_PATH . 'includes/cities.php';
 require_once WPBR_ARTES_PATH . 'includes/generator.php';
 
 /**
- * On activation, creates the generator page and makes it the front page.
- * The previous front page settings are kept so deactivation can restore them.
+ * On activation, creates the generator page. The site front page is only
+ * changed when an administrator asks for it (see wpbr_artes_set_front_page()).
  */
 function wpbr_artes_activate_site() {
 	$page_id = (int) get_option( 'wpbr_artes_page_id' );
@@ -51,19 +51,52 @@ function wpbr_artes_activate_site() {
 		}
 		update_option( 'wpbr_artes_page_id', $page_id );
 	}
-
-	if ( 'publish' === get_post_status( $page_id ) && ( (int) get_option( 'page_on_front' ) !== $page_id || 'page' !== get_option( 'show_on_front' ) ) ) {
-		update_option(
-			'wpbr_artes_previous_front',
-			array(
-				'show_on_front' => get_option( 'show_on_front' ),
-				'page_on_front' => (int) get_option( 'page_on_front' ),
-			)
-		);
-		update_option( 'show_on_front', 'page' );
-		update_option( 'page_on_front', $page_id );
-	}
 }
+
+/**
+ * Whether the generator page can become the front page: it is published and
+ * is not the front page yet.
+ *
+ * @return bool
+ */
+function wpbr_artes_can_set_front_page() {
+	$page_id = (int) get_option( 'wpbr_artes_page_id' );
+	return $page_id && 'publish' === get_post_status( $page_id )
+		&& ( (int) get_option( 'page_on_front' ) !== $page_id || 'page' !== get_option( 'show_on_front' ) );
+}
+
+/**
+ * Makes the generator page the front page. The previous front page settings
+ * are kept so deactivation can restore them.
+ */
+function wpbr_artes_set_front_page() {
+	if ( ! wpbr_artes_can_set_front_page() ) {
+		return;
+	}
+	update_option(
+		'wpbr_artes_previous_front',
+		array(
+			'show_on_front' => get_option( 'show_on_front' ),
+			'page_on_front' => (int) get_option( 'page_on_front' ),
+		)
+	);
+	update_option( 'show_on_front', 'page' );
+	update_option( 'page_on_front', (int) get_option( 'wpbr_artes_page_id' ) );
+}
+
+/**
+ * Handles the "Use as front page" link on the Plugins screen.
+ */
+function wpbr_artes_handle_set_front_page() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'You are not allowed to change the front page.', 'event-artwork-generator' ), '', array( 'response' => 403 ) );
+	}
+	check_admin_referer( 'wpbr_artes_set_front_page' );
+	wpbr_artes_set_front_page();
+	wp_safe_redirect( home_url( '/' ) );
+	exit;
+}
+add_action( 'admin_post_wpbr_artes_set_front_page', 'wpbr_artes_handle_set_front_page' );
 
 /**
  * Runs activation on the current site or across all sites when network-activated.
@@ -72,7 +105,13 @@ function wpbr_artes_activate_site() {
  */
 function wpbr_artes_activate( $network_wide = false ) {
 	if ( is_multisite() && $network_wide ) {
-		foreach ( get_sites( array( 'fields' => 'ids' ) ) as $site_id ) {
+		$sites = get_sites(
+			array(
+				'fields' => 'ids',
+				'number' => 0,
+			)
+		);
+		foreach ( $sites as $site_id ) {
 			switch_to_blog( (int) $site_id );
 			wpbr_artes_activate_site();
 			restore_current_blog();
@@ -104,7 +143,13 @@ function wpbr_artes_deactivate_site() {
  */
 function wpbr_artes_deactivate( $network_wide = false ) {
 	if ( is_multisite() && $network_wide ) {
-		foreach ( get_sites( array( 'fields' => 'ids' ) ) as $site_id ) {
+		$sites = get_sites(
+			array(
+				'fields' => 'ids',
+				'number' => 0,
+			)
+		);
+		foreach ( $sites as $site_id ) {
 			switch_to_blog( (int) $site_id );
 			wpbr_artes_deactivate_site();
 			restore_current_blog();
@@ -220,12 +265,16 @@ add_shortcode( WPBR_ARTES_SHORTCODE, 'wpbr_artes_shortcode' );
 add_shortcode( WPBR_ARTES_OLD_SHORTCODE, 'wpbr_artes_shortcode' );
 
 /**
- * Adds an "Open generator" link on the Plugins screen.
+ * Adds "Open generator" and "Use as front page" links on the Plugins screen.
  *
  * @param array $links Action links.
  * @return array
  */
 function wpbr_artes_action_links( $links ) {
+	if ( current_user_can( 'manage_options' ) && wpbr_artes_can_set_front_page() ) {
+		$url = wp_nonce_url( admin_url( 'admin-post.php?action=wpbr_artes_set_front_page' ), 'wpbr_artes_set_front_page' );
+		array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Use as front page', 'event-artwork-generator' ) . '</a>' );
+	}
 	$page_id = (int) get_option( 'wpbr_artes_page_id' );
 	if ( $page_id && get_post( $page_id ) && 'trash' !== get_post_status( $page_id ) ) {
 		array_unshift( $links, '<a href="' . esc_url( get_permalink( $page_id ) ) . '">' . esc_html__( 'Open generator', 'event-artwork-generator' ) . '</a>' );

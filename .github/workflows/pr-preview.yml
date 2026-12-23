@@ -48,6 +48,10 @@ jobs:
                     "activate": true,
                     "targetFolderName": "event-artwork-generator"
                   }
+                },
+                {
+                  "step": "runPHP",
+                  "code": "<?php require '/wordpress/wp-load.php'; if ( function_exists( 'wpbr_artes_set_front_page' ) ) { wpbr_artes_set_front_page(); }"
                 }
               ]
             }

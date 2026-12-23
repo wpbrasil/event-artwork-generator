@@ -19,7 +19,13 @@ function wpbr_artes_uninstall_site() {
 }
 
 if ( is_multisite() ) {
-	foreach ( get_sites( array( 'fields' => 'ids' ) ) as $wpbr_artes_site_id ) {
+	$wpbr_artes_site_ids = get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0,
+		)
+	);
+	foreach ( $wpbr_artes_site_ids as $wpbr_artes_site_id ) {
 		switch_to_blog( (int) $wpbr_artes_site_id );
 		wpbr_artes_uninstall_site();
 		restore_current_blog();

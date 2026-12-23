@@ -17,7 +17,7 @@ tools/build-playground-bundle.sh
 npx @wp-playground/cli server --blueprint=dist/event-artwork-generator-playground.zip
 ```
 
-Or install the plugin on any WordPress 6.5+ site: download the zip from [Releases](https://github.com/wpbrasil/event-artwork-generator/releases) and upload it in **Plugins → Add New → Upload Plugin**. On activation the generator becomes the front page; deactivating restores the previous one.
+Or install the plugin on any WordPress 6.5+ site: download the zip from [Releases](https://github.com/wpbrasil/event-artwork-generator/releases) and upload it in **Plugins → Add New → Upload Plugin**. Activation creates the generator page. To make it the front page, click **Use as front page** under the plugin name on the Plugins screen; deactivating restores the previous one.
 
 ## What organizers get
 

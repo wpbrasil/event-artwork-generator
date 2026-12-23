@@ -14,3 +14,5 @@
 /package.json export-ignore
 /package-lock.json export-ignore
 /playwright.config.js export-ignore
+/.impeccable export-ignore
+/PRODUCT.md export-ignore

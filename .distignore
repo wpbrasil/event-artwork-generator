@@ -18,6 +18,8 @@
 /package.json
 /package-lock.json
 /playwright.config.js
+/.impeccable
+/PRODUCT.md
 
 # Agent development documentation.
 /docs

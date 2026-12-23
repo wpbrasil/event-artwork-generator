@@ -6,7 +6,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
 const pluginPath = 'event-artwork-generator/event-artwork-generator.php';
 
-async function startPlayground() {
+async function startPlayground({ frontPage = true } = {}) {
   const dir = await mkdtemp(path.join(tmpdir(), 'event-artwork-e2e-'));
   try {
     for (const file of ['event-artwork-generator.php', 'includes', 'templates', 'assets', 'languages']) {
@@ -26,6 +26,7 @@ async function startPlayground() {
           wp_insert_post(array('post_title' => 'Legacy shortcode', 'post_name' => 'legacy-shortcode', 'post_status' => 'publish', 'post_type' => 'page', 'post_content' => '[meetup_artwork_generator]'));
         ` },
         { step: 'activatePlugin', pluginPath },
+        ...(frontPage ? [{ step: 'runPHP', code: "<?php require '/wordpress/wp-load.php'; wpbr_artes_set_front_page();" }] : []),
       ] },
     });
     return { ...server, async close() { try { await server[Symbol.asyncDispose](); } finally { await rm(dir, { recursive: true, force: true }); } } };
