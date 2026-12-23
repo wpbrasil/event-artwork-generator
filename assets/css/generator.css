@@ -449,7 +449,9 @@ body.wpbr-artes-page {
 		padding: 28px clamp(24px, 4cqw, 56px) 32px;
 	}
 
+	/* The whole stage sticks here, not the artwork alone. */
 	.wpbr-canvas-wrap {
+		position: relative;
 		top: 0;
 		order: 0;
 		height: auto;

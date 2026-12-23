@@ -410,3 +410,19 @@ test('images are restored when a cached page still has the markup without groups
   await expect(page.locator('#wpbr-optional')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Change photo for talk 1' })).toBeAttached();
 });
+
+test('the artwork never covers the formats while scrolling to the end on desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.locator('[data-format="quadrado"]').click();
+  const gaps = await page.evaluate(async () => {
+    const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+    const found = [];
+    for (let y = 0; y <= document.documentElement.scrollHeight; y += 100) {
+      window.scrollTo(0, y);
+      await new Promise(requestAnimationFrame);
+      found.push(box('#wpbr-formats').top - box('#wpbr-canvas').bottom);
+    }
+    return found;
+  });
+  expect(Math.min(...gaps)).toBeGreaterThanOrEqual(0);
+});
