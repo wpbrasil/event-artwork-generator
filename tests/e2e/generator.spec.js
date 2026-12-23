@@ -306,3 +306,100 @@ test('pages with the old shortcode still show the generator', async ({ page }) =
   await expect(page.locator('#wpbr-artes-form')).toBeVisible();
   await expect(page.locator('#wpbr-size')).not.toBeEmpty();
 });
+
+test('manual header survives language switch while automatic subheader updates', async ({ page }) => {
+  await page.getByLabel('Next to the logo, first line').fill('Manual community');
+  await page.getByLabel('Edition number (optional)').fill('13');
+  await expect.poll(async () => (await saved(page))?.edition).toBe('13');
+  await Promise.all([
+    page.waitForURL('**/?wpbr_lang=pt_BR'),
+    page.selectOption('#wpbr-language', 'pt_BR'),
+  ]);
+  await expect(page.locator('#wpbr-header')).toHaveValue('Manual community');
+  await expect(page.locator('#wpbr-subheader')).toHaveValue('#13 Presencial');
+});
+
+test('migrates a v1.3 custom header to the second line', async ({ page }) => {
+  await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({
+    header: 'Custom old event',
+    title: 'Keep my title',
+    auto: { header: false },
+  })), key);
+  await page.reload();
+  await expect(page.locator('#wpbr-header')).toHaveValue('Belo Horizonte WordPress Community');
+  await expect(page.locator('#wpbr-subheader')).toHaveValue('Custom old event');
+  await expect(page.getByLabel('Meetup title (theme)')).toHaveValue('Keep my title');
+  await page.getByLabel('Meetup title (theme)').fill('Keep my title!');
+  await expect.poll(async () => (await saved(page))?.version).toBe(2);
+  expect((await saved(page)).auto.subheader).toBe(false);
+  await page.reload();
+  await expect(page.locator('#wpbr-subheader')).toHaveValue('Custom old event');
+});
+
+test('city search updates landmark, mode, timezone and header', async ({ page }) => {
+  const city = page.locator('#wpbr-city');
+  await city.fill('Curitiba');
+  await city.blur();
+  await expect(page.locator('#wpbr-landmark')).toHaveValue('jardim-botanico');
+  await expect(page.locator('#wpbr-header')).toHaveValue('Curitiba WordPress Community');
+  await expect(page.locator('[data-field="mode"][value="presencial"]')).toBeChecked();
+
+  await city.fill('Brazil');
+  await city.blur();
+  await expect(page.locator('[data-field="mode"][value="online"]')).toBeChecked();
+  await expect(page.locator('#wpbr-venue')).toBeHidden();
+
+  await city.fill('Joinville');
+  await city.blur();
+  await expect(page.locator('#wpbr-landmark')).toHaveValue('cidade');
+  await expect(page.locator('#wpbr-header')).toHaveValue('Joinville WordPress Community');
+});
+
+test('custom landmark toggles the watermark upload control', async ({ page }) => {
+  const watermark = page.locator('#wpbr-watermark');
+  await expect(watermark).toBeHidden();
+  await page.locator('#wpbr-landmark').selectOption('custom');
+  await expect(watermark).toBeVisible();
+  await page.locator('#wpbr-landmark').selectOption('');
+  await expect(watermark).toBeHidden();
+});
+
+test('talks and sponsors can be added, reordered and removed, updating announcements', async ({ page }) => {
+  await page.getByLabel('Meetup title (theme)').fill('Cleanup Verification Meetup');
+  await page.getByLabel('Date').fill('2026-11-12');
+  await page.getByLabel('Time', { exact: true }).fill('19:00');
+  await page.getByLabel('Venue and address').fill('Community Hall');
+  await page.getByLabel('Registration link').fill('https://example.com/rsvp');
+
+  await page.locator('#wpbr-talks [data-key="title"]').first().fill('First talk');
+  await page.locator('#wpbr-talks [data-key="speaker"]').first().fill('Ana');
+  await page.getByRole('button', { name: 'Add talk' }).click();
+  await page.locator('#wpbr-talks [data-key="title"]').nth(1).fill('Second talk');
+  await page.locator('#wpbr-talks [data-key="speaker"]').nth(1).fill('Bruno');
+  await page.locator('#wpbr-talks .wpbr-item').nth(1).locator('[data-action="up"]').click();
+  await expect(page.locator('#wpbr-talks [data-key="title"]').first()).toHaveValue('Second talk');
+
+  await page.getByRole('button', { name: 'Add logo' }).click();
+  await page.locator('#wpbr-sponsors [data-key="name"]').first().fill('Example Agency');
+
+  const items = page.locator('#wpbr-copy-list .wpbr-copy__item');
+  await expect(items).toHaveCount(6);
+  for (let i = 0; i < 6; i++) {
+    await expect(items.nth(i).locator('.wpbr-copy__badge')).toBeHidden();
+  }
+  await items.first().locator('summary').click();
+  await expect(items.first().locator('.wpbr-copy__text')).toHaveValue(/Second talk/);
+  await expect(items.first().locator('.wpbr-copy__text')).toHaveValue(/Example Agency/);
+
+  await page.locator('#wpbr-talks .wpbr-item').first().locator('[data-action="remove"]').click();
+  await expect(page.locator('#wpbr-talks .wpbr-item')).toHaveCount(1);
+});
+
+test('start over resets the form and clears saved state', async ({ page }) => {
+  await page.getByLabel('Meetup title (theme)').fill('Temporary title');
+  await expect.poll(async () => (await saved(page))?.title).toBe('Temporary title');
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.locator('#wpbr-reset').click();
+  await expect(page.getByLabel('Meetup title (theme)')).toHaveValue('');
+  await expect.poll(async () => (await saved(page))).toBeNull();
+});
