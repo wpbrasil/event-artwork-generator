@@ -137,7 +137,7 @@ add_action( 'wp_enqueue_scripts', 'wpbr_artes_maybe_enqueue' );
 function wpbr_artes_preload_font( $resources ) {
 	if ( wpbr_artes_is_generator_view() ) {
 		$resources[] = array(
-			'href'        => WPBR_ARTES_URL . 'assets/fonts/inter-latin.woff2',
+			'href'        => WPBR_ARTES_URL . 'assets/fonts/plex-sans-latin.woff2',
 			'as'          => 'font',
 			'type'        => 'font/woff2',
 			'crossorigin' => 'anonymous',

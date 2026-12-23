@@ -58,7 +58,7 @@ Gerador de artes e textos de divulgação para meetups das comunidades WordPress
 
 ## License
 
-GPL-2.0-or-later. Fonts: Inter and IBM Plex Mono, SIL Open Font License 1.1 (see `assets/fonts/`).
+GPL-2.0-or-later. Fonts: Inter, IBM Plex Sans and IBM Plex Mono, SIL Open Font License 1.1 (see `assets/fonts/`).
 
 ## Browser agent support
 

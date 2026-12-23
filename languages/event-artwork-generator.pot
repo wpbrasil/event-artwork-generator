@@ -144,7 +144,74 @@ msgstr ""
 msgid "Online"
 msgstr ""
 
-msgid "Edition number (optional)"
+msgid "Meetup title (theme)"
+msgstr ""
+
+msgid "E.g.: Behind the scenes of WordPress projects"
+msgstr ""
+
+msgid "Goes inside the blue box."
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "Time"
+msgstr ""
+
+msgid "Time zone"
+msgstr ""
+
+msgctxt "time zone abbreviation"
+msgid "TZ"
+msgstr ""
+
+msgid "Without date and time, the artwork shows the block editor toolbar."
+msgstr ""
+
+msgid "Venue and address"
+msgstr ""
+
+msgid "E.g.: University auditorium · 123 Example St – Downtown"
+msgstr ""
+
+msgid "Show the venue on the artwork"
+msgstr ""
+
+msgid "Registration link"
+msgstr ""
+
+msgid "E.g.: https://www.meetup.com/your-group/events/…"
+msgstr ""
+
+msgid "The event page on Meetup.com or wherever people RSVP. Used in the announcement texts."
+msgstr ""
+
+msgid "optional"
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "E.g.: Learn about the challenges and solutions behind real projects built with WordPress."
+msgstr ""
+
+msgid "Footer highlight"
+msgstr ""
+
+msgid "E.g.: Free event"
+msgstr ""
+
+msgid "Title style"
+msgstr ""
+
+msgid "Regular"
+msgstr ""
+
+msgid "Bold"
+msgstr ""
+
+msgid "Edition number"
 msgstr ""
 
 msgid "E.g.: 18"
@@ -165,74 +232,10 @@ msgstr ""
 msgid "Filled in from the city, edition and event type. Edit them if you want."
 msgstr ""
 
-msgid "Date"
-msgstr ""
-
-msgid "Time"
-msgstr ""
-
-msgid "Time zone"
-msgstr ""
-
-msgctxt "time zone abbreviation"
-msgid "TZ"
-msgstr ""
-
-msgid "Second time (optional)"
+msgid "Second time"
 msgstr ""
 
 msgid "The second time shows up below the first one, e.g. the same time in another time zone."
-msgstr ""
-
-msgid "Without date and time, the artwork shows the block editor toolbar."
-msgstr ""
-
-msgid "Meetup title (theme)"
-msgstr ""
-
-msgid "E.g.: Behind the scenes of WordPress projects"
-msgstr ""
-
-msgid "Goes inside the blue box."
-msgstr ""
-
-msgid "Title style"
-msgstr ""
-
-msgid "Regular"
-msgstr ""
-
-msgid "Bold"
-msgstr ""
-
-msgid "Description (optional)"
-msgstr ""
-
-msgid "E.g.: Learn about the challenges and solutions behind real projects built with WordPress."
-msgstr ""
-
-msgid "Footer highlight (optional)"
-msgstr ""
-
-msgid "E.g.: Free event"
-msgstr ""
-
-msgid "Venue and address"
-msgstr ""
-
-msgid "E.g.: University auditorium · 123 Example St – Downtown"
-msgstr ""
-
-msgid "Show the venue on the artwork"
-msgstr ""
-
-msgid "Registration link"
-msgstr ""
-
-msgid "E.g.: https://www.meetup.com/your-group/events/…"
-msgstr ""
-
-msgid "The event page on Meetup.com or wherever people RSVP. Used in the announcement texts."
 msgstr ""
 
 msgid "Talks and speakers"
@@ -265,10 +268,10 @@ msgstr ""
 msgid "Dark"
 msgstr ""
 
-msgid "Artwork format"
+msgid "Artwork preview"
 msgstr ""
 
-msgid "Artwork preview"
+msgid "Artwork format"
 msgstr ""
 
 msgid "Download this artwork"
@@ -278,9 +281,6 @@ msgid "Download all formats"
 msgstr ""
 
 msgid "Announcement texts"
-msgstr ""
-
-msgid "optional"
 msgstr ""
 
 msgid "Ready-made texts with the event details, written the way each network works. Open a network, review and copy. Anything [in brackets] still needs to be filled in the form."

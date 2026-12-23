@@ -37,8 +37,8 @@ test('manual headers survive reload', async ({ page }) => {
 test('an emptied header line stays empty', async ({ page }) => {
   const second = page.getByLabel('Next to the logo, second line');
   await second.fill('');
-  await page.getByLabel('Footer highlight (optional)').fill('Free event');
-  await page.getByLabel('Edition number (optional)').fill('9');
+  await page.getByLabel('Footer highlight').fill('Free event');
+  await page.getByLabel('Edition number').fill('9');
   await expect(second).toHaveValue('');
   await expect.poll(async () => (await saved(page))?.subheader).toBe('');
   await page.reload();
@@ -76,7 +76,7 @@ test('keeps valid fields and items when types are wrong', async ({ page }) => {
   await page.reload();
   await expect(page.locator('#wpbr-size')).not.toBeEmpty({ timeout: 3000 });
   await expect(page.getByLabel('Meetup title (theme)')).toHaveValue('Keep this');
-  await expect(page.getByLabel('Edition number (optional)')).toHaveValue('18');
+  await expect(page.getByLabel('Edition number')).toHaveValue('18');
   await expect(page.locator('#wpbr-talks .wpbr-item')).toHaveCount(2);
   await expect(page.locator('#wpbr-talks [data-key=title]').first()).toHaveValue('Blocks');
   await expect(page.locator('#wpbr-talks [data-key=speaker]').nth(1)).toHaveValue('Ana');
@@ -194,7 +194,7 @@ test('image buttons open the file chooser by keyboard', async ({ page }) => {
 
 test('form enforces the title and description character limits', async ({ page }) => {
   const title = page.getByLabel('Meetup title (theme)');
-  const description = page.getByLabel('Description (optional)');
+  const description = page.getByLabel('Description');
   await title.fill('T'.repeat(100));
   await description.fill('D'.repeat(220));
   await expect(title).toHaveValue('T'.repeat(90));
@@ -315,17 +315,17 @@ test('pages with the old shortcode still show the generator', async ({ page }) =
 test('optional groups start closed and open when they have content', async ({ page }) => {
   await page.reload();
   await expect(page.locator('#wpbr-size')).not.toBeEmpty();
-  await expect(page.getByLabel('Description (optional)')).toBeHidden();
+  await expect(page.getByLabel('Description')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Add logo' })).toBeHidden();
   await expect(page.getByLabel('Meetup title (theme)')).toBeVisible();
   await page.locator('#wpbr-optional > summary').focus();
   await page.keyboard.press('Enter');
-  await page.getByLabel('Description (optional)').fill('A friendly event');
+  await page.getByLabel('Description').fill('A friendly event');
   await page.locator('#wpbr-group-sponsors > summary').click();
   await page.getByRole('button', { name: 'Add logo' }).click();
   await expect.poll(async () => (await saved(page))?.sponsors?.length).toBe(1);
   await page.reload();
-  await expect(page.getByLabel('Description (optional)')).toBeVisible();
+  await expect(page.getByLabel('Description')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add logo' })).toBeVisible();
 });
 

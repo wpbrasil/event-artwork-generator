@@ -115,11 +115,11 @@ function wpbr_artes_render_generator( $intro = '' ) {
 						<summary><span><?php esc_html_e( 'optional', 'event-artwork-generator' ); ?></span></summary>
 						<div class="wpbr-group__body">
 							<div class="wpbr-field">
-								<label for="wpbr-description"><?php esc_html_e( 'Description (optional)', 'event-artwork-generator' ); ?></label>
+								<label for="wpbr-description"><?php esc_html_e( 'Description', 'event-artwork-generator' ); ?></label>
 								<textarea id="wpbr-description" data-field="description" rows="3" maxlength="200" placeholder="<?php esc_attr_e( 'E.g.: Learn about the challenges and solutions behind real projects built with WordPress.', 'event-artwork-generator' ); ?>"></textarea>
 							</div>
 							<div class="wpbr-field">
-								<label for="wpbr-highlight"><?php esc_html_e( 'Footer highlight (optional)', 'event-artwork-generator' ); ?></label>
+								<label for="wpbr-highlight"><?php esc_html_e( 'Footer highlight', 'event-artwork-generator' ); ?></label>
 								<input type="text" id="wpbr-highlight" data-field="highlight" maxlength="60" placeholder="<?php esc_attr_e( 'E.g.: Free event', 'event-artwork-generator' ); ?>">
 							</div>
 							<fieldset class="wpbr-field">
@@ -130,7 +130,7 @@ function wpbr_artes_render_generator( $intro = '' ) {
 								</div>
 							</fieldset>
 							<div class="wpbr-field">
-								<label for="wpbr-edition"><?php esc_html_e( 'Edition number (optional)', 'event-artwork-generator' ); ?></label>
+								<label for="wpbr-edition"><?php esc_html_e( 'Edition number', 'event-artwork-generator' ); ?></label>
 								<input type="text" id="wpbr-edition" data-field="edition" inputmode="numeric" maxlength="6" placeholder="<?php esc_attr_e( 'E.g.: 18', 'event-artwork-generator' ); ?>">
 							</div>
 							<div class="wpbr-field">
@@ -144,7 +144,7 @@ function wpbr_artes_render_generator( $intro = '' ) {
 							</div>
 							<div class="wpbr-field-row wpbr-field-row--secondary">
 								<div class="wpbr-field">
-									<label for="wpbr-time2"><?php esc_html_e( 'Second time (optional)', 'event-artwork-generator' ); ?></label>
+									<label for="wpbr-time2"><?php esc_html_e( 'Second time', 'event-artwork-generator' ); ?></label>
 									<input type="time" id="wpbr-time2" data-field="time2">
 								</div>
 								<div class="wpbr-field">

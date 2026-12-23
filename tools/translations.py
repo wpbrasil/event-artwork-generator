@@ -47,8 +47,8 @@ T = {
     ('Title style', None): ('Estilo do título', 'Estilo del título'),
     ('Regular', None): ('Normal', 'Normal'),
     ('Bold', None): ('Negrito', 'Negrita'),
-    ('Description (optional)', None): ('Descrição (opcional)', 'Descripción (opcional)'),
-    ('Footer highlight (optional)', None): ('Destaque no rodapé (opcional)', 'Destacado al pie (opcional)'),
+    ('Description', None): ('Descrição', 'Descripción'),
+    ('Footer highlight', None): ('Destaque no rodapé', 'Destacado al pie'),
     ('E.g.: Free event', None): ('Ex.: Evento gratuito', 'Ej.: Evento gratuito'),
     ('Venue and address', None): ('Local e endereço', 'Lugar y dirección'),
     ('E.g.: University auditorium · 123 Example St – Downtown', None): ('Ex.: Auditório da Universidade · Rua Exemplo, 123 – Centro', 'Ej.: Auditorio de la Universidad · Calle Ejemplo 123 – Centro'),
@@ -217,7 +217,7 @@ T = {
     ('WhatsApp and Instagram', None): ('WhatsApp e Instagram', 'WhatsApp e Instagram'),
 }
 T[('WhatsApp and Instagram', None)] = ('WhatsApp e Instagram', 'WhatsApp e Instagram')
-T[('Edition number (optional)', None)] = ('Número da edição (opcional)', 'Número de edición (opcional)')
+T[('Edition number', None)] = ('Número da edição', 'Número de edición')
 T[('E.g.: 18', None)] = ('Ex.: 18', 'Ej.: 18')
 T[('Next to the logo, first line', None)] = ('Ao lado do logo, primeira linha', 'Junto al logo, primera línea')
 T[('E.g.: Joinville WordPress Community', None)] = ('Ex.: Comunidade WordPress Joinville', 'Ej.: Comunidad WordPress de Joinville')
@@ -233,7 +233,7 @@ T[('E.g.: Ana Souza', None)] = ('Ex.: Ana Souza', 'Ej.: Ana Souza')
 T[('E.g.: Example Agency', None)] = ('Ex.: Agência Exemplo', 'Ej.: Agencia Ejemplo')
 T[('Time zone', None)] = ('Fuso horário', 'Zona horaria')
 T[('TZ', 'time zone abbreviation')] = ('Fuso', 'Zona')
-T[('Second time (optional)', None)] = ('Segundo horário (opcional)', 'Segunda hora (opcional)')
+T[('Second time', None)] = ('Segundo horário', 'Segunda hora')
 T[('The second time shows up below the first one, e.g. the same time in another time zone.', None)] = ('O segundo horário aparece abaixo do primeiro, ex.: o mesmo horário em outro fuso.', 'La segunda hora aparece debajo de la primera, ej.: la misma hora en otra zona horaria.')
 
 T[('Upload photo for talk %d', None)] = ('Enviar foto da palestra %d', 'Subir foto de la charla %d')

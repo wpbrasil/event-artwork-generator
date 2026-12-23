@@ -30,7 +30,7 @@ The generator speaks Portuguese, English and Spanish. It follows the visitor's b
 
 Everything happens in the browser: no image or text is sent to any server. What you fill in is saved in your own browser until you click "Start over".
 
-The Inter and IBM Plex Mono fonts ship with the plugin (SIL Open Font License 1.1), so it also works offline.
+The Inter, IBM Plex Sans and IBM Plex Mono fonts ship with the plugin (SIL Open Font License 1.1), so it also works offline.
 
 The landmark list covers Brazilian WordPress communities. Any city can be typed in, and new cities, landmarks, formats and languages can be added with filters or contributions.
 
