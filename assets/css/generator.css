@@ -1226,6 +1226,12 @@ body.wpbr-artes-page {
 	}
 }
 
+@container wpbr (max-width: 300px) {
+	.wpbr-formats {
+		grid-template-columns: repeat(2, minmax(min-content, 1fr));
+	}
+}
+
 @container wpbr (max-width: 520px) {
 	.wpbr-actions .wpbr-btn,
 	.wpbr-copy__bar .wpbr-btn {

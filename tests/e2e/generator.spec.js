@@ -426,3 +426,20 @@ test('the artwork never covers the formats while scrolling to the end on desktop
   });
   expect(Math.min(...gaps)).toBeGreaterThanOrEqual(0);
 });
+
+test('format labels fit their buttons, even in a very narrow column', async ({ page }) => {
+  for (const width of [200, 240, 280, 320, 390]) {
+    await page.locator('.wpbr-artes').evaluate((element, value) => { element.style.width = `${value}px`; }, width);
+    const outside = await page.locator('#wpbr-formats').evaluate((picker) => {
+      const edge = picker.getBoundingClientRect().right;
+      return [...picker.querySelectorAll('button')].filter((button) => {
+        const range = document.createRange();
+        range.selectNodeContents(button.querySelector('strong'));
+        const label = range.getBoundingClientRect();
+        const box = button.getBoundingClientRect();
+        return box.right > edge + 0.5 || label.left < box.left - 0.5 || label.right > box.right + 0.5;
+      }).map((button) => button.textContent);
+    });
+    expect(outside, `at ${width}px`).toEqual([]);
+  }
+});
