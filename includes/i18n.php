@@ -43,12 +43,17 @@ function wpbr_artes_match_language( $locale ) {
 	if ( isset( $languages[ $locale ] ) ) {
 		return $locale;
 	}
-	foreach ( array_keys( $languages ) as $code ) {
-		if ( strtok( $code, '_' ) === strtok( (string) $locale, '_' ) ) {
-			return $code;
+	$locale_parts = explode( '_', (string) $locale );
+	$locale_lang  = $locale_parts[0];
+	if ( '' !== $locale_lang ) {
+		foreach ( array_keys( $languages ) as $code ) {
+			$code_parts = explode( '_', (string) $code );
+			if ( $code_parts[0] === $locale_lang ) {
+				return $code;
+			}
 		}
 	}
-	return 'pt_BR';
+	return apply_filters( 'wpbr_artes_default_language', 'en_US' );
 }
 
 /**
@@ -58,8 +63,8 @@ function wpbr_artes_match_language( $locale ) {
  */
 function wpbr_artes_requested_language() {
 	// Display preference only; nothing is saved besides a cookie.
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	$requested = isset( $_GET['wpbr_lang'] ) && is_string( $_GET['wpbr_lang'] ) ? preg_replace( '/[^A-Za-z_]/', '', wp_unslash( $_GET['wpbr_lang'] ) ) : '';
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display language preference only; no privileged state change.
+	$requested = isset( $_GET['wpbr_lang'] ) && is_string( $_GET['wpbr_lang'] ) ? preg_replace( '/[^A-Za-z_]/', '', sanitize_text_field( wp_unslash( $_GET['wpbr_lang'] ) ) ) : '';
 	return isset( wpbr_artes_languages()[ $requested ] ) ? $requested : '';
 }
 
@@ -69,7 +74,7 @@ function wpbr_artes_requested_language() {
  * @return string Empty when none of the generator languages is accepted.
  */
 function wpbr_artes_browser_language() {
-	$header = isset( $_SERVER['HTTP_ACCEPT_LANGUAGE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_ACCEPT_LANGUAGE'] ) ) : '';
+	$header = isset( $_SERVER['HTTP_ACCEPT_LANGUAGE'] ) && is_string( $_SERVER['HTTP_ACCEPT_LANGUAGE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_ACCEPT_LANGUAGE'] ) ) : '';
 	$ranked = array();
 	foreach ( explode( ',', $header ) as $index => $part ) {
 		$pieces = explode( ';', trim( $part ) );
@@ -87,8 +92,11 @@ function wpbr_artes_browser_language() {
 
 	$languages = wpbr_artes_languages();
 	foreach ( array_keys( $ranked ) as $tag ) {
+		$tag_parts = explode( '_', (string) $tag );
+		$tag_lang  = $tag_parts[0];
 		foreach ( array_keys( $languages ) as $code ) {
-			if ( strcasecmp( $code, $tag ) === 0 || strcasecmp( strtok( $code, '_' ), strtok( $tag, '_' ) ) === 0 ) {
+			$code_parts = explode( '_', (string) $code );
+			if ( strcasecmp( $code, $tag ) === 0 || ( '' !== $tag_lang && strcasecmp( $code_parts[0], $tag_lang ) === 0 ) ) {
 				return $code;
 			}
 		}
@@ -107,7 +115,7 @@ function wpbr_artes_current_language() {
 	if ( $requested ) {
 		return $requested;
 	}
-	$cookie = isset( $_COOKIE[ WPBR_ARTES_LANG_COOKIE ] ) && is_string( $_COOKIE[ WPBR_ARTES_LANG_COOKIE ] ) ? preg_replace( '/[^A-Za-z_]/', '', wp_unslash( $_COOKIE[ WPBR_ARTES_LANG_COOKIE ] ) ) : '';
+	$cookie = isset( $_COOKIE[ WPBR_ARTES_LANG_COOKIE ] ) && is_string( $_COOKIE[ WPBR_ARTES_LANG_COOKIE ] ) ? preg_replace( '/[^A-Za-z_]/', '', sanitize_text_field( wp_unslash( $_COOKIE[ WPBR_ARTES_LANG_COOKIE ] ) ) ) : '';
 	if ( isset( wpbr_artes_languages()[ $cookie ] ) ) {
 		return $cookie;
 	}
@@ -124,22 +132,43 @@ function wpbr_artes_current_language() {
 
 /**
  * Loads the plugin translations for a language. English is the source.
+ * Checks WordPress.org GlotPress language packs in WP_LANG_DIR first.
  *
  * @param string $language Generator language.
  */
 function wpbr_artes_load_translations( $language ) {
+	$language = preg_replace( '/[^A-Za-z_]/', '', (string) $language );
 	// Unloading also stops WordPress from loading the site language just in time.
 	unload_textdomain( WPBR_ARTES_DOMAIN );
-	if ( 'en_US' !== $language ) {
-		load_textdomain( WPBR_ARTES_DOMAIN, WPBR_ARTES_PATH . 'languages/' . WPBR_ARTES_DOMAIN . '-' . $language . '.mo' );
+	if ( '' === $language || 'en_US' === $language ) {
+		return;
 	}
+
+	if ( defined( 'WP_LANG_DIR' ) ) {
+		$wp_lang_mo   = WP_LANG_DIR . '/plugins/' . WPBR_ARTES_DOMAIN . '-' . $language . '.mo';
+		$wp_lang_l10n = WP_LANG_DIR . '/plugins/' . WPBR_ARTES_DOMAIN . '-' . $language . '.l10n.php';
+		if ( file_exists( $wp_lang_mo ) || file_exists( $wp_lang_l10n ) ) {
+			load_textdomain( WPBR_ARTES_DOMAIN, $wp_lang_mo, $language );
+			return;
+		}
+	}
+
+	load_textdomain( WPBR_ARTES_DOMAIN, WPBR_ARTES_PATH . 'languages/' . WPBR_ARTES_DOMAIN . '-' . $language . '.mo', $language );
 }
 
 /**
- * Site language everywhere else (admin, plugin list).
+ * Site language everywhere else (admin, plugin list), preserving GlotPress language packs.
  */
 function wpbr_artes_init_translations() {
-	wpbr_artes_load_translations( wpbr_artes_match_language( determine_locale() ) );
+	$locale = determine_locale();
+	if ( defined( 'WP_LANG_DIR' ) ) {
+		$wp_lang_mo   = WP_LANG_DIR . '/plugins/' . WPBR_ARTES_DOMAIN . '-' . $locale . '.mo';
+		$wp_lang_l10n = WP_LANG_DIR . '/plugins/' . WPBR_ARTES_DOMAIN . '-' . $locale . '.l10n.php';
+		if ( file_exists( $wp_lang_mo ) || file_exists( $wp_lang_l10n ) ) {
+			return;
+		}
+	}
+	wpbr_artes_load_translations( wpbr_artes_match_language( $locale ) );
 }
 add_action( 'init', 'wpbr_artes_init_translations', 0 );
 

@@ -10,11 +10,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $wpbr_artes_language = wpbr_artes_current_language();
+
+// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Preserving the public page_id query arg under plain permalinks.
+$wpbr_artes_page_arg = isset( $_GET['page_id'] ) && is_scalar( $_GET['page_id'] ) ? absint( wp_unslash( $_GET['page_id'] ) ) : 0;
 ?><!doctype html>
-<html lang="<?php echo esc_attr( str_replace( '_', '-', $wpbr_artes_language ) ); ?>">
+<html lang="<?php echo esc_attr( str_replace( '_', '-', $wpbr_artes_language ) ); ?>" dir="<?php echo is_rtl() ? 'rtl' : 'ltr'; ?>">
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<?php if ( ! current_theme_supports( 'title-tag' ) ) : ?>
+		<title><?php echo esc_html( wp_get_document_title() ); ?></title>
+	<?php endif; ?>
 	<?php wp_head(); ?>
 </head>
 <body <?php body_class( 'wpbr-artes-page' ); ?>>
@@ -30,6 +36,9 @@ $wpbr_artes_language = wpbr_artes_current_language();
 		</span>
 		<div class="wpbr-topbar__tools">
 			<form class="wpbr-language" method="get" action="">
+				<?php if ( $wpbr_artes_page_arg ) : ?>
+					<input type="hidden" name="page_id" value="<?php echo esc_attr( $wpbr_artes_page_arg ); ?>">
+				<?php endif; ?>
 				<label for="wpbr-language">
 					<span class="dashicons dashicons-translation" aria-hidden="true"></span>
 					<span class="wpbr-language__label"><?php esc_html_e( 'Language', 'event-artwork-generator' ); ?></span>

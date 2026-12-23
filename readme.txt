@@ -2,17 +2,17 @@
 Contributors: caiohferreiradev
 Tags: meetup, community, events, social media, artwork
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.5.0
-License: GPLv2 or later
+License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Standardized artwork and announcement texts for WordPress community meetups, ready for Meetup.com, Facebook, Instagram, LinkedIn, X and WhatsApp.
 
 == Description ==
 
-Event Artwork Generator turns a WordPress site into a simple tool for meetup organizers. On activation, the generator becomes the site front page. Organizers fill in a guided form and download the artwork for each network, with no login and no design skills needed.
+Event Artwork Generator turns a WordPress site into a simple tool for meetup organizers. On activation, it creates a page with the generator, which can become the site front page in one click. Organizers fill in a guided form and download the artwork for each network, with no login and no design skills needed.
 
 * Community city (searchable, any city works), with the silhouette of a local landmark in the background, or your own image as a watermark.
 * Event type (in person or online), edition number, date, time and time zone (plus an optional second time, e.g. for another time zone), meetup title (theme) and description.
@@ -34,6 +34,14 @@ The Inter and IBM Plex Mono fonts ship with the plugin (SIL Open Font License 1.
 
 The landmark list covers Brazilian WordPress communities. Any city can be typed in, and new cities, landmarks, formats and languages can be added with filters or contributions.
 
+= Privacy =
+
+All artwork rendering, image resizing and announcement text generation happen locally in your browser. No event details, speaker photos, sponsor logos or generated files are sent to any server or external service. Form drafts stay in your browser storage (`localStorage` and, when images are large, `IndexedDB`) until you click "Start over". Switching the generator language sets a single functional cookie (`wpbr_artes_lang`, `HttpOnly`, `SameSite=Lax`, `Secure` on HTTPS) to remember your language preference.
+
+= Source code =
+
+The complete, unminified source code and development tools are publicly available at [GitHub](https://github.com/wpbrasil/event-artwork-generator).
+
 == Installation ==
 
 = WordPress Playground =
@@ -49,8 +57,9 @@ To run it on your own computer without depending on GitHub, build the bundle wit
 = Any WordPress site =
 
 1. Upload the `event-artwork-generator` folder to `wp-content/plugins/`, or upload the zip in Plugins → Add New → Upload Plugin.
-2. Activate the plugin. It creates the "Event Artwork Generator" page and sets it as the front page.
-3. On deactivation, the previous front page is restored. The generator page itself is kept.
+2. Activate the plugin. It creates the "Event Artwork Generator" page; your front page does not change.
+3. To make the generator the front page, click "Use as front page" under the plugin name on the Plugins screen.
+4. On deactivation, the previous front page is restored. The generator page itself is kept.
 
 To show the generator on another page, add the `[event_artwork_generator]` shortcode (the old `[meetup_artwork_generator]` also works).
 
@@ -79,6 +88,8 @@ Source strings are in English. Translations live in `languages/*.l10n.php` (Word
 == Changelog ==
 
 = 1.5.0 =
+* Activation no longer changes the site front page. It creates the generator page, and the new "Use as front page" link on the Plugins screen makes it the front page.
+* Network activation, deactivation and uninstall reach every site, not only the first 100.
 * Optional second time and time zone, shown below the first time on the artwork in the same style (e.g. 14:00 BRT / 17:00 WEST).
 * Easier to read: texts below the title get a soft outline in the background color, so they stand out over the dots and the landmark.
 * Subtler background dots, with a smoother fade.

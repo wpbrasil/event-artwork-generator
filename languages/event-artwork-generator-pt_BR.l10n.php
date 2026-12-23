@@ -6,6 +6,8 @@ return array(
 	'plural-forms' => 'nplurals=2; plural=n > 1;',
 	'messages' => array(
 		'Event Artwork Generator' => 'Gerador de Artes para Eventos',
+		'You are not allowed to change the front page.' => 'Você não tem permissão para alterar a página inicial.',
+		'Use as front page' => 'Usar como página inicial',
 		'Open generator' => 'Abrir gerador',
 		'Event cover' => 'Capa do evento',
 		'Link post' => 'Post com link',

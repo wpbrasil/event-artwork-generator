@@ -18,6 +18,10 @@ jobs:
       - name: Verify release archive excludes development files
         run: |
           tools/build-playground-bundle.sh
+          if ! unzip -Z1 dist/event-artwork-generator.zip | grep -qx 'event-artwork-generator/LICENSE'; then
+            echo 'LICENSE file missing from release archive' >&2
+            exit 1
+          fi
           if unzip -Z1 dist/event-artwork-generator.zip | grep -E '(^|/)(node_modules|tests|playwright-report|test-results)(/|$)|(^|/)(package(-lock)?\.json|playwright\.config\.js)$'; then
             echo 'Development files found in release archive' >&2
             exit 1
@@ -30,7 +34,7 @@ jobs:
         include:
           - wp: '6.5.14'
             php: '7.4'
-          - wp: '7.1.4'
+          - wp: '7.2'
             php: '8.3'
     env:
       WP_VERSION: ${{ matrix.wp }}

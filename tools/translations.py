@@ -207,6 +207,8 @@ T = {
         ('Feito pela e para a comunidade WordPress do Brasil. As imagens e os textos são gerados no seu navegador e não são enviados para nenhum servidor.',
          'Hecho por y para la comunidad WordPress de Brasil. Las imágenes y los textos se generan en tu navegador y no se envían a ningún servidor.'),
     ('Open generator', None): ('Abrir gerador', 'Abrir generador'),
+    ('Use as front page', None): ('Usar como página inicial', 'Usar como página de inicio'),
+    ('You are not allowed to change the front page.', None): ('Você não tem permissão para alterar a página inicial.', 'No tienes permiso para cambiar la página de inicio.'),
     ('Event cover', None): ('Capa do evento', 'Portada del evento'),
     ('Link post', None): ('Post com link', 'Publicación con link'),
     ('Image post', None): ('Post com imagem', 'Publicación con imagen'),

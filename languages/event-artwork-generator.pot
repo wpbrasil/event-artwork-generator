@@ -9,6 +9,12 @@ msgstr ""
 msgid "Event Artwork Generator"
 msgstr ""
 
+msgid "You are not allowed to change the front page."
+msgstr ""
+
+msgid "Use as front page"
+msgstr ""
+
 msgid "Open generator"
 msgstr ""
 

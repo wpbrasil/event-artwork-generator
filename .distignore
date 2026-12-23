@@ -10,7 +10,6 @@
 .DS_Store
 /dist
 /README.md
-/LICENSE
 /.gitignore
 /node_modules
 /tests
@@ -19,6 +18,8 @@
 /package.json
 /package-lock.json
 /playwright.config.js
+/.impeccable
+/PRODUCT.md
 
 # Agent development documentation.
 /docs

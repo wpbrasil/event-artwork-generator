@@ -18,6 +18,10 @@
 			"options": {
 				"activate": true
 			}
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php require '/wordpress/wp-load.php'; wpbr_artes_set_front_page();"
 		}
 	]
 }

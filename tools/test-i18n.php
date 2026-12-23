@@ -51,4 +51,18 @@ check_language( 'Both invalid use default', array( array( 'pt_BR' ) ), array( ar
 check_language( 'Invalid cookie uses browser', null, 'fr_FR', 'es-ES', 'en_US', '', 'es_ES' );
 check_language( 'Non-string values use fallback', 123, false, '', 'pt_BR', '', 'pt_BR' );
 
+foreach ( array(
+	'fr_FR' => 'en_US',
+	'de_DE' => 'en_US',
+	'pt_PT' => 'pt_BR',
+	'es_MX' => 'es_ES',
+	''      => 'en_US',
+) as $locale => $expected_match ) {
+	$actual_match = wpbr_artes_match_language( $locale );
+	if ( $expected_match !== $actual_match ) {
+		fwrite( STDERR, "wpbr_artes_match_language($locale): expected $expected_match; got $actual_match\n" );
+		exit( 1 );
+	}
+}
+
 echo "Language selection regression checks passed.\n";

@@ -23,7 +23,7 @@ function wpbr_artes_render_generator() {
 		<div class="wpbr-notice wpbr-artes__notice" id="wpbr-notice" role="status" aria-live="polite" hidden></div>
 
 		<div class="wpbr-artes__layout">
-			<form class="wpbr-artes__form" id="wpbr-artes-form" autocomplete="off" onsubmit="return false;">
+			<form class="wpbr-artes__form" id="wpbr-artes-form" autocomplete="off">
 
 				<section class="wpbr-step">
 					<h2 class="wpbr-step__title"><span class="wpbr-step__number">1</span><?php esc_html_e( 'Your community', 'event-artwork-generator' ); ?></h2>

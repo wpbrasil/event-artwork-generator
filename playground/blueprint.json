@@ -31,6 +31,10 @@
 			"progress": {
 				"caption": "Installing the event artwork generator"
 			}
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php require '/wordpress/wp-load.php'; wpbr_artes_set_front_page();"
 		}
 	]
 }
