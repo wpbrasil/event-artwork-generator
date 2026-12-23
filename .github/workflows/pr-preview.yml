@@ -1,0 +1,53 @@
+# Adds a "Preview in WordPress Playground" button to the description of each
+# pull request. Playground loads the plugin straight from the PR's branch, so
+# the button always opens its latest push.
+# https://developer.wordpress.org/playground/handbook/guides/github-action-pr-preview/
+name: PR Preview
+
+on:
+  pull_request:
+    types: [ opened, synchronize, reopened, edited ]
+
+concurrency:
+  group: pr-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    # Pull requests from forks get a read-only token, so the button can't be added.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      # Pinned to a commit, because this step can edit pull requests.
+      - uses: WordPress/action-wp-playground-pr-preview@1b15093d61b5e98cdfeb31466f34ade495762cd7 # v4.0.0
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          # Makes the action read the current description, not the one from the event.
+          pr-number: ${{ github.event.pull_request.number }}
+          # Same site as playground/blueprint.json, with the plugin from the PR.
+          blueprint: |
+            {
+              "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+              "landingPage": "/",
+              "preferredVersions": { "php": "8.3", "wp": "latest" },
+              "siteOptions": { "blogname": "Event Artwork Generator" },
+              "steps": [
+                {
+                  "step": "installPlugin",
+                  "pluginData": {
+                    "resource": "git:directory",
+                    "url": "https://github.com/${{ github.repository }}.git",
+                    "ref": ${{ toJSON(github.event.pull_request.head.ref) }},
+                    "refType": "branch",
+                    "path": "/"
+                  },
+                  "options": {
+                    "activate": true,
+                    "targetFolderName": "event-artwork-generator"
+                  }
+                }
+              ]
+            }
