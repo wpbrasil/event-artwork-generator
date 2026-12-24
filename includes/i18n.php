@@ -137,6 +137,25 @@ function wpbr_artes_current_language() {
 }
 
 /**
+ * The default footer highlight in every generator language.
+ *
+ * @return string[]
+ */
+function wpbr_artes_default_highlights() {
+	$highlights = array( 'Free event' );
+	foreach ( array_keys( wpbr_artes_languages() ) as $language ) {
+		$file = WPBR_ARTES_PATH . 'languages/' . WPBR_ARTES_DOMAIN . '-' . $language . '.l10n.php';
+		if ( is_readable( $file ) ) {
+			$translation = include $file;
+			if ( isset( $translation['messages']['Free event'] ) ) {
+				$highlights[] = $translation['messages']['Free event'];
+			}
+		}
+	}
+	return array_values( array_unique( $highlights ) );
+}
+
+/**
  * Loads the plugin translations for a language. English is the source.
  *
  * @param string $language Generator language.
