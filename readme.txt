@@ -28,7 +28,9 @@ In browsers with WebMCP support, AI agents can fill in the event details, edit t
 
 The generator speaks Portuguese, English and Spanish. It follows the visitor's browser language and can be switched at the top of the page; the choice is kept in a cookie.
 
-Everything happens in the browser: no image or text is sent to any server. What you fill in is saved in your own browser until you click "Start over".
+On WordPress 6.9 or later, the plugin also registers abilities (Abilities API) to list cities and landmarks and to create an event. MCP clients can use them through the MCP Adapter plugin: the agent sends the event details and gets a link that opens the generator already filled in.
+
+In the form, everything happens in the browser: no image or text is sent to any server. The exception is asking an AI agent to create an event: its text details go to this WordPress site to be checked, and the plugin does not store them. What you fill in is saved in your own browser until you click "Start over".
 
 The Inter, IBM Plex Sans and IBM Plex Mono fonts ship with the plugin (SIL Open Font License 1.1), so it also works offline.
 
@@ -95,6 +97,7 @@ Source strings are in English. Translations live in `languages/*.l10n.php` (Word
 * The X text includes the time zone for online events.
 * Invalid language parameters in the URL or cookie no longer cause a fatal error.
 * WebMCP support: browser agents can edit the event, talks, sponsors and artwork, download PNGs and read the announcement texts.
+* Abilities API support (WordPress 6.9+): list cities, list landmarks and create an event from an MCP client, which returns a link to the filled-in generator. The WebMCP `create_event` tool uses the same ability.
 * Automated tests: Playwright and WordPress Playground end-to-end tests, syntax checks and a GitHub Actions workflow.
 * `tools/serve-playground.sh` serves a local Playground on a fixed port.
 * Renamed to Event Artwork Generator: plugin folder and main file `event-artwork-generator`, the same text domain, and the `[event_artwork_generator]` shortcode. Pages with the old `[meetup_artwork_generator]` shortcode keep working, and the generator page and settings carry over.

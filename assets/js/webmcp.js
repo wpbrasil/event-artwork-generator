@@ -1,4 +1,7 @@
-/** Browser-tab agent controls. No remote requests or server-side changes. */
+/**
+ * Browser-tab agent controls. Only create_event makes a request: it runs the
+ * create-event ability of this site (includes/abilities.php), which stores nothing.
+ */
 ( function () {
 	'use strict';
 	const text = ( description, maxLength = 200 ) => ( { type: 'string', description, maxLength } );
@@ -26,6 +29,13 @@
 		{ name: 'initiate_image_selection', description: 'Focuses the existing image upload control for the user to choose a local file. Use when a speaker photo, sponsor logo or custom watermark is requested.',
 			inputSchema: object( { target: choice( [ 'talk', 'sponsor', 'watermark' ], 'Image destination.' ), index: integer( 'Current one-based entry position, except for watermark.' ), expected_name: text( 'Current speaker or sponsor name; required except for watermark.', 60 ) }, [ 'target' ] ) },
 	];
+
+	// Offered only where WordPress has the Abilities API. The ability owns the schema and the validation.
+	const createEventDefinition = ( schema ) => ( {
+		name: 'create_event',
+		description: 'Creates a complete new event, replacing the whole draft, and refreshes the preview. Use when the user wants a new meetup and supplied its city, title, date and time; ask for missing ones. To revise the current draft use update_event.',
+		inputSchema: { ...schema, properties: { ...schema.properties, replace_draft: { type: 'boolean', description: 'Discard the existing draft and its images. Set only after the user agrees.' } } },
+	} );
 
 	function validate( value, schema ) {
 		if ( schema.type === 'object' ) {
@@ -125,6 +135,26 @@
 				await app.updateEvent( fields );
 				return { status: 'updated' };
 			},
+			create_event: async ( { replace_draft: replace, ...input }, signal ) => {
+				const guardDraft = () => {
+					if ( ! replace && app.hasDraft() ) { const error = new Error( 'There is already a draft. Ask the user before replacing it, then retry with replace_draft; or use update_event.' ); error.code = 'DRAFT_EXISTS'; throw error; }
+				};
+				guardDraft();
+				let response; let result;
+				try {
+					response = await fetch( app.config.createEvent.url, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify( { input } ), signal } );
+					result = await response.json();
+				} catch ( cause ) {
+					checkSignal( signal );
+					const error = new Error( 'The site could not create the event. The draft was not changed; use update_event instead.' ); error.code = 'REQUEST_FAILED'; throw error;
+				}
+				if ( ! response.ok ) { throw new Error( String( result && result.message || 'The event was rejected.' ) ); }
+				checkSignal( signal );
+				// The user may have started typing during the request.
+				guardDraft();
+				await app.loadEvent( result.url );
+				return { status: 'created', known_city: result.known_city, missing_fields: result.missing_fields };
+			},
 			edit_artwork_items: async ( args, signal ) => {
 				const current = app.getState();
 				const next = { talks: current.talks.map( ( item ) => ( { ...item } ) ), sponsors: current.sponsors.map( ( item ) => ( { ...item } ) ) };
@@ -179,7 +209,8 @@
 			},
 		};
 		let running = false;
-		return definitions.map( ( definition ) => ( { ...definition, async execute( args, options = {} ) {
+		const available = app.config.createEvent ? [ ...definitions, createEventDefinition( app.config.createEvent.inputSchema ) ] : definitions;
+		return available.map( ( definition ) => ( { ...definition, async execute( args, options = {} ) {
 			if ( running ) { return { error: 'Another artwork tool is running. Wait for it to finish.', code: 'BUSY', retryable: true }; }
 			running = true;
 			try {

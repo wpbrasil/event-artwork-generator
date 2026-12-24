@@ -26,6 +26,7 @@ define( 'WPBR_ARTES_OLD_SHORTCODE', 'meetup_artwork_generator' );
 require_once WPBR_ARTES_PATH . 'includes/i18n.php';
 require_once WPBR_ARTES_PATH . 'includes/cities.php';
 require_once WPBR_ARTES_PATH . 'includes/generator.php';
+require_once WPBR_ARTES_PATH . 'includes/abilities.php';
 
 /**
  * On activation, creates the generator page and makes it the front page.
@@ -196,6 +197,7 @@ function wpbr_artes_enqueue_assets() {
 				'i18n'              => wpbr_artes_js_strings(),
 				// Tell an untouched default from an edited one after a language switch.
 				'defaultHighlights' => wpbr_artes_default_highlights(),
+				'createEvent'       => wpbr_artes_create_event_config(),
 			)
 		) . ';',
 		'before'
