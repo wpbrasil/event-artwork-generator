@@ -26,6 +26,7 @@ define( 'WPBR_ARTES_OLD_SHORTCODE', 'meetup_artwork_generator' );
 require_once WPBR_ARTES_PATH . 'includes/i18n.php';
 require_once WPBR_ARTES_PATH . 'includes/cities.php';
 require_once WPBR_ARTES_PATH . 'includes/generator.php';
+require_once WPBR_ARTES_PATH . 'includes/abilities.php';
 
 /**
  * On activation, creates the generator page and makes it the front page.
@@ -147,11 +148,12 @@ function wpbr_artes_enqueue_assets() {
 		'wpbr-artes-renderer',
 		'window.wpbrArtes = ' . wp_json_encode(
 			array(
-				'cities'    => wpbr_artes_get_cities(),
-				'landmarks' => wpbr_artes_get_landmarks(),
-				'formats'   => wpbr_artes_get_formats(),
-				'locale'    => str_replace( '_', '-', wpbr_artes_current_language() ),
-				'i18n'      => wpbr_artes_js_strings(),
+				'cities'      => wpbr_artes_get_cities(),
+				'landmarks'   => wpbr_artes_get_landmarks(),
+				'formats'     => wpbr_artes_get_formats(),
+				'locale'      => str_replace( '_', '-', wpbr_artes_current_language() ),
+				'i18n'        => wpbr_artes_js_strings(),
+				'createEvent' => wpbr_artes_create_event_config(),
 			)
 		) . ';',
 		'before'

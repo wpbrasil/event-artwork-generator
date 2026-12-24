@@ -60,6 +60,28 @@ Gerador de artes e textos de divulgação para meetups das comunidades WordPress
 
 GPL-2.0-or-later. Fonts: Inter and IBM Plex Mono, SIL Open Font License 1.1 (see `assets/fonts/`).
 
+## Abilities and MCP
+
+On WordPress 6.9+ the plugin registers three abilities, available over REST
+(`wp-abilities/v1`) and, with the [MCP Adapter](https://github.com/WordPress/mcp-adapter)
+plugin, to MCP clients:
+
+| Ability | Purpose |
+| --- | --- |
+| `event-artwork-generator/list-cities` | Communities, with default landmark and time zone |
+| `event-artwork-generator/list-landmarks` | Landmark silhouettes |
+| `event-artwork-generator/create-event` | Validates an event and returns a link that opens the generator filled in |
+
+`create-event` requires `city`, `title`, `date` and `time`. It stores nothing: the
+event travels in the URL fragment, and the generator asks before replacing an
+existing draft. The abilities need no login, like the generator itself.
+
+```bash
+curl -X POST https://example.com/wp-json/wp-abilities/v1/abilities/event-artwork-generator/create-event/run \
+  -H 'Content-Type: application/json' \
+  -d '{"input":{"city":"curitiba","title":"Block themes","date":"2027-03-10","time":"19:00"}}'
+```
+
 ## Browser agent support
 
 WebMCP-enabled browsers can inspect and update event details, manage talks and

@@ -1032,9 +1032,77 @@
 		changed( recovered );
 	}
 
+	const EVENT_LINK = '#event?';
+
+	/**
+	 * Fills the draft from a link made by the create-event ability
+	 * (includes/abilities.php). Returns whether the draft was replaced.
+	 */
+	function importFromLink() {
+		if ( ! window.location.hash.startsWith( EVENT_LINK ) ) {
+			return false;
+		}
+		const params = new URLSearchParams( window.location.hash.slice( EVENT_LINK.length ) );
+		// Used once: a reload must not bring the original event back over later edits.
+		window.history.replaceState( null, '', window.location.pathname + window.location.search );
+
+		if ( hasDraft() && ! window.confirm( t( 'importConfirm' ) ) ) {
+			return false;
+		}
+		applyEvent( params );
+		return true;
+	}
+
+	/** Whether the organizer has already edited something. */
+	function hasDraft() {
+		if ( saveTimer || unsaved ) {
+			return true;
+		}
+		try {
+			return window.localStorage.getItem( STORAGE_KEY ) !== null;
+		} catch ( e ) {
+			return false;
+		}
+	}
+
+	/** Replaces the whole draft with the event in the link parameters. */
+	function applyEvent( params ) {
+		state = defaults();
+		recovered = false;
+		savedImagesToken = '';
+		imageStore.clear().catch( () => {} );
+
+		const query = params.get( 'city' ) || '';
+		const city = findCity( query );
+		chooseCity( city ? city.name : query );
+		// Never announce sample facts the organizer did not supply.
+		const fields = { highlight: '' };
+		[ 'title', 'date', 'time', 'tz', 'time2', 'tz2', 'mode', 'edition', 'description', 'highlight', 'venue', 'link', 'theme', 'landmark' ].forEach( ( key ) => {
+			if ( params.has( key ) ) {
+				fields[ key ] = params.get( key );
+			}
+		} );
+		const speakers = params.getAll( 'talkSpeaker' );
+		fields.showVenue = params.get( 'showVenue' ) === '1';
+		fields.talks = params.getAll( 'talkTitle' ).map( ( title, i ) => ( { title, speaker: speakers[ i ] || '', photo: '' } ) );
+		fields.sponsors = params.getAll( 'sponsor' ).map( ( name ) => ( { name, logo: '' } ) );
+		state = sanitizeState( Object.assign( {}, state, fields ) );
+	}
+
+	// Opening another event link in the same tab only changes the hash.
+	window.addEventListener( 'hashchange', () => {
+		if ( window.location.hash.startsWith( EVENT_LINK ) ) {
+			window.location.reload();
+		}
+	} );
+
 	buildSelects();
 	buildFormats();
+	const imported = importFromLink();
 	init();
+	if ( imported ) {
+		changed();
+	}
 	restoreImages();
 
 	if ( window.WPBRArtesWebMCP ) {
@@ -1055,6 +1123,12 @@
 			config,
 			getState: () => state,
 			cityName,
+			hasDraft,
+			loadEvent: async ( url ) => {
+				applyEvent( new URLSearchParams( new URL( url ).hash.slice( EVENT_LINK.length ) ) );
+				init();
+				await refreshAgentView();
+			},
 			updateEvent: async ( fields ) => {
 				if ( fields.city !== undefined ) { chooseCity( fields.city ); }
 				for ( const [ key, value ] of Object.entries( fields ) ) {

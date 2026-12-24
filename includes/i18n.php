@@ -223,6 +223,7 @@ function wpbr_artes_js_strings() {
 		'lostWatermark'      => __( 'background image', 'event-artwork-generator' ),
 		'draftRecovered'     => __( 'Part of your saved draft could not be read and was reset. Check the form before downloading.', 'event-artwork-generator' ),
 		'resetConfirm'       => __( 'Erase everything you filled in and start a new artwork?', 'event-artwork-generator' ),
+		'importConfirm'      => __( 'This link opens a new event. Replace the draft saved in this browser, including its images?', 'event-artwork-generator' ),
 		'copied'             => __( 'Text copied!', 'event-artwork-generator' ),
 		'copyFailed'         => __( 'Could not copy automatically. The text is selected: press Ctrl+C (or Cmd+C).', 'event-artwork-generator' ),
 		/* translators: %s: social network name. */

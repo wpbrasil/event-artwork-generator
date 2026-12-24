@@ -252,6 +252,13 @@ T[('Part of your saved draft could not be read and was reset. Check the form bef
     'Parte do seu rascunho salvo não pôde ser lida e foi redefinida. Confira o formulário antes de baixar.',
     'Parte de tu borrador guardado no se pudo leer y se restableció. Revisa el formulario antes de descargar.')
 
+T[('This link opens a new event. Replace the draft saved in this browser, including its images?', None)] = (
+    'Este link abre um novo evento. Substituir o rascunho salvo neste navegador, incluindo as imagens?',
+    'Este enlace abre un evento nuevo. ¿Reemplazar el borrador guardado en este navegador, incluidas las imágenes?')
+T[('List community cities', None)] = ('Listar cidades das comunidades', 'Listar ciudades de las comunidades')
+T[('List landmarks', None)] = ('Listar pontos turísticos', 'Listar puntos turísticos')
+T[('Create event artwork', None)] = ('Criar arte de evento', 'Crear arte de evento')
+
 
 def php_string(s):
     return "'" + s.replace('\\', '\\\\').replace("'", "\\'") + "'"
