@@ -566,14 +566,13 @@
 			} );
 			cx += cell.w;
 		} );
-		return width;
 	}
 
 	/**
 	 * Top left: WordPress logo and two lines of text, no box. The first line
 	 * names the community (regular), the second the edition (bold), e.g.
 	 * "Comunidade WordPress Joinville" / "#18 Presencial".
-	 * Returns { width, draw( x, y ) } for a row of height h.
+	 * Returns { draw( x, y ) } for a row of height h.
 	 */
 	function headerBlock( ctx, d, h, maxW, theme ) {
 		const logo = h * 0.73;
@@ -583,19 +582,15 @@
 			{ text: d.subheader, weight: 700 },
 		].filter( ( line ) => line.text );
 		let size = lines.length > 1 ? h * 0.36 : h * 0.42;
-		const measure = () =>
-			lines.reduce( ( max, line ) => {
-				ctx.font = font( line.weight, size, SANS );
-				return Math.max( max, ctx.measureText( line.text ).width );
-			}, 0 );
-		let textW = measure();
-		if ( maxW && logo + gap + textW > maxW ) {
+		const textW = lines.reduce( ( max, line ) => {
+			ctx.font = font( line.weight, size, SANS );
+			return Math.max( max, ctx.measureText( line.text ).width );
+		}, 0 );
+		if ( logo + gap + textW > maxW ) {
 			size = Math.max( h * 0.18, ( size * ( maxW - logo - gap ) ) / textW );
-			textW = measure();
 		}
 		const lh = size * 1.25;
 		return {
-			width: logo + ( lines.length ? gap + textW : 0 ),
 			draw( x, y ) {
 				drawLogo( ctx, x, y + ( h - logo ) / 2, logo, theme.accent );
 				const top = y + ( h - lines.length * lh ) / 2;
@@ -887,7 +882,6 @@
 		const titleY = top + rowH + 64 * u;
 		const titleW = W - 2 * M;
 		const title = titleBlock( ctx, d, titleW, 110 * u * f, 3, u, theme );
-		const titleH = title.h;
 		ops.push( () => title.draw( M, titleY ) );
 
 		// Sponsors.
@@ -927,7 +921,7 @@
 		} );
 		blocks.push( ...extraBlocks( ctx, d, size, lh, textW, theme, ! blocks.length ) );
 
-		const textTop = titleY + titleH + 76 * u * f;
+		const textTop = titleY + title.h + 76 * u * f;
 		let cursor = textTop;
 		blocks.forEach( ( block ) => {
 			cursor += block.gapBefore || 0;
