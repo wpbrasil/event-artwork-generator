@@ -165,16 +165,6 @@ body.wpbr-artes-page {
 	align-items: start;
 }
 
-@media (max-width: 1100px) {
-	.wpbr-artes__layout {
-		grid-template-columns: minmax(0, 1fr);
-	}
-	.wpbr-artes__preview {
-		position: static;
-		order: -1;
-	}
-}
-
 /* Steps */
 
 .wpbr-step {
@@ -238,6 +228,7 @@ body.wpbr-artes-page {
 
 .wpbr-field > label,
 .wpbr-field > legend,
+.wpbr-field__label,
 .wpbr-item__fields label {
 	display: block;
 	margin: 0 0 6px;
@@ -371,7 +362,8 @@ body.wpbr-artes-page {
 }
 
 .wpbr-artes .wpbr-btn:focus-visible,
-.wpbr-artes .wpbr-link:focus-visible {
+.wpbr-artes .wpbr-link:focus-visible,
+.wpbr-artes .wpbr-photo__button:focus-visible {
 	outline: 2px solid var(--wpbr-blue);
 	outline-offset: 2px;
 }
@@ -547,11 +539,6 @@ body.wpbr-artes-page {
 	color: var(--wpbr-blue);
 }
 
-.wpbr-artes .wpbr-photo__button:focus-visible {
-	outline: 2px solid var(--wpbr-blue);
-	outline-offset: 2px;
-}
-
 .wpbr-photo__button img {
 	display: block;
 	width: 100%;
@@ -559,7 +546,8 @@ body.wpbr-artes-page {
 	object-fit: cover;
 }
 
-.wpbr-photo--logo .wpbr-photo__button img {
+.wpbr-photo--logo .wpbr-photo__button img,
+.wpbr-artes .wpbr-watermark__button img {
 	padding: 6px;
 	object-fit: contain;
 }
@@ -597,6 +585,16 @@ body.wpbr-artes-page {
 
 .admin-bar .wpbr-artes__preview {
 	top: 56px;
+}
+
+@media (max-width: 1100px) {
+	.wpbr-artes__layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.wpbr-artes__preview {
+		position: static;
+		order: -1;
+	}
 }
 
 .wpbr-formats {
@@ -858,14 +856,6 @@ body.wpbr-artes-page {
 
 /* Watermark upload */
 
-.wpbr-field__label {
-	display: block;
-	margin: 0 0 6px;
-	color: var(--wpbr-ink);
-	font-size: 13px;
-	font-weight: 600;
-}
-
 .wpbr-watermark {
 	display: flex;
 	align-items: flex-start;
@@ -881,11 +871,6 @@ body.wpbr-artes-page {
 	width: 140px;
 	height: 88px;
 	border-radius: 4px;
-}
-
-.wpbr-artes .wpbr-watermark__button img {
-	padding: 6px;
-	object-fit: contain;
 }
 
 /* Language selector in the top bar */

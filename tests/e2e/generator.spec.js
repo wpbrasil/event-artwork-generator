@@ -353,6 +353,12 @@ test('city search updates landmark, mode, timezone and header', async ({ page })
   await city.blur();
   await expect(page.locator('#wpbr-landmark')).toHaveValue('cidade');
   await expect(page.locator('#wpbr-header')).toHaveValue('Joinville WordPress Community');
+
+  await expect(page.locator('#wpbr-tz')).toHaveValue('BRT');
+  await city.fill('Rio Branco');
+  await city.blur();
+  await expect(page.locator('#wpbr-tz')).toHaveValue('ACT');
+  await expect(city).toHaveValue('Rio Branco – AC');
 });
 
 test('custom landmark toggles the watermark upload control', async ({ page }) => {
@@ -374,6 +380,7 @@ test('talks and sponsors can be added, reordered and removed, updating announcem
   await page.locator('#wpbr-talks [data-key="title"]').first().fill('First talk');
   await page.locator('#wpbr-talks [data-key="speaker"]').first().fill('Ana');
   await page.getByRole('button', { name: 'Add talk' }).click();
+  await expect(page.locator('#wpbr-talks [data-key="title"]').nth(1)).toBeFocused();
   await page.locator('#wpbr-talks [data-key="title"]').nth(1).fill('Second talk');
   await page.locator('#wpbr-talks [data-key="speaker"]').nth(1).fill('Bruno');
   await page.locator('#wpbr-talks .wpbr-item').nth(1).locator('[data-action="up"]').click();
@@ -402,4 +409,56 @@ test('start over resets the form and clears saved state', async ({ page }) => {
   await page.locator('#wpbr-reset').click();
   await expect(page.getByLabel('Meetup title (theme)')).toHaveValue('');
   await expect.poll(async () => (await saved(page))).toBeNull();
+});
+
+test('both manual header lines survive a language switch', async ({ page }) => {
+  await page.locator('#wpbr-header').fill('Custom community');
+  await page.locator('#wpbr-subheader').fill('Special edition');
+  await expect.poll(async () => (await saved(page))?.auto).toEqual({ header: false, subheader: false });
+  await Promise.all([
+    page.waitForURL('**/?wpbr_lang=pt_BR'),
+    page.selectOption('#wpbr-language', 'pt_BR'),
+  ]);
+  await expect(page.locator('#wpbr-header')).toHaveValue('Custom community');
+  await expect(page.locator('#wpbr-subheader')).toHaveValue('Special edition');
+});
+
+test('changing the event type updates the automatic second line only', async ({ page }) => {
+  await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({
+    header: 'Manual community', subheader: 'Previous auto', edition: '12', mode: 'online', auto: { header: false, subheader: true },
+  })), key);
+  await page.reload();
+  await expect(page.locator('#wpbr-subheader')).toHaveValue('#12 Online');
+  await page.locator('[data-field="mode"][value="presencial"]').check();
+  await expect(page.locator('#wpbr-subheader')).toHaveValue('#12 In person');
+  await expect(page.locator('#wpbr-header')).toHaveValue('Manual community');
+});
+
+test('changing the city updates the automatic first line only', async ({ page }) => {
+  await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({
+    header: 'Previous auto', subheader: 'Manual event', auto: { header: true, subheader: false },
+  })), key);
+  await page.reload();
+  await expect(page.locator('#wpbr-header')).toHaveValue('Belo Horizonte WordPress Community');
+  await page.locator('#wpbr-city').fill('Joinville');
+  await expect(page.locator('#wpbr-header')).toHaveValue('Joinville WordPress Community');
+  await expect(page.locator('#wpbr-subheader')).toHaveValue('Manual event');
+});
+
+test('migrates a v1.3 generated header and title to the automatic lines', async ({ page }) => {
+  await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({
+    header: 'Meetup Presencial', title: 'Old generated title', auto: { header: true, title: true },
+  })), key);
+  await page.reload();
+  await expect(page.locator('#wpbr-header')).toHaveValue('Belo Horizonte WordPress Community');
+  await expect(page.locator('#wpbr-subheader')).toHaveValue('In person');
+  await expect(page.getByLabel('Meetup title (theme)')).toHaveValue('');
+});
+
+test('the preview sticks on wide screens and scrolls with the page on narrow ones', async ({ page }) => {
+  const preview = page.locator('.wpbr-artes__preview');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(preview).toHaveCSS('position', 'sticky');
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await expect(preview).toHaveCSS('position', 'static');
 });
