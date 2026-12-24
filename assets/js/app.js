@@ -95,7 +95,8 @@
 	function sanitizeState( saved ) {
 		const clean = defaults();
 		Object.keys( clean ).forEach( ( key ) => {
-			if ( ! Object.prototype.hasOwnProperty.call( saved, key ) ) {
+			// load() works out `auto` itself.
+			if ( key === 'auto' || ! Object.prototype.hasOwnProperty.call( saved, key ) ) {
 				return;
 			}
 			const value = saved[ key ];
@@ -120,10 +121,6 @@
 							} )
 						)
 					);
-			} else if ( key === 'auto' ) {
-				if ( value && typeof value === 'object' ) {
-					clean.auto = { header: value.header !== false, subheader: value.subheader !== false };
-				}
 			} else if ( CHOICES[ key ] ) {
 				if ( CHOICES[ key ].includes( String( value ) ) ) {
 					clean[ key ] = String( value );
@@ -492,17 +489,16 @@
 		if ( AUTO[ field ] ) {
 			// Typed by the organizer, even if left empty: never filled in again.
 			state.auto[ field ] = false;
-		} else {
-			if ( AUTO_SOURCES.includes( field ) ) {
-				applyAuto();
-			}
+		} else if ( AUTO_SOURCES.includes( field ) ) {
+			applyAuto();
+			syncFields();
+		} else if ( field === 'landmark' ) {
 			syncFields();
 		}
 		changed();
 	} );
 
 	// Show the full community label once the city field loses focus.
-	$( '#wpbr-city' ).addEventListener( 'change', () => syncFields() );
 	$( '#wpbr-city' ).addEventListener( 'blur', () => syncFields() );
 
 	/* ------------------------------------------------------------------ */
@@ -690,10 +686,7 @@
 		state[ key ].push( lists[ key ].empty() );
 		renderList( key );
 		changed();
-		const inputs = lists[ key ].root.querySelectorAll( '.wpbr-item:last-child input[type="text"]' );
-		if ( inputs.length ) {
-			inputs[ 0 ].focus();
-		}
+		$( '.wpbr-item:last-child input[type="text"]', lists[ key ].root ).focus();
 	}
 
 	$( '#wpbr-add-talk' ).addEventListener( 'click', () => addItem( 'talks' ) );

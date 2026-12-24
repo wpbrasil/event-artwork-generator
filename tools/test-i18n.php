@@ -51,4 +51,22 @@ check_language( 'Both invalid use default', array( array( 'pt_BR' ) ), array( ar
 check_language( 'Invalid cookie uses browser', null, 'fr_FR', 'es-ES', 'en_US', '', 'es_ES' );
 check_language( 'Non-string values use fallback', 123, false, '', 'pt_BR', '', 'pt_BR' );
 
+function check_equal( $description, $expected, $actual ) {
+	if ( $expected !== $actual ) {
+		fwrite( STDERR, "$description: expected $expected; got $actual\n" );
+		exit( 1 );
+	}
+}
+
+check_equal( 'Match exact locale', 'es_ES', wpbr_artes_match_language( 'es_ES' ) );
+check_equal( 'Match language prefix pt_PT', 'pt_BR', wpbr_artes_match_language( 'pt_PT' ) );
+check_equal( 'Match language prefix es_MX', 'es_ES', wpbr_artes_match_language( 'es_MX' ) );
+check_equal( 'Match language prefix en_GB', 'en_US', wpbr_artes_match_language( 'en_GB' ) );
+check_equal( 'Match unknown locale falls back to pt_BR', 'pt_BR', wpbr_artes_match_language( 'fr_FR' ) );
+
+$_SERVER['HTTP_ACCEPT_LANGUAGE'] = 'fr-FR,es-MX;q=0.8,en-US;q=0.9';
+check_equal( 'Browser Accept-Language respects q weights', 'en_US', wpbr_artes_browser_language() );
+$_SERVER['HTTP_ACCEPT_LANGUAGE'] = 'fr-FR,de-DE;q=0.9';
+check_equal( 'Browser Accept-Language returns empty when unsupported', '', wpbr_artes_browser_language() );
+
 echo "Language selection regression checks passed.\n";
