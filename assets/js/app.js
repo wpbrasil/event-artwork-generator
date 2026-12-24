@@ -693,8 +693,9 @@
 		if ( AUTO[ field ] ) {
 			return ! state.auto[ field ];
 		}
-		// The default highlight stays in the language the draft was started in.
-		if ( field === 'highlight' && ( config.defaultHighlights || [] ).includes( state.highlight ) ) {
+		// The default highlight stays in the language the draft was started in,
+		// and events created from a link start without one.
+		if ( field === 'highlight' && ( ! state.highlight || ( config.defaultHighlights || [] ).includes( state.highlight ) ) ) {
 			return false;
 		}
 		return state[ field ] !== defaults()[ field ];
@@ -715,9 +716,14 @@
 		setGroupOpen( '#wpbr-group-sponsors', state.sponsors.length > 0 );
 	}
 
+	/** Values of the optional group, leaving out texts the generator fills in. */
+	function optionalValues() {
+		return OPTIONAL_FIELDS.map( ( field ) => AUTO[ field ] && state.auto[ field ] ? null : state[ field ] );
+	}
+
 	/** Opens the optional group when a browser agent changed one of its fields. */
-	function showOptionalFields( fields ) {
-		if ( OPTIONAL_FIELDS.some( ( field ) => field in fields ) ) {
+	function showOptionalChanges( before ) {
+		if ( optionalValues().some( ( value, index ) => value !== before[ index ] ) ) {
 			setGroupOpen( '#wpbr-optional', true );
 		}
 	}
@@ -1199,12 +1205,13 @@
 			},
 			updateEvent: async ( fields ) => {
 				if ( fields.city !== undefined ) { chooseCity( fields.city ); }
+				const before = optionalValues();
 				for ( const [ key, value ] of Object.entries( fields ) ) {
 					if ( key === 'city' ) { continue; }
 					state[ key ] = value;
 					if ( AUTO[ key ] ) { state.auto[ key ] = value.trim() === ''; }
 				}
-				showOptionalFields( fields );
+				showOptionalChanges( before );
 				await refreshAgentView();
 			},
 			updateItems: async ( items ) => {
@@ -1220,8 +1227,9 @@
 				await refreshAgentView();
 			},
 			configure: async ( fields ) => {
+				const before = optionalValues();
 				Object.assign( state, fields );
-				showOptionalFields( fields );
+				showOptionalChanges( before );
 				await refreshAgentView();
 			},
 			download: ( id, signal ) => {

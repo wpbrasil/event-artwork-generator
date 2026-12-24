@@ -654,8 +654,11 @@ test('browser agents only open the groups they change', async ({ page }) => {
   const sponsors = page.locator('#wpbr-group-sponsors');
   await talks.locator('> summary').click();
   await expect(talks).not.toHaveAttribute('open');
-  await run('configure_artwork', { theme: 'dark' });
-  await run('update_event', { title: 'Set by an agent' });
+  // Optional fields sent with the value they already have are not changes.
+  expect(await run('configure_artwork', { theme: 'dark', titleWeight: '400' })).toEqual({ status: 'updated' });
+  expect(await run('update_event', { title: 'Set by an agent', edition: '', header: '' })).toEqual({ status: 'updated' });
+  await expect(page.locator('#wpbr-title')).toHaveValue('Set by an agent');
+  await expect(page.locator('[data-field="theme"][value="dark"]')).toBeChecked();
   await run('edit_artwork_items', { changes: [{ kind: 'sponsor', action: 'add', name: 'Example Agency' }] });
   await expect(sponsors).toHaveAttribute('open');
   await expect(talks).not.toHaveAttribute('open');

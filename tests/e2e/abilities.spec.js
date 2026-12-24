@@ -25,6 +25,8 @@ test('an event link fills the generator once and asks before replacing a draft',
   await expect(page.locator('#wpbr-landmark')).toHaveValue('jardim-botanico');
   await expect(page.locator('#wpbr-highlight')).toHaveValue('');
   await expect(page.locator('#wpbr-talks .wpbr-item')).toHaveCount(1);
+  await expect(page.locator('#wpbr-optional')).not.toHaveAttribute('open');
+  await expect(page.locator('#wpbr-group-sponsors')).not.toHaveAttribute('open');
   expect(page.url()).not.toContain('#event');
   await title.fill('Edited');
   await page.reload();
@@ -58,6 +60,9 @@ test('create-event returns a link that opens the generator filled in', async ({ 
   await expect(page.locator('input[name=wpbr-theme][value=dark]')).toBeChecked();
   await expect(page.locator('#wpbr-talks [data-key=speaker]').nth(1)).toHaveValue('João');
   await expect(page.locator('#wpbr-sponsors [data-key=name]')).toHaveValue('Agência & Cia');
+  // The event has an edition and a supporter, so both groups open.
+  await expect(page.locator('#wpbr-optional')).toHaveAttribute('open');
+  await expect(page.locator('#wpbr-group-sponsors')).toHaveAttribute('open');
 });
 
 test('create-event rejects invalid input', async ({ request }) => {
