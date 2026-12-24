@@ -51,6 +51,15 @@ msgstr ""
 msgid "WhatsApp and Instagram"
 msgstr ""
 
+msgid "List community cities"
+msgstr ""
+
+msgid "List landmarks"
+msgstr ""
+
+msgid "Create event artwork"
+msgstr ""
+
 msgid "Sugarloaf Mountain"
 msgstr ""
 
@@ -100,6 +109,15 @@ msgid "City buildings (generic)"
 msgstr ""
 
 msgid "Brazil"
+msgstr ""
+
+msgid "Move up"
+msgstr ""
+
+msgid "Move down"
+msgstr ""
+
+msgid "Remove"
 msgstr ""
 
 msgid "The generator needs JavaScript enabled in your browser."
@@ -286,15 +304,6 @@ msgstr ""
 msgid "Ready-made texts with the event details, written the way each network works. Open a network, review and copy. Anything [in brackets] still needs to be filled in the form."
 msgstr ""
 
-msgid "Move up"
-msgstr ""
-
-msgid "Move down"
-msgstr ""
-
-msgid "Remove"
-msgstr ""
-
 msgid "Photo"
 msgstr ""
 
@@ -394,6 +403,9 @@ msgid "Part of your saved draft could not be read and was reset. Check the form 
 msgstr ""
 
 msgid "Erase everything you filled in and start a new artwork?"
+msgstr ""
+
+msgid "This link opens a new event. Replace the draft saved in this browser, including its images?"
 msgstr ""
 
 msgid "Text copied!"

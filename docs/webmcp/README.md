@@ -1,9 +1,10 @@
 # Browser agent controls
 
 The generator registers eight tools on `document.modelContext` when that API is
-available. Everything runs in the current tab and uses the same state, canvas and
+available, plus `create_event` on WordPress 6.9+. They use the same state, canvas and
 announcement builders as the manual UI. Browsers without WebMCP retain normal
-manual controls. There is no backend MCP server or new external service.
+manual controls. Everything runs in the current tab except `create_event`, which
+runs the site's own `create-event` ability; there is no external service.
 
 | Tool | Purpose |
 | --- | --- |
@@ -15,6 +16,7 @@ manual controls. There is no backend MCP server or new external service.
 | `download_artwork` | Request PNG downloads for selected or all formats |
 | `read_announcement` | Read exact network copy and missing event facts |
 | `initiate_image_selection` | Focus an upload button for user file selection |
+| `create_event` | Replace the draft with a new event, through the `create-event` ability |
 
 ## Behavior and boundaries
 
@@ -45,10 +47,15 @@ manual controls. There is no backend MCP server or new external service.
 - Image handoffs focus the existing control. Users select their files themselves.
   Watermark handoff switches to the custom watermark view and preserves the stored
   image. No agent-supplied filesystem paths or remote image URLs are accepted.
-- Tools do not reset drafts, publish content or write to the clipboard. Removals and
+- Apart from `create_event`, tools do not reset drafts. None publish content or write to the clipboard. Removals and
   downloads should only be invoked for user requests. Tools remain same-origin;
   this plugin adds no cross-origin permissions. Registrations use AbortController
   cleanup on document exit and remain registered during back/forward cache suspension.
+
+- `create_event` takes its schema and validation from the ability registered in
+  `includes/abilities.php`, so it is not in `schema.json`. The text details go to
+  this site over REST, without credentials, and are not stored. An existing draft
+  returns `DRAFT_EXISTS` unless `replace_draft` is set after the user agrees.
 
 ## Test and regenerate
 

@@ -5,7 +5,7 @@ const vm = require( 'node:vm' );
 const source = fs.readFileSync( require( 'node:path' ).join( __dirname, '../assets/js/webmcp.js' ), 'utf8' );
 function setup( modelContext ) {
 	const events = {};
-	const context = { window: { addEventListener: ( name, callback ) => { events[ name ] = callback; } }, document: { modelContext }, AbortController, URL, setTimeout };
+	const context = { window: { addEventListener: ( name, callback ) => { events[ name ] = callback; } }, document: { modelContext }, AbortController, URL, setTimeout, fetch: ( ...args ) => context.fetchMock( ...args ) };
 	vm.runInNewContext( source, context );
 	const api = context.window.WPBRArtesWebMCP;
 	let state = { city: 'curitiba', title: 'Original', date: '', time: '', tz: 'BRT', link: '', venue: '', mode: 'presencial', format: 'square', watermark: '', talks: [ { title: 'Blocks', speaker: 'Ana', photo: 'keep-photo' } ], sponsors: [ { name: 'Agency', logo: 'keep-logo' } ] };
@@ -13,7 +13,7 @@ function setup( modelContext ) {
 	const app = { config: { cities: [ { id: 'curitiba', name: 'Curitiba' } ], formats: [ { id: 'square', label: 'Square', width: 1080, height: 1080 } ], landmarks: { garden: { name: 'Garden' } } }, getState: () => state, cityName: () => 'Curitiba', updateEvent: async ( fields ) => { Object.assign( state, fields ); await Promise.resolve(); rendered++; }, updateItems: async ( fields ) => { Object.assign( state, fields ); rendered++; }, configure: async ( fields ) => { Object.assign( state, fields ); rendered++; }, download: async () => {}, announcements: () => [ { id: 'whatsapp', text: 'a"\n'.repeat( 2000 ), missing: true } ], focusImage: async () => {} };
 	const tools = api.createTools( app );
 	const run = ( name, args, options ) => tools.find( ( tool ) => tool.name === name ).execute( args, options );
-	return { api, app, run, events, tools, state, rendered: () => rendered };
+	return { api, context, app, run, events, tools, state, rendered: () => rendered };
 }
 test( 'event patch validates all inputs before mutation and awaits rendering', async () => {
 	const s = setup();
@@ -98,4 +98,23 @@ test( 'oversized stored fields use exact JSON continuation rather than truncatio
 	let offset = 0; let output = '';
 	do { const result = await s.run( 'read_artwork', { section: 'talks', offset } ); assert.ok( JSON.stringify( result ).length <= 1500 ); assert.equal( result.encoding, 'json' ); output += result.text; offset = result.next_offset; } while ( offset !== null );
 	assert.equal( JSON.parse( output ).title, s.state.talks[ 0 ].title );
+} );
+test( 'create_event runs the ability and protects an existing draft', async () => {
+	const s = setup(); assert.equal( s.tools.length, 8 );
+	let draft = true; let loaded = ''; const requests = [];
+	s.app.config.createEvent = { url: 'https://example.com/run', inputSchema: { type: 'object', properties: { city: { type: 'string' } }, required: [ 'city' ], additionalProperties: false } };
+	s.app.hasDraft = () => draft; s.app.loadEvent = async ( url ) => { loaded = url; };
+	const reply = { ok: true, json: async () => ( { url: 'https://example.com/#event?city=curitiba', known_city: true, missing_fields: [ 'link' ] } ) };
+	s.context.fetchMock = async ( url, options ) => { requests.push( JSON.parse( options.body ) ); return reply; };
+	const tool = s.api.createTools( s.app ).find( ( item ) => item.name === 'create_event' );
+	assert.equal( ( await tool.execute( {} ) ).code, 'INVALID_INPUT' );
+	assert.equal( ( await tool.execute( { city: 'curitiba' } ) ).code, 'DRAFT_EXISTS' ); assert.equal( requests.length, 0 );
+	assert.equal( ( await tool.execute( { city: 'curitiba', replace_draft: true } ) ).status, 'created' );
+	assert.deepEqual( requests, [ { input: { city: 'curitiba' } } ] ); assert.equal( loaded, 'https://example.com/#event?city=curitiba' );
+	draft = false; loaded = ''; s.context.fetchMock = async () => { draft = true; return reply; };
+	assert.equal( ( await tool.execute( { city: 'curitiba' } ) ).code, 'DRAFT_EXISTS' ); assert.equal( loaded, '' );
+	draft = false; s.context.fetchMock = async () => ( { ok: false, json: async () => ( { message: 'Bad date' } ) } );
+	assert.equal( ( await tool.execute( { city: 'curitiba' } ) ).error, 'Bad date' );
+	s.context.fetchMock = async () => { throw new TypeError( 'offline' ); };
+	assert.equal( ( await tool.execute( { city: 'curitiba' } ) ).code, 'REQUEST_FAILED' ); assert.equal( loaded, '' );
 } );
