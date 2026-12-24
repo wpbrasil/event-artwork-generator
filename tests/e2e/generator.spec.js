@@ -591,3 +591,75 @@ test('migrates a v1.3 generated header and title to the automatic lines', async 
   await expect(page.locator('#wpbr-subheader')).toHaveValue('In person');
   await expect(page.getByLabel('Meetup title (theme)')).toHaveValue('');
 });
+
+test('keyboard focus never hides under the pinned artwork on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ['/?wpbr_lang=en_US', '/legacy-shortcode/']) {
+    await page.goto(`${site.serverUrl}${path}`);
+    await expect(page.locator('#wpbr-size')).not.toBeEmpty();
+    await openGroups(page);
+    for (const [start, press] of [['#wpbr-city', 'Tab'], ['#wpbr-copy-list summary >> nth=0', 'Shift+Tab']]) {
+      await page.locator(start).focus();
+      const visited = [];
+      for (let i = 0; i < 45; i++) {
+        await page.keyboard.press(press);
+        const focused = await page.evaluate(async () => {
+          // The page moves one frame after the focus.
+          for (let frame = 0; frame < 3; frame++) { await new Promise(requestAnimationFrame); }
+          const el = document.activeElement;
+          const pinned = document.querySelector('.wpbr-canvas-wrap').getBoundingClientRect();
+          const inside = !!el.closest('.wpbr-artes__layout');
+          return { inside, name: el.id || el.name || el.className, covered: inside && el.getBoundingClientRect().top < pinned.bottom };
+        });
+        if (!focused.inside) break;
+        visited.push(focused);
+      }
+      expect(visited.length, `${path} ${press}`).toBeGreaterThan(15);
+      expect(visited.filter((item) => item.covered), `${path} ${press}`).toEqual([]);
+    }
+  }
+});
+
+test('the artwork colors switch shows a white focus ring on the blue stage', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.locator('#wpbr-reset').focus();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('[data-field="theme"][value="light"]')).toBeFocused();
+  const control = page.locator('.wpbr-theme-field .wpbr-segmented');
+  await expect(control).toHaveCSS('outline', 'rgb(255, 255, 255) solid 3px');
+  await expect(control).toHaveCSS('outline-offset', '3px');
+});
+
+test('the default highlight does not open the optional group after a language switch', async ({ page }) => {
+  const title = page.locator('#wpbr-title');
+  await title.fill('Only a title');
+  await expect.poll(async () => (await saved(page))?.title).toBe('Only a title');
+  for (const language of ['pt_BR', 'es_ES', 'en_US']) {
+    await page.goto(`${site.serverUrl}/?wpbr_lang=${language}`);
+    await expect(title).toHaveValue('Only a title');
+    await expect(page.locator('#wpbr-highlight')).toHaveValue('Free event');
+    await expect(page.locator('#wpbr-optional')).not.toHaveAttribute('open');
+  }
+});
+
+test('browser agents only open the groups they change', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.agentTools = {};
+    Object.defineProperty(document, 'modelContext', { configurable: true, value: { registerTool: (tool) => { window.agentTools[tool.name] = tool; } } });
+  });
+  await page.reload();
+  await expect(page.locator('#wpbr-size')).not.toBeEmpty();
+  const run = (name, args) => page.evaluate(([tool, input]) => window.agentTools[tool].execute(input), [name, args]);
+  const talks = page.locator('#wpbr-group-talks');
+  const sponsors = page.locator('#wpbr-group-sponsors');
+  await talks.locator('> summary').click();
+  await expect(talks).not.toHaveAttribute('open');
+  await run('configure_artwork', { theme: 'dark' });
+  await run('update_event', { title: 'Set by an agent' });
+  await run('edit_artwork_items', { changes: [{ kind: 'sponsor', action: 'add', name: 'Example Agency' }] });
+  await expect(sponsors).toHaveAttribute('open');
+  await expect(talks).not.toHaveAttribute('open');
+  await expect(page.locator('#wpbr-optional')).not.toHaveAttribute('open');
+  await run('edit_artwork_items', { changes: [{ kind: 'talk', action: 'add', title: 'New talk', speaker: 'Ana' }] });
+  await expect(talks).toHaveAttribute('open');
+});

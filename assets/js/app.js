@@ -498,6 +498,28 @@
 		changed();
 	} );
 
+	// On narrow layouts the artwork is pinned over the page, and browsers count a
+	// control under it as visible. Move the page so keyboard focus is never hidden.
+	// Focus on the picker button of a date or time field is not `:focus-visible`.
+	const KEYBOARD_FOCUS = ':focus-visible, [type="date"], [type="time"]';
+	root.addEventListener( 'focusin', ( event ) => {
+		const el = event.target;
+		window.requestAnimationFrame( () => {
+			const pinned = $( '.wpbr-canvas-wrap' );
+			const style = window.getComputedStyle( pinned );
+			if ( el !== document.activeElement || ! el.matches( KEYBOARD_FOCUS ) || style.position !== 'sticky' ) {
+				return;
+			}
+			const top = el.getBoundingClientRect().top;
+			if ( top < pinned.getBoundingClientRect().bottom ) {
+				// Near the end of the generator the artwork is partly pushed out
+				// and comes back when scrolling up, so count its full height.
+				const room = parseFloat( style.top ) + pinned.offsetHeight + 48;
+				window.scrollBy( { top: top - room, behavior: 'instant' } );
+			}
+		} );
+	} );
+
 	// Show the full community label once the city field loses focus.
 	$( '#wpbr-city' ).addEventListener( 'blur', () => syncFields() );
 
@@ -663,23 +685,41 @@
 		} );
 	}
 
-	/**
-	 * Opens the collapsed groups that already have something filled in.
-	 * Groups the organizer opened stay open unless `reset` is set.
-	 */
-	function openFilledGroups( reset = false ) {
-		const clean = defaults();
-		const optional = [ 'edition', 'description', 'time2', 'tz2', 'highlight', 'titleWeight' ].some( ( field ) => state[ field ] !== clean[ field ] ) || ! state.auto.header || ! state.auto.subheader;
-		const open = ( selector, filled ) => {
-			// A cached page can still have the markup from before the groups.
-			const group = $( selector );
-			if ( group ) {
-				group.open = filled || ( ! reset && group.open );
-			}
-		};
-		open( '#wpbr-optional', optional );
-		open( '#wpbr-group-talks', true );
-		open( '#wpbr-group-sponsors', state.sponsors.length > 0 );
+	// Fields inside the optional group.
+	const OPTIONAL_FIELDS = [ 'edition', 'description', 'time2', 'tz2', 'highlight', 'titleWeight', 'header', 'subheader' ];
+
+	/** Whether the organizer changed a field of the optional group. */
+	function optionalFieldUsed( field ) {
+		if ( AUTO[ field ] ) {
+			return ! state.auto[ field ];
+		}
+		// The default highlight stays in the language the draft was started in.
+		if ( field === 'highlight' && ( config.defaultHighlights || [] ).includes( state.highlight ) ) {
+			return false;
+		}
+		return state[ field ] !== defaults()[ field ];
+	}
+
+	function setGroupOpen( selector, isOpen ) {
+		// A cached page can still have the markup from before the groups.
+		const group = $( selector );
+		if ( group ) {
+			group.open = isOpen;
+		}
+	}
+
+	/** Starting state of the groups: talks open, the others only when used. */
+	function resetGroups() {
+		setGroupOpen( '#wpbr-optional', OPTIONAL_FIELDS.some( optionalFieldUsed ) );
+		setGroupOpen( '#wpbr-group-talks', true );
+		setGroupOpen( '#wpbr-group-sponsors', state.sponsors.length > 0 );
+	}
+
+	/** Opens the optional group when a browser agent changed one of its fields. */
+	function showOptionalFields( fields ) {
+		if ( OPTIONAL_FIELDS.some( ( field ) => field in fields ) ) {
+			setGroupOpen( '#wpbr-optional', true );
+		}
 	}
 
 	function addItem( key ) {
@@ -843,7 +883,7 @@
 			} while ( token !== renderToken );
 			const format = currentFormat();
 			const result = Renderer.render( canvas, data, format );
-			sizeLabel.textContent = `${ format.label } · ${ format.hint } · ${ format.width }\u00a0×\u00a0${ format.height }\u00a0px` + ( result.overflow ? ' — ' + t( 'tooLong' ) : '' );
+			sizeLabel.textContent = `${ format.label } · ${ format.hint } · ${ format.width }\u00a0×\u00a0${ format.height }\u00a0px` + ( result.overflow ? '. ' + t( 'tooLong' ) : '' );
 		} )().finally( () => { previewPromise = null; } );
 		return previewPromise;
 	}
@@ -1053,7 +1093,7 @@
 		showPreview( watermarkButton, state.watermark );
 		renderList( 'talks' );
 		renderList( 'sponsors' );
-		openFilledGroups( true );
+		resetGroups();
 		// Nothing was edited yet: render without saving, so loading the page
 		// never overwrites the stored draft. A repaired draft is saved once,
 		// so the recovery notice does not come back on every visit.
@@ -1090,20 +1130,24 @@
 					state[ key ] = value;
 					if ( AUTO[ key ] ) { state.auto[ key ] = value.trim() === ''; }
 				}
-				openFilledGroups();
+				showOptionalFields( fields );
 				await refreshAgentView();
 			},
 			updateItems: async ( items ) => {
-				state.talks = items.talks;
-				state.sponsors = items.sponsors;
-				renderList( 'talks' );
-				renderList( 'sponsors' );
-				openFilledGroups();
+				// Only the group of the list that changed opens.
+				[ 'talks', 'sponsors' ].forEach( ( key ) => {
+					const edited = JSON.stringify( items[ key ] ) !== JSON.stringify( state[ key ] );
+					state[ key ] = items[ key ];
+					renderList( key );
+					if ( edited ) {
+						setGroupOpen( `#wpbr-group-${ key }`, true );
+					}
+				} );
 				await refreshAgentView();
 			},
 			configure: async ( fields ) => {
 				Object.assign( state, fields );
-				openFilledGroups();
+				showOptionalFields( fields );
 				await refreshAgentView();
 			},
 			download: ( id, signal ) => {

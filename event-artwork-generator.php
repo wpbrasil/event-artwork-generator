@@ -189,11 +189,13 @@ function wpbr_artes_enqueue_assets() {
 		'wpbr-artes-renderer',
 		'window.wpbrArtes = ' . wp_json_encode(
 			array(
-				'cities'    => wpbr_artes_get_cities(),
-				'landmarks' => wpbr_artes_get_landmarks(),
-				'formats'   => wpbr_artes_get_formats(),
-				'locale'    => str_replace( '_', '-', wpbr_artes_current_language() ),
-				'i18n'      => wpbr_artes_js_strings(),
+				'cities'            => wpbr_artes_get_cities(),
+				'landmarks'         => wpbr_artes_get_landmarks(),
+				'formats'           => wpbr_artes_get_formats(),
+				'locale'            => str_replace( '_', '-', wpbr_artes_current_language() ),
+				'i18n'              => wpbr_artes_js_strings(),
+				// Tell an untouched default from an edited one after a language switch.
+				'defaultHighlights' => wpbr_artes_default_highlights(),
 			)
 		) . ';',
 		'before'

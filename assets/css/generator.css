@@ -1,6 +1,6 @@
 /*
- * Event Artwork Generator – self-contained styles.
- * The artwork sits on a blue stage paved like a Brazilian sidewalk; the form
+ * Event Artwork Generator: self-contained styles.
+ * The artwork sits on a blue stage paved like a Brazilian sidewalk. The form
  * beside it stays plain. Everything is scoped, and the layout follows the
  * width of the generator itself, so it also works inside any theme.
  */
@@ -352,7 +352,7 @@ body.wpbr-artes-page {
 
 /*
  * The artwork comes after the form in the page but shows above it. Its space
- * is reserved while the page is still arriving, so the form does not jump.
+ * is reserved while the page loads, so the form does not jump.
  */
 @container wpbr (max-width: 959.98px) {
 	.wpbr-artes__layout:not(:has(.wpbr-canvas-wrap)) {
@@ -1078,13 +1078,18 @@ body.wpbr-artes-page {
 }
 
 /* Everything on the blue stage gets a white focus ring. */
-.wpbr-artes .wpbr-stage :focus-visible,
-.wpbr-theme-field .wpbr-segmented input:focus-visible + span {
+.wpbr-artes .wpbr-stage :focus-visible {
 	outline-color: #fff;
 }
 
+/* The switch is white, so its ring goes around it, on the blue. */
+.wpbr-theme-field .wpbr-segmented:has(:focus-visible) {
+	outline: 3px solid #fff;
+	outline-offset: 3px;
+}
+
 .wpbr-theme-field .wpbr-segmented input:focus-visible + span {
-	box-shadow: 0 0 0 2px var(--wpbr-ink);
+	outline: none;
 }
 
 .wpbr-formats {
