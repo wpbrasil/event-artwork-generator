@@ -96,6 +96,11 @@ Source strings are in English. Translations live in `languages/*.l10n.php` (Word
 * The photo and logo buttons keep an accessible name after an image is uploaded, e.g. "Change photo for talk 1".
 * The X text includes the time zone for online events.
 * Invalid language parameters in the URL or cookie no longer cause a fatal error.
+* Clicking or tapping a part of the artwork goes straight to its field, and the field in use is outlined on the artwork.
+* Before a download, the generator lists what is empty or still shows sample text. The sample talk is never announced as a real one.
+* After a download, the texts for the same networks can be copied from the same place. On phones, a bar at the bottom keeps the download and the sharing menu in reach.
+* A new draft starts without a city, and the event type picked by hand is kept when the city changes.
+* Removed talks and supporters can be brought back, and "New event for the same community" keeps the city, venue, supporters and colors.
 * WebMCP support: browser agents can edit the event, talks, sponsors and artwork, download PNGs and read the announcement texts.
 * Abilities API support (WordPress 6.9+): list cities, list landmarks and create an event from an MCP client, which returns a link to the filled-in generator. The WebMCP `create_event` tool uses the same ability.
 * Automated tests: Playwright and WordPress Playground end-to-end tests, syntax checks and a GitHub Actions workflow.

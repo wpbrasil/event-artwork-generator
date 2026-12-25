@@ -200,6 +200,8 @@
 				if ( ! item ) { throw new Error( 'Announcement unavailable. Reload the generator and try again.' ); }
 				const state = app.getState();
 				const missing = [ 'date', 'time', 'link', ...( state.mode === 'presencial' ? [ 'venue' ] : [] ) ].filter( ( key ) => ! state[ key ].trim() );
+				if ( state.mode === 'presencial' && ! app.cityName() ) { missing.push( 'city' ); }
+				if ( app.hasSampleTalk && app.hasSampleTalk() ) { missing.push( 'talks' ); }
 				return chunk( item.text, args.offset || 0, { network: item.id, missing_fields: missing, has_placeholders: item.missing } );
 			},
 			initiate_image_selection: async ( args ) => {

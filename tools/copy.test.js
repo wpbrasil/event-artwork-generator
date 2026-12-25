@@ -9,7 +9,7 @@ vm.runInNewContext( fs.readFileSync( path.join( __dirname, '../assets/js/copy.js
 
 const translations = {
 	missingDate: '[date]', missingTime: '[time]', missingVenue: '[venue]',
-	missingLink: '[link]', missingCity: '[city]', xOnline: 'online',
+	missingLink: '[link]', missingCity: '[city]', missingTalk: '[talk]', missingSpeaker: '[speaker]', xOnline: 'online',
 	xHookOnline: 'Online meetup', xIn: 'in %s', xHookCity: 'Meetup in %s',
 	talkWith: '%s with %s', xTalks: '%s talks', atTime: 'at %s',
 	tzBRT: 'Brasília time', tagCommunity: 'Community',
@@ -86,4 +86,11 @@ test( 'marks missing placeholders when required event details are empty', () => 
 	for ( const item of incomplete ) {
 		assert.equal( item.missing, true, `${ item.id } should flag missing placeholders` );
 	}
+} );
+
+test( 'a talk nobody filled in yet counts as missing', () => {
+	const complete = context.window.WPBRArtesCopy.build( { ...event, talks: [ { title: 'Blocks', speaker: 'Ana' } ] }, t, 'en-US' );
+	assert.ok( complete.every( ( item ) => ! item.missing ) );
+	const pending = context.window.WPBRArtesCopy.build( { ...event, talks: [ { title: 'Blocks', speaker: '[speaker]' } ] }, t, 'en-US' );
+	assert.ok( pending.every( ( item ) => item.missing ) );
 } );

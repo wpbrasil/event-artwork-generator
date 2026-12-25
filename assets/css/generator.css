@@ -114,6 +114,10 @@ body.admin-bar {
 	--wpbr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M12.14 4.18c1.87 1.87 2.11 4.75.72 6.89.12.1.22.21.36.31.2.16.47.36.81.59.34.24.56.39.66.47.42.31.73.57.94.78.32.32.6.65.84 1 .25.35.44.69.59 1.04.14.35.21.68.18 1-.02.32-.14.59-.36.81s-.49.34-.81.36c-.31.02-.65-.04-.99-.19-.35-.14-.7-.34-1.04-.59-.35-.24-.68-.52-1-.84-.21-.21-.47-.52-.77-.93-.1-.13-.25-.35-.47-.66-.22-.32-.4-.57-.56-.78-.16-.2-.29-.35-.44-.5-2.07 1.09-4.69.76-6.44-.98-2.14-2.15-2.14-5.64 0-7.78 2.15-2.15 5.63-2.15 7.78 0zm-1.41 6.36c1.36-1.37 1.36-3.58 0-4.95-1.37-1.37-3.59-1.37-4.95 0-1.37 1.37-1.37 3.58 0 4.95 1.36 1.37 3.58 1.37 4.95 0z'/%3E%3C/svg%3E");
 }
 
+.wpbr-icon--share {
+	--wpbr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M15 12.5c-.8 0-1.6.4-2.1.9L7.8 10.6a2.8 2.8 0 0 0 0-1.2l5.1-2.8A2.8 2.8 0 1 0 12.2 5l-5.1 2.8a2.8 2.8 0 1 0 0 4.4l5.1 2.8a2.8 2.8 0 1 0 2.8-2.5z'/%3E%3C/svg%3E");
+}
+
 .wpbr-icon--translation {
 	--wpbr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M11 7H9.49c-.63 0-1.25.3-1.59.7L7 5H4.13l-2.39 7h1.69l.74-2H7v4H2c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2h7c1.1 0 2 .9 2 2v2zM6.51 9H4.49l1-2.93zM10 8h7c1.1 0 2 .9 2 2v7c0 1.1-.9 2-2 2h-7c-1.1 0-2-.9-2-2v-7c0-1.1.9-2 2-2zm7.25 5v-1.08h-3.17V9.75h-1.16v2.17H9.75V13h1.28c.11.85.56 1.85 1.28 2.62-.87.36-1.89.62-2.31.62-.01.02.22.97.2 1.46.84 0 2.21-.5 3.28-1.15 1.09.65 2.48 1.15 3.34 1.15-.02-.49.2-1.44.2-1.46-.43 0-1.49-.27-2.38-.63.7-.77 1.14-1.77 1.25-2.61h1.36zm-3.81 1.93c-.5-.46-.85-1.13-1.01-1.93h2.09c-.17.8-.51 1.47-1 1.93l-.04.03s-.03-.02-.04-.03z'/%3E%3C/svg%3E");
 }
@@ -240,7 +244,7 @@ body.wpbr-artes-page {
 }
 
 .wpbr-language select {
-	min-height: 40px;
+	min-height: 44px;
 	padding: 4px 32px 4px 12px;
 	border: 1px solid #7c8196;
 	border-radius: var(--wpbr-radius);
@@ -253,7 +257,7 @@ body.wpbr-artes-page {
 }
 
 .wpbr-language button {
-	min-height: 40px;
+	min-height: 44px;
 	padding: 4px 12px;
 	border: 1px solid #fff;
 	border-radius: var(--wpbr-radius);
@@ -382,6 +386,52 @@ body.wpbr-artes-page {
 	box-shadow: 0 10px 28px rgba(9, 16, 58, 0.35);
 }
 
+.wpbr-canvas-wrap canvas.is-editable {
+	cursor: pointer;
+}
+
+/*
+ * Outline of the part of the artwork being edited or under the pointer. White
+ * and ink together show up on the light and on the dark artwork.
+ */
+.wpbr-spot {
+	position: absolute;
+	z-index: 1;
+	border-radius: 4px;
+	outline: 2px solid var(--wpbr-ink);
+	outline-offset: -2px;
+	box-shadow: 0 0 0 2px #fff;
+	pointer-events: none;
+}
+
+.wpbr-spot span {
+	position: absolute;
+	bottom: calc(100% + 4px);
+	left: -2px;
+	padding: 4px 8px;
+	border-radius: 4px;
+	background: var(--wpbr-ink);
+	color: #fff;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.3;
+	white-space: nowrap;
+}
+
+.wpbr-spot.is-end span {
+	right: -2px;
+	left: auto;
+}
+
+.wpbr-spot.is-below span {
+	top: calc(100% + 4px);
+	bottom: auto;
+}
+
+.wpbr-spot span:empty {
+	display: none;
+}
+
 /* Sidewalk paving: two tones of blue, one wave per 240px. */
 .wpbr-canvas-wrap::before,
 .wpbr-artes__preview::before {
@@ -409,7 +459,8 @@ body.wpbr-artes-page {
 /* Fields focused from the keyboard must not hide under the pinned artwork. */
 .wpbr-artes__form :is(input, select, textarea, button, summary) {
 	scroll-margin-top: calc(29vh + var(--wpbr-top) + 48px);
-	scroll-margin-bottom: 24px;
+	/* Nor under the download bar. */
+	scroll-margin-bottom: 104px;
 }
 
 @container wpbr (min-width: 960px) {
@@ -424,6 +475,7 @@ body.wpbr-artes-page {
 
 	.wpbr-artes__form :is(input, select, textarea, button, summary) {
 		scroll-margin-top: calc(var(--wpbr-top) + 24px);
+		scroll-margin-bottom: 24px;
 	}
 
 	.wpbr-artes__preview {
@@ -487,6 +539,18 @@ body.wpbr-artes-page {
 	max-width: 65ch;
 	margin: 0 0 28px;
 	font-size: 15px;
+}
+
+.wpbr-artes__intro:has(+ .wpbr-artes__tip) {
+	margin-bottom: 8px;
+}
+
+.wpbr-artes .wpbr-help.wpbr-artes__tip {
+	max-width: 65ch;
+	margin: 0 0 24px;
+	color: var(--wpbr-ink);
+	font-size: 15px;
+	font-weight: 600;
 }
 
 .wpbr-artes__form .wpbr-step + .wpbr-step {
@@ -601,7 +665,22 @@ body.wpbr-artes-page {
 }
 
 .wpbr-group--sub > summary {
-	padding: 0 8px 0 16px;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 0 12px;
+	padding: 10px 8px 10px 16px;
+}
+
+.wpbr-group--sub > summary::after {
+	grid-area: 1 / 2 / span 2;
+}
+
+.wpbr-group__contents {
+	color: var(--wpbr-muted);
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 1.45;
+	text-wrap: pretty;
 }
 
 .wpbr-group--sub > summary > span::first-letter {
@@ -712,6 +791,21 @@ body.wpbr-artes-page {
 .wpbr-field-row--secondary {
 	grid-template-columns: minmax(0, 1fr) 84px;
 	align-items: end;
+}
+
+.wpbr-artes .wpbr-warning {
+	margin: 8px 0 0;
+	color: var(--wpbr-danger);
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.wpbr-artes .wpbr-warning:empty {
+	margin: 0;
+}
+
+.wpbr-artes .wpbr-check-help {
+	margin: 0 0 0 30px;
 }
 
 .wpbr-field-row abbr {
@@ -833,8 +927,8 @@ body.wpbr-artes-page {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-width: 32px;
-	min-height: 32px;
+	min-width: 44px;
+	min-height: 44px;
 	margin: 0;
 	padding: 0;
 	border: 0;
@@ -859,7 +953,110 @@ body.wpbr-artes-page {
 }
 
 .wpbr-artes__reset {
-	margin: 32px 0 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 28px;
+	margin: 28px 0 0;
+}
+
+/* One missing part, or the next thing to do */
+
+.wpbr-artes .wpbr-chip {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	margin: 0;
+	padding: 6px 14px;
+	border: 1px solid var(--wpbr-input);
+	border-radius: var(--wpbr-radius);
+	background: #fff;
+	box-shadow: none;
+	color: var(--wpbr-ink);
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1.2;
+	text-align: start;
+	cursor: pointer;
+	transition: background-color 0.15s, border-color 0.15s;
+}
+
+.wpbr-artes .wpbr-chip:hover {
+	border-color: var(--wpbr-blue);
+	background: var(--wpbr-blue-tint);
+	color: var(--wpbr-blue-dark);
+}
+
+.wpbr-artes .wpbr-pending__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wpbr-artes .wpbr-pending__list li {
+	margin: 0;
+}
+
+/* Landmark list with pictures, where the browser can show them */
+
+@supports (appearance: base-select) {
+	.wpbr-artes #wpbr-landmark,
+	.wpbr-artes #wpbr-landmark::picker(select) {
+		appearance: base-select;
+	}
+
+	.wpbr-artes #wpbr-landmark {
+		display: flex;
+		align-items: center;
+	}
+
+	/* The field already has an arrow. */
+	#wpbr-landmark::picker-icon {
+		display: none;
+	}
+
+	.wpbr-artes #wpbr-landmark::picker(select) {
+		width: anchor-size(width);
+		max-height: 420px;
+		margin-block: 4px;
+		padding: 4px;
+		border: 1px solid var(--wpbr-input);
+		border-radius: var(--wpbr-radius);
+		background: #fff;
+		box-shadow: 0 12px 28px rgba(20, 22, 31, 0.18);
+	}
+
+	#wpbr-landmark option {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-height: 44px;
+		padding: 4px 10px;
+		border-radius: 4px;
+		color: var(--wpbr-ink);
+		font-size: 16px;
+	}
+
+	#wpbr-landmark option:is(:hover, :focus-visible) {
+		background: var(--wpbr-blue-tint);
+		outline-offset: -3px;
+	}
+
+	#wpbr-landmark option:checked {
+		font-weight: 600;
+	}
+
+	/* Pictures line up at the end, whatever the length of the names. */
+	#wpbr-landmark option img {
+		order: 1;
+		width: 64px;
+		height: 36px;
+		margin-inline-start: auto;
+		object-fit: contain;
+	}
 }
 
 /* Segmented control */
@@ -897,6 +1094,12 @@ body.wpbr-artes-page {
 	font-size: 15px;
 	font-weight: 500;
 	transition: background-color 0.15s, color 0.15s;
+}
+
+@media (pointer: coarse) {
+	.wpbr-segmented span {
+		min-height: 44px;
+	}
 }
 
 .wpbr-segmented input:hover + span {
@@ -949,6 +1152,19 @@ body.wpbr-artes-page {
 .wpbr-item:first-child [data-action="up"],
 .wpbr-item:last-child [data-action="down"] {
 	visibility: hidden;
+}
+
+.wpbr-undo {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin: 0 0 20px;
+	padding: 4px 16px;
+	border-radius: var(--wpbr-radius);
+	background: var(--wpbr-blue-tint);
+	color: var(--wpbr-ink);
+	font-size: 15px;
 }
 
 .wpbr-item__body {
@@ -1096,7 +1312,7 @@ body.wpbr-artes-page {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(min-content, 1fr));
 	gap: 4px;
-	min-height: 196px;
+	min-height: 236px;
 	padding: 6px;
 	border-radius: 14px;
 	background: var(--wpbr-ink);
@@ -1181,6 +1397,17 @@ body.wpbr-artes-page {
 	white-space: nowrap;
 }
 
+.wpbr-format__networks {
+	display: flex;
+	justify-content: center;
+	gap: 6px;
+}
+
+.wpbr-format__networks .wpbr-icon {
+	width: 14px;
+	height: 14px;
+}
+
 .wpbr-artes .wpbr-size {
 	min-height: 1.5em;
 	margin: 12px 0 16px;
@@ -1193,7 +1420,114 @@ body.wpbr-artes-page {
 .wpbr-actions {
 	display: flex;
 	flex-wrap: wrap;
+	align-items: center;
 	gap: 12px;
+}
+
+/* How the download went, and the texts that go with it */
+
+.wpbr-done {
+	display: flex;
+	flex: 1 1 320px;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 8px;
+	min-width: 0;
+	font-size: 15px;
+	font-weight: 500;
+}
+
+/*
+ * Two lines fit beside the buttons without making the row taller, so the
+ * artwork keeps its size. The rest goes into the padding of the stage.
+ */
+.wpbr-actions .wpbr-done {
+	margin-block: -4px -20px;
+}
+
+.wpbr-artes .wpbr-done p {
+	margin: 0;
+	font-weight: 600;
+}
+
+.wpbr-done__next {
+	display: flex;
+	flex-basis: 100%;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+/* Empty, it takes no room but stays announced by screen readers. */
+.wpbr-done:has(p:empty) {
+	position: absolute;
+}
+
+.wpbr-done__next:empty,
+.wpbr-done__lead:empty {
+	display: none;
+}
+
+/* Download bar of the stacked layout ------------------------------------- */
+
+.wpbr-bar {
+	position: sticky;
+	bottom: 0;
+	z-index: 2;
+	display: grid;
+	gap: 10px;
+	margin: 20px -20px -32px;
+	padding: 10px 20px;
+	border-top: 1px solid var(--wpbr-border);
+	background: var(--wpbr-surface);
+}
+
+.wpbr-bar__actions {
+	display: flex;
+	gap: 12px;
+}
+
+.wpbr-artes .wpbr-bar__actions .wpbr-btn {
+	flex: 0 0 auto;
+	padding-inline: 12px;
+	font-size: 15px;
+}
+
+.wpbr-artes .wpbr-bar__actions .wpbr-btn--primary {
+	flex: 1 1 0;
+}
+
+.wpbr-bar__label {
+	display: grid;
+	text-align: start;
+}
+
+.wpbr-bar__label small {
+	font-size: 13px;
+	font-weight: 500;
+}
+
+/* Only the icon where both labels do not fit; the name stays for screen readers. */
+@container wpbr (max-width: 380px) {
+	.wpbr-bar__share {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+
+@container wpbr (min-width: 960px) {
+	.wpbr-bar {
+		display: none;
+	}
+}
+
+@media (max-height: 480px) {
+	.wpbr-bar {
+		display: none;
+	}
 }
 
 .wpbr-artes .wpbr-actions .wpbr-btn {
@@ -1238,6 +1572,11 @@ body.wpbr-artes-page {
 }
 
 @container wpbr (max-width: 520px) {
+	.wpbr-actions .wpbr-done {
+		flex-basis: 100%;
+		margin-block: 0;
+	}
+
 	.wpbr-actions .wpbr-btn,
 	.wpbr-copy__bar .wpbr-btn {
 		width: 100%;
@@ -1247,7 +1586,7 @@ body.wpbr-artes-page {
 @container wpbr (min-width: 700px) {
 	.wpbr-formats {
 		grid-template-columns: repeat(7, minmax(min-content, 1fr));
-		min-height: 102px;
+		min-height: 122px;
 	}
 }
 
@@ -1272,6 +1611,59 @@ body.wpbr-artes-page {
 	display: grid;
 	gap: 12px;
 	align-items: start;
+}
+
+.wpbr-pending {
+	margin: 0 0 24px;
+	padding: 16px;
+	border-radius: var(--wpbr-radius);
+	background: #fff3c4;
+}
+
+.wpbr-artes .wpbr-pending__title {
+	margin: 0 0 12px;
+	padding: 0;
+	color: var(--wpbr-ink);
+	font-family: inherit;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+/* Check before a download ------------------------------------------------- */
+
+.wpbr-check-dialog {
+	width: min(520px, 100vw - 32px);
+	max-height: calc(100dvh - 32px);
+	padding: 28px;
+	border: 0;
+	border-radius: 14px;
+	background: var(--wpbr-surface);
+	box-shadow: 0 24px 64px rgba(9, 16, 58, 0.35);
+	color: var(--wpbr-text);
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+
+.wpbr-check-dialog::backdrop {
+	background: rgba(20, 22, 31, 0.6);
+	overflow: hidden;
+	overscroll-behavior: contain;
+}
+
+.wpbr-artes .wpbr-check-dialog .wpbr-step__title {
+	margin-bottom: 8px;
+}
+
+.wpbr-artes .wpbr-check-dialog p {
+	margin: 0 0 16px;
+}
+
+.wpbr-check-dialog__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-top: 28px;
 }
 
 @container wpbr (min-width: 960px) {
@@ -1379,6 +1771,12 @@ body.wpbr-artes-page {
 	font-weight: 600;
 }
 
+@media (max-width: 480px) {
+	.wpbr-check-dialog__actions .wpbr-btn {
+		flex: 1 1 100%;
+	}
+}
+
 /* Small screens and motion ----------------------------------------------- */
 
 @media (max-width: 600px) {
@@ -1387,7 +1785,14 @@ body.wpbr-artes-page {
 	}
 
 	.wpbr-topbar__inner {
+		flex-wrap: wrap;
+		gap: 4px 16px;
 		padding: 8px 16px;
+	}
+
+	/* The tools move to a second line only when the name has no room left. */
+	.wpbr-topbar__brand {
+		flex: 1 1 160px;
 	}
 
 	.wpbr-topbar__brand {

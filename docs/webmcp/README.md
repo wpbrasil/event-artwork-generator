@@ -31,7 +31,10 @@ runs the site's own `create-event` ability; there is no external service.
   the list after preceding operations. The whole batch validates before committing.
 - Event edits retain unspecified fields and images. Selecting a different city
   intentionally applies the same timezone, event-mode and landmark defaults as the
-  manual city selector. Explicit fields in the same call override those defaults.
+  manual city selector. Explicit fields in the same call override those defaults,
+  and an event mode already chosen by the user or the agent is kept.
+- A new draft has no city and a sample talk. Announcements show them as
+  placeholders, and `missing_fields` lists `city` and `talks` until they are replaced.
 - Dates accept ISO dates, today/tomorrow and the next occurrence of named weekdays
   in English, Portuguese and Spanish. Relative dates use the browser's local
   calendar. Unsupported or ambiguous phrases return a request for an exact date;

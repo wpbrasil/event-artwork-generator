@@ -14,6 +14,18 @@ async function openGroups(page) {
   await page.locator('details.wpbr-group').evaluateAll((groups) => groups.forEach((group) => { group.open = true; }));
 }
 
+/** Everything the artwork and the texts need, so nothing is left pending. */
+async function fillEssentials(page) {
+  await page.getByLabel('City').fill('Curitiba');
+  await page.getByLabel('Meetup title (theme)').fill('Behind the scenes');
+  await page.getByLabel('Date').fill('2027-03-10');
+  await page.getByLabel('Time', { exact: true }).fill('19:00');
+  await page.getByLabel('Venue and address').fill('Community Hall');
+  await page.getByLabel('Registration link').fill('https://example.com/rsvp');
+  await page.locator('#wpbr-talks [data-key="title"]').first().fill('Blocks in practice');
+  await page.locator('#wpbr-talks [data-key="speaker"]').first().fill('Ana');
+}
+
 async function saved(page) {
   return page.evaluate((key) => JSON.parse(localStorage.getItem(key)), key);
 }
@@ -244,6 +256,7 @@ test('renders maximum-length fields and multiple speakers in every format', asyn
 });
 
 test('exports a PNG through the download control', async ({ page }) => {
+  await fillEssentials(page);
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download this artwork' }).click();
   const download = await downloadPromise;
@@ -297,7 +310,7 @@ test('a single long word in the description is not reported as overflow', async 
     await window.WPBRArtesRenderer.ready();
     return window.WPBRArtesRenderer.render(document.createElement('canvas'), { theme: 'light', header: 'Community', subheader: '', dateText: '', timeText: '', title: 'Title', titleWeight: '400', description: 'W'.repeat(200), venue: '', highlight: '', talks: [], sponsors: [], landmark: null }, window.wpbrArtes.formats[0]);
   });
-  expect(result).toEqual({ overflow: false, overflowX: false });
+  expect(result).toMatchObject({ overflow: false, overflowX: false });
 });
 
 test('translations load with the plugin text domain', async ({ page }) => {
@@ -458,6 +471,7 @@ test('manual header survives language switch while automatic subheader updates',
 
 test('migrates a v1.3 custom header to the second line', async ({ page }) => {
   await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({
+    city: 'belo-horizonte',
     header: 'Custom old event',
     title: 'Keep my title',
     auto: { header: false },
@@ -508,6 +522,7 @@ test('custom landmark toggles the watermark upload control', async ({ page }) =>
 });
 
 test('talks and sponsors can be added, reordered and removed, updating announcements', async ({ page }) => {
+  await page.getByLabel('City').fill('Curitiba');
   await page.getByLabel('Meetup title (theme)').fill('Cleanup Verification Meetup');
   await page.getByLabel('Date').fill('2026-11-12');
   await page.getByLabel('Time', { exact: true }).fill('19:00');
@@ -573,7 +588,7 @@ test('changing the event type updates the automatic second line only', async ({ 
 
 test('changing the city updates the automatic first line only', async ({ page }) => {
   await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({
-    header: 'Previous auto', subheader: 'Manual event', auto: { header: true, subheader: false },
+    city: 'belo-horizonte', header: 'Previous auto', subheader: 'Manual event', auto: { header: true, subheader: false },
   })), key);
   await page.reload();
   await expect(page.locator('#wpbr-header')).toHaveValue('Belo Horizonte WordPress Community');
@@ -584,7 +599,7 @@ test('changing the city updates the automatic first line only', async ({ page })
 
 test('migrates a v1.3 generated header and title to the automatic lines', async ({ page }) => {
   await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({
-    header: 'Meetup Presencial', title: 'Old generated title', auto: { header: true, title: true },
+    city: 'belo-horizonte', header: 'Meetup Presencial', title: 'Old generated title', auto: { header: true, title: true },
   })), key);
   await page.reload();
   await expect(page.locator('#wpbr-header')).toHaveValue('Belo Horizonte WordPress Community');
@@ -598,7 +613,7 @@ test('keyboard focus never hides under the pinned artwork on a phone', async ({ 
     await page.goto(`${site.serverUrl}${path}`);
     await expect(page.locator('#wpbr-size')).not.toBeEmpty();
     await openGroups(page);
-    for (const [start, press] of [['#wpbr-city', 'Tab'], ['#wpbr-copy-list summary >> nth=0', 'Shift+Tab']]) {
+    for (const [start, press] of [['#wpbr-city', 'Tab'], ['#wpbr-pending button >> nth=0', 'Shift+Tab']]) {
       await page.locator(start).focus();
       const visited = [];
       for (let i = 0; i < 45; i++) {
@@ -665,4 +680,276 @@ test('browser agents only open the groups they change', async ({ page }) => {
   await expect(page.locator('#wpbr-optional')).not.toHaveAttribute('open');
   await run('edit_artwork_items', { changes: [{ kind: 'talk', action: 'add', title: 'New talk', speaker: 'Ana' }] });
   await expect(talks).toHaveAttribute('open');
+});
+
+/** Clicks the middle of a part of the artwork, as the renderer reports it. */
+async function clickArtwork(page, field, index) {
+  const point = await page.evaluate(([field, index]) => new Promise((resolve) => {
+    const renderer = window.WPBRArtesRenderer;
+    const original = renderer.render;
+    renderer.render = (canvas, ...rest) => {
+      const result = original(canvas, ...rest);
+      const area = result.areas.find((item) => item.field === field && item.index === index);
+      renderer.render = original;
+      canvas.scrollIntoView({ block: 'nearest' });
+      const box = canvas.getBoundingClientRect();
+      const scale = box.width / canvas.width;
+      // The "+" covers the end of the title, so aim at its first third.
+      resolve({ x: box.left + (area.x + area.w / 3) * scale, y: box.top + (area.y + area.h / 2) * scale });
+      return result;
+    };
+    // Any change draws the preview again.
+    document.querySelector('[data-field="tz"]').dispatchEvent(new Event('input', { bubbles: true }));
+  }), [field, index]);
+  await page.mouse.click(point.x, point.y);
+}
+
+test('the first visit has no city and lists what is missing, each item leading to its field', async ({ page }) => {
+  await expect(page.getByLabel('City')).toHaveValue('');
+  await expect(page.locator('#wpbr-header')).toHaveValue('WordPress Community');
+  const items = page.locator('#wpbr-pending button');
+  await expect(items).toHaveText(['City', 'Date', 'Time', 'Venue and address', 'Registration link', 'Talk 1']);
+  await expect(page.locator('.wpbr-copy__badge:visible')).toHaveCount(0);
+
+  await page.locator('#wpbr-group-talks').evaluate((group) => { group.open = false; });
+  await items.last().click();
+  await expect(page.locator('#wpbr-talks [data-key="title"]')).toBeFocused();
+  await items.first().click();
+  await expect(page.getByLabel('City')).toBeFocused();
+
+  await fillEssentials(page);
+  await expect(page.locator('#wpbr-pending')).toBeHidden();
+  await expect(page.locator('.wpbr-copy__badge:visible')).toHaveCount(0);
+});
+
+test('the sample talk is never announced as a real one, in any language', async ({ page }) => {
+  const text = page.locator('.wpbr-copy__text').first();
+  await expect(text).toHaveValue(/• \[talk title\] — with \[speaker name\]/);
+  await expect(text).not.toHaveValue(/Getting started|Speaker name/);
+  // A draft started in English keeps the English sample after a language switch.
+  await page.getByLabel('Meetup title (theme)').fill('Behind the scenes');
+  await expect.poll(async () => (await saved(page))?.title).toBe('Behind the scenes');
+  await page.goto(`${site.serverUrl}/?wpbr_lang=pt_BR`);
+  await expect(text).toHaveValue(/• \[título da palestra\] — com \[nome da pessoa\]/);
+  // The first key typed replaces the sample.
+  await page.locator('#wpbr-talks [data-key="title"]').click();
+  await page.keyboard.type('Blocos');
+  await expect(page.locator('#wpbr-talks [data-key="title"]')).toHaveValue('Blocos');
+  await expect(text).toHaveValue(/• Blocos — com \[nome da pessoa\]/);
+});
+
+test('clicking a part of the artwork opens its field and outlines it', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await fillEssentials(page);
+  await page.getByLabel('Description').fill('A friendly event');
+  await page.locator('details.wpbr-group').evaluateAll((groups) => groups.forEach((group) => { group.open = false; }));
+  const spot = page.locator('.wpbr-spot');
+  for (const [field, target, index] of [
+    ['header', '#wpbr-city'], ['date', '#wpbr-date'], ['time', '#wpbr-time'], ['title', '#wpbr-title'],
+    ['description', '#wpbr-description'], ['highlight', '#wpbr-highlight'], ['landmark', '#wpbr-landmark'],
+    ['talk', '#wpbr-talks [data-key="title"]', 0], ['photo', '#wpbr-talks .wpbr-photo__button', 0],
+  ]) {
+    await clickArtwork(page, field, index);
+    await expect(page.locator(target), field).toBeFocused();
+    await expect(page.locator(target), field).toBeInViewport();
+    await expect(spot, field).toBeVisible();
+  }
+  // Header lines typed by hand lead to their own fields.
+  await page.locator('#wpbr-header').fill('Custom community');
+  await clickArtwork(page, 'header');
+  await expect(page.locator('#wpbr-header')).toBeFocused();
+  // The "+" adds a talk, but not while an empty one is waiting.
+  await clickArtwork(page, 'add');
+  await expect(page.locator('#wpbr-talks .wpbr-item')).toHaveCount(2);
+  await clickArtwork(page, 'add');
+  await expect(page.locator('#wpbr-talks .wpbr-item')).toHaveCount(2);
+  await expect(page.locator('#wpbr-talks [data-key="title"]').nth(1)).toBeFocused();
+  await page.locator('#wpbr-link').focus();
+  await expect(spot).toBeHidden();
+});
+
+test('downloading shows what is missing once, then confirms and offers the matching text', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const button = page.locator('#wpbr-download');
+  const check = page.locator('#wpbr-check');
+  await button.click();
+  await expect(check).toBeVisible();
+  await expect(check.locator('.wpbr-chip')).toHaveText(['City', 'Meetup title (theme)', 'Date', 'Time', 'Talk 1']);
+  await check.getByRole('button', { name: 'Date' }).click();
+  await expect(check).toBeHidden();
+  await expect(page.getByLabel('Date')).toBeFocused();
+
+  await button.click();
+  const first = page.waitForEvent('download');
+  await check.getByRole('button', { name: 'Download anyway' }).click();
+  expect((await first).suggestedFilename()).toBe('meetup-wp-meetup.png');
+  const done = page.locator('#wpbr-done');
+  await expect(done.getByRole('status')).toHaveText('Artwork downloaded.');
+
+  // Not asked again about the same parts.
+  await page.locator('[data-format="quadrado"]').click();
+  await expect(done.getByRole('status')).toBeEmpty();
+  const second = page.waitForEvent('download');
+  await button.click();
+  await second;
+  await expect(done.locator('.wpbr-chip')).toHaveText(['Instagram', 'Facebook', 'WhatsApp']);
+  await done.getByRole('button', { name: 'WhatsApp' }).click();
+  await expect(done.getByRole('status')).toHaveText('Text copied! Parts [in brackets] still need to be filled in.');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('📣 *');
+});
+
+test('downloads every format and points to the texts', async ({ page }) => {
+  await fillEssentials(page);
+  const files = [];
+  page.on('download', (download) => files.push(download.suggestedFilename()));
+  await page.locator('#wpbr-download-all').click();
+  await expect(page.locator('#wpbr-done').getByRole('status')).toHaveText('7 artworks downloaded.', { timeout: 20000 });
+  expect(new Set(files).size).toBe(7);
+  await page.getByRole('button', { name: 'See the announcement texts' }).click();
+  await expect(page.locator('.wpbr-copy__item summary').first()).toBeFocused();
+});
+
+test('typing replaces the chosen city and keeps the event type picked by hand', async ({ page }) => {
+  const city = page.getByLabel('City');
+  await city.fill('Belo Horizonte');
+  await city.blur();
+  await expect(city).toHaveValue('Belo Horizonte – MG');
+  await page.locator('[data-field="mode"][value="online"]').check();
+  await city.click();
+  await page.keyboard.type('Curitiba');
+  await city.blur();
+  await expect(city).toHaveValue('Curitiba – PR');
+  await expect(page.locator('[data-field="mode"][value="online"]')).toBeChecked();
+});
+
+test('a draft from before the event type was tracked keeps its choice', async ({ page }) => {
+  await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ version: 2, city: 'curitiba', mode: 'online' })), key);
+  await page.reload();
+  await page.getByLabel('City').fill('Belo Horizonte');
+  await expect(page.locator('[data-field="mode"][value="online"]')).toBeChecked();
+});
+
+test('a removed talk or supporter can be brought back', async ({ page }) => {
+  await page.locator('#wpbr-talks [data-key="title"]').fill('Blocks');
+  await page.locator('#wpbr-talks [data-key="speaker"]').fill('Ana');
+  await page.getByRole('button', { name: 'Add talk' }).click();
+  await page.locator('#wpbr-talks [data-action="remove"]').first().click();
+  await expect(page.locator('#wpbr-talks .wpbr-item')).toHaveCount(1);
+  const undo = page.getByRole('button', { name: 'Undo' });
+  await expect(undo).toBeFocused();
+  await expect(undo).toHaveAccessibleDescription('Talk 1 removed.');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#wpbr-talks [data-key="title"]').first()).toHaveValue('Blocks');
+  await expect(page.locator('#wpbr-talks [data-key="title"]').first()).toBeFocused();
+  await expect(undo).toBeHidden();
+  // Moving a talk keeps the focus on it.
+  await page.locator('#wpbr-talks [data-action="down"]').first().click();
+  await expect(page.locator('#wpbr-talks .wpbr-item').nth(1).locator('[data-action="up"]')).toBeFocused();
+});
+
+test('a new event keeps the community and clears the event', async ({ page }) => {
+  await fillEssentials(page);
+  await page.getByLabel('Edition number').fill('18');
+  await page.getByRole('button', { name: 'Add logo' }).click();
+  await page.locator('#wpbr-sponsors [data-key="name"]').fill('Example Agency');
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'New event for the same community' }).click();
+  await expect(page.getByLabel('Meetup title (theme)')).toBeFocused();
+  await expect(page.getByLabel('Meetup title (theme)')).toHaveValue('');
+  await expect(page.getByLabel('Date')).toHaveValue('');
+  await expect(page.getByLabel('Registration link')).toHaveValue('');
+  await expect(page.getByLabel('City')).toHaveValue('Curitiba – PR');
+  await expect(page.getByLabel('Venue and address')).toHaveValue('Community Hall');
+  await expect(page.locator('#wpbr-subheader')).toHaveValue('#19 In person');
+  await expect(page.locator('#wpbr-sponsors [data-key="name"]')).toHaveValue('Example Agency');
+  await expect.poll(async () => (await saved(page))?.edition).toBe('19');
+});
+
+test('warns about a date in the past, but not while the year is being typed', async ({ page }) => {
+  const warning = page.locator('#wpbr-date-warning');
+  await page.getByLabel('Date').fill('0202-03-10');
+  await expect(warning).toBeEmpty();
+  await page.getByLabel('Date').fill('2020-03-10');
+  await expect(warning).toHaveText('This date has already passed.');
+  await page.getByLabel('Date').fill('2099-03-10');
+  await expect(warning).toBeEmpty();
+});
+
+test('on a phone the download bar follows the form without covering the focused field', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await fillEssentials(page);
+  const bar = page.locator('#wpbr-bar');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(bar).toBeInViewport({ ratio: 1 });
+  await page.locator('#wpbr-city').focus();
+  for (let i = 0; i < 24; i++) {
+    await page.keyboard.press('Tab');
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    const covered = await page.evaluate(() => {
+      const box = document.activeElement.getBoundingClientRect();
+      if (!document.activeElement.closest('#wpbr-artes-form') || document.activeElement.closest('#wpbr-bar')) return '';
+      const bottom = document.querySelector('#wpbr-bar').getBoundingClientRect().top;
+      const top = document.querySelector('.wpbr-canvas-wrap').getBoundingClientRect().bottom;
+      return box.top < top - 1 || box.bottom > bottom + 1 ? `${document.activeElement.id || document.activeElement.className} ${box.top}-${box.bottom} in ${top}-${bottom}` : '';
+    });
+    expect(covered).toBe('');
+  }
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#wpbr-bar-download').click();
+  await downloadPromise;
+  await expect(page.locator('#wpbr-bar-done').getByRole('status')).toHaveText('Artwork downloaded.');
+  // At the end of the form the bar gives way to the full controls.
+  await page.locator('#wpbr-download').scrollIntoViewIfNeeded();
+  await expect(bar).not.toBeInViewport();
+});
+
+test('a touch screen can share the PNG, and falls back to a download', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    window.shared = [];
+    navigator.canShare = () => true;
+    navigator.share = async ({ files }) => {
+      if (window.refuse) throw new DOMException('Refused', window.refuse);
+      window.shared.push(files[0].name);
+    };
+  });
+  await page.goto(`${site.serverUrl}/?wpbr_lang=en_US`);
+  await expect(page.locator('#wpbr-size')).not.toBeEmpty();
+  await fillEssentials(page);
+  const share = page.locator('#wpbr-bar [data-share]');
+  const status = page.locator('#wpbr-bar-done').getByRole('status');
+  await share.tap();
+  await expect(status).toHaveText('Artwork shared.');
+  expect(await page.evaluate(() => window.shared)).toEqual(['meetup-wp-curitiba-2027-03-10-meetup.png']);
+  await page.evaluate(() => { window.refuse = 'AbortError'; });
+  await page.locator('#wpbr-title').fill('Another title');
+  await share.tap();
+  await expect(share).toBeEnabled();
+  await expect(status).toBeEmpty();
+  await page.evaluate(() => { window.refuse = 'NotAllowedError'; });
+  const download = page.waitForEvent('download');
+  await share.tap();
+  await download;
+  await expect(status).toHaveText('Artwork downloaded.');
+  await context.close();
+});
+
+test('header tools never overlap the name on a very narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const language of ['en_US', 'pt_BR', 'es_ES']) {
+    await page.goto(`${site.serverUrl}/?wpbr_lang=${language}`);
+    const gap = await page.evaluate(() => {
+      // What an administrator sees.
+      const link = Object.assign(document.createElement('a'), { className: 'wpbr-topbar__link', href: '#', textContent: 'Dashboard' });
+      document.querySelector('.wpbr-topbar__tools').append(link);
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector('.wpbr-topbar__title'));
+      const name = range.getBoundingClientRect();
+      const tools = document.querySelector('.wpbr-topbar__tools').getBoundingClientRect();
+      return { apart: Math.max(tools.left - name.right, tools.top - name.bottom), scrolls: document.documentElement.scrollWidth > window.innerWidth };
+    });
+    expect(gap.apart, language).toBeGreaterThanOrEqual(8);
+    expect(gap.scrolls, language).toBe(false);
+  }
 });
