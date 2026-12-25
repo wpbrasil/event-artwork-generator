@@ -10,7 +10,8 @@
  *   LinkedIn more professional, X under 280 characters, Instagram with the
  *   link in the bio and hashtags at the end).
  * - Hashtags in CamelCase so screen readers read them well.
- * - Missing information shows up as [placeholders] instead of disappearing.
+ * - Missing information shows up as [placeholders] instead of disappearing,
+ *   and so does the sample talk while nobody replaced it.
  *
  * Strings come translated from PHP; dates and times use Intl so each
  * language gets its own format.
@@ -105,6 +106,9 @@
 			venue: t( 'missingVenue' ),
 			link: t( 'missingLink' ),
 			city: t( 'missingCity' ),
+			// Filled in by the caller, only looked for here.
+			talk: t( 'missingTalk' ),
+			speaker: t( 'missingSpeaker' ),
 		};
 		const date = parseDate( info.date );
 		const time = hour( info.time, locale );
@@ -321,5 +325,5 @@
 		} );
 	}
 
-	window.WPBRArtesCopy = { build };
+	window.WPBRArtesCopy = { build, networks: NETWORKS.map( ( { id, label, icon } ) => ( { id, label, icon } ) ) };
 } )();

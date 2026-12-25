@@ -23,8 +23,10 @@ Or install the plugin on any WordPress 6.5+ site: download the zip from [Release
 
 - A guided form: city (searchable), event type, date, time and time zone (plus an optional second time), meetup title, talks with speaker photos, venue and supporter logos.
 - A live preview and PNG downloads in 7 formats: Meetup.com, Facebook event cover, link post, X, square, portrait and Status/Stories.
+- Click any part of the artwork to go straight to its field. Before a download, the generator shows what is still missing.
 - Light and dark artwork, with a local landmark silhouette or your own image as a watermark.
-- Ready-to-copy announcement texts for each network, following its best practices.
+- Ready-to-copy announcement texts for each network, following its best practices, offered right after each download.
+- Start the next event from the last one, keeping the city, venue and supporters.
 - Portuguese, English and Spanish, following the browser language.
 
 ## Contributing

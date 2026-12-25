@@ -45,6 +45,7 @@ function wpbr_artes_render_generator( $intro = '' ) {
 				<?php if ( $intro ) : ?>
 					<p class="wpbr-artes__intro"><?php echo esc_html( $intro ); ?></p>
 				<?php endif; ?>
+				<p class="wpbr-help wpbr-artes__tip"><?php esc_html_e( 'Click or tap a part of the artwork to go straight to its field.', 'event-artwork-generator' ); ?></p>
 
 				<section class="wpbr-step">
 					<h2 class="wpbr-step__title"><?php esc_html_e( 'Your community', 'event-artwork-generator' ); ?></h2>
@@ -98,7 +99,7 @@ function wpbr_artes_render_generator( $intro = '' ) {
 					<div class="wpbr-field-row">
 						<div class="wpbr-field">
 							<label for="wpbr-date"><?php esc_html_e( 'Date', 'event-artwork-generator' ); ?></label>
-							<input type="date" id="wpbr-date" data-field="date">
+							<input type="date" id="wpbr-date" data-field="date" aria-describedby="wpbr-date-warning">
 						</div>
 						<div class="wpbr-field">
 							<label for="wpbr-time"><?php esc_html_e( 'Time', 'event-artwork-generator' ); ?></label>
@@ -110,15 +111,17 @@ function wpbr_artes_render_generator( $intro = '' ) {
 						</div>
 					</div>
 
+					<p class="wpbr-warning" id="wpbr-date-warning" role="status"></p>
 					<p class="wpbr-help wpbr-field-hint"><?php esc_html_e( 'Without date and time, the artwork shows the block editor toolbar.', 'event-artwork-generator' ); ?></p>
 
 					<div class="wpbr-field" data-show-when="mode=presencial">
 						<label for="wpbr-venue"><?php esc_html_e( 'Venue and address', 'event-artwork-generator' ); ?></label>
 						<input type="text" id="wpbr-venue" data-field="venue" maxlength="140" placeholder="<?php esc_attr_e( 'E.g.: University auditorium · 123 Example St – Downtown', 'event-artwork-generator' ); ?>">
 						<label class="wpbr-check">
-							<input type="checkbox" data-field="showVenue">
+							<input type="checkbox" data-field="showVenue" aria-describedby="wpbr-venue-help">
 							<span><?php esc_html_e( 'Show the venue on the artwork', 'event-artwork-generator' ); ?></span>
 						</label>
+						<p class="wpbr-help wpbr-check-help" id="wpbr-venue-help"><?php esc_html_e( 'If this is off, the venue only goes into the announcement texts.', 'event-artwork-generator' ); ?></p>
 					</div>
 
 					<div class="wpbr-field">
@@ -128,7 +131,10 @@ function wpbr_artes_render_generator( $intro = '' ) {
 					</div>
 
 					<details class="wpbr-group wpbr-group--sub" id="wpbr-optional">
-						<summary><span><?php esc_html_e( 'optional', 'event-artwork-generator' ); ?></span></summary>
+						<summary>
+							<span class="wpbr-group__name"><?php esc_html_e( 'optional', 'event-artwork-generator' ); ?></span>
+							<span class="wpbr-group__contents"><?php esc_html_e( 'Description, footer highlight, title style, edition, lines next to the logo and second time.', 'event-artwork-generator' ); ?></span>
+						</summary>
 						<div class="wpbr-group__body">
 							<div class="wpbr-field">
 								<label for="wpbr-description"><?php esc_html_e( 'Description', 'event-artwork-generator' ); ?></label>
@@ -177,6 +183,7 @@ function wpbr_artes_render_generator( $intro = '' ) {
 					<summary><h2 class="wpbr-step__title"><?php esc_html_e( 'Talks and speakers', 'event-artwork-generator' ); ?></h2></summary>
 					<div class="wpbr-group__body">
 						<div class="wpbr-list" id="wpbr-talks"></div>
+						<div class="wpbr-undo" id="wpbr-undo-talks" hidden></div>
 						<button type="button" class="wpbr-btn" id="wpbr-add-talk">
 							<span class="wpbr-icon wpbr-icon--plus-alt2" aria-hidden="true"></span><?php esc_html_e( 'Add talk', 'event-artwork-generator' ); ?>
 						</button>
@@ -188,6 +195,7 @@ function wpbr_artes_render_generator( $intro = '' ) {
 					<div class="wpbr-group__body">
 						<p class="wpbr-help wpbr-step__intro"><?php esc_html_e( 'Logos of whoever supports or hosts the event. PNG with a transparent background works best.', 'event-artwork-generator' ); ?></p>
 						<div class="wpbr-list" id="wpbr-sponsors"></div>
+						<div class="wpbr-undo" id="wpbr-undo-sponsors" hidden></div>
 						<button type="button" class="wpbr-btn" id="wpbr-add-sponsor">
 							<span class="wpbr-icon wpbr-icon--plus-alt2" aria-hidden="true"></span><?php esc_html_e( 'Add logo', 'event-artwork-generator' ); ?>
 						</button>
@@ -195,8 +203,24 @@ function wpbr_artes_render_generator( $intro = '' ) {
 				</details>
 
 				<p class="wpbr-artes__reset">
+					<button type="button" class="wpbr-link" id="wpbr-next-event"><?php esc_html_e( 'New event for the same community', 'event-artwork-generator' ); ?></button>
 					<button type="button" class="wpbr-link wpbr-link--danger" id="wpbr-reset"><?php esc_html_e( 'Start over', 'event-artwork-generator' ); ?></button>
 				</p>
+
+				<?php // Stays at the bottom of the screen while the form scrolls. Stacked layout only. ?>
+				<div class="wpbr-bar" id="wpbr-bar">
+					<div class="wpbr-done" id="wpbr-bar-done"></div>
+					<div class="wpbr-bar__actions">
+						<button type="button" class="wpbr-btn wpbr-btn--primary wpbr-btn--large" id="wpbr-bar-download">
+							<span class="wpbr-icon wpbr-icon--download" aria-hidden="true"></span>
+							<span class="wpbr-bar__label"><?php esc_html_e( 'Download this artwork', 'event-artwork-generator' ); ?> <small id="wpbr-bar-format"></small></span>
+						</button>
+						<button type="button" class="wpbr-btn wpbr-btn--large" data-share hidden>
+							<span class="wpbr-icon wpbr-icon--share" aria-hidden="true"></span>
+							<span class="wpbr-bar__share"><?php esc_html_e( 'Share', 'event-artwork-generator' ); ?></span>
+						</button>
+					</div>
+				</div>
 			</form>
 
 			<div class="wpbr-artes__preview">
@@ -223,13 +247,17 @@ function wpbr_artes_render_generator( $intro = '' ) {
 								<span class="wpbr-icon wpbr-icon--download" aria-hidden="true"></span><?php esc_html_e( 'Download this artwork', 'event-artwork-generator' ); ?>
 							</button>
 							<button type="button" class="wpbr-btn wpbr-btn--large" id="wpbr-download-all"><?php esc_html_e( 'Download all formats', 'event-artwork-generator' ); ?></button>
+							<button type="button" class="wpbr-btn wpbr-btn--large" data-share hidden>
+								<span class="wpbr-icon wpbr-icon--share" aria-hidden="true"></span><?php esc_html_e( 'Share', 'event-artwork-generator' ); ?>
+							</button>
+							<div class="wpbr-done" id="wpbr-done"></div>
 						</div>
 					</div>
 				</section>
 			</div>
 		</div>
 
-		<section class="wpbr-step wpbr-copy">
+		<section class="wpbr-step wpbr-copy" id="wpbr-copy">
 			<h2 class="wpbr-step__title">
 				<?php esc_html_e( 'Announcement texts', 'event-artwork-generator' ); ?>
 				<span class="wpbr-step__optional"><?php esc_html_e( 'optional', 'event-artwork-generator' ); ?></span>
@@ -237,8 +265,22 @@ function wpbr_artes_render_generator( $intro = '' ) {
 			<p class="wpbr-help wpbr-step__intro">
 				<?php esc_html_e( 'Ready-made texts with the event details, written the way each network works. Open a network, review and copy. Anything [in brackets] still needs to be filled in the form.', 'event-artwork-generator' ); ?>
 			</p>
+			<div class="wpbr-pending" id="wpbr-pending" hidden>
+				<h3 class="wpbr-pending__title" id="wpbr-pending-title"><?php esc_html_e( 'Missing info', 'event-artwork-generator' ); ?></h3>
+				<ul class="wpbr-pending__list" aria-labelledby="wpbr-pending-title"></ul>
+			</div>
 			<div class="wpbr-copy__list" id="wpbr-copy-list"></div>
 		</section>
+
+		<dialog class="wpbr-check-dialog" id="wpbr-check" aria-labelledby="wpbr-check-title" aria-describedby="wpbr-check-text">
+			<h2 class="wpbr-step__title" id="wpbr-check-title"><?php esc_html_e( 'Missing info', 'event-artwork-generator' ); ?></h2>
+			<p id="wpbr-check-text"><?php esc_html_e( 'These parts of the artwork are empty or still show sample text. Choose one to fill it in.', 'event-artwork-generator' ); ?></p>
+			<ul class="wpbr-pending__list"></ul>
+			<div class="wpbr-check-dialog__actions">
+				<button type="button" class="wpbr-btn wpbr-btn--primary" data-close><?php esc_html_e( 'Back to the form', 'event-artwork-generator' ); ?></button>
+				<button type="button" class="wpbr-btn" data-anyway></button>
+			</div>
+		</dialog>
 
 		<template id="wpbr-talk-template">
 			<div class="wpbr-item">

@@ -40,6 +40,13 @@ test( 'copy pagination preserves exact long text and bounds escaped payloads', a
 	do { const result = await s.run( 'read_announcement', { network: 'whatsapp', offset } ); assert.ok( JSON.stringify( result ).length <= 1500 ); output += result.text; offset = result.next_offset; assert.ok( result.missing_fields.includes( 'date' ) ); } while ( offset !== null );
 	assert.equal( output, s.app.announcements()[ 0 ].text );
 } );
+test( 'announcements report a missing city and the sample talk', async () => {
+	const s = setup();
+	const missing = async () => ( await s.run( 'read_announcement', { network: 'whatsapp' } ) ).missing_fields;
+	assert.ok( ! ( await missing() ).includes( 'city' ) && ! ( await missing() ).includes( 'talks' ) );
+	s.app.cityName = () => ''; s.app.hasSampleTalk = () => true; s.state.mode = 'presencial';
+	assert.ok( ( await missing() ).includes( 'city' ) && ( await missing() ).includes( 'talks' ) );
+} );
 test( 'catalog, appearance validation, image handoff and pure reads', async () => {
 	const s = setup(); const before = JSON.stringify( s.state );
 	assert.equal( ( await s.run( 'list_artwork_options', { kind: 'formats' } ) ).items[ 0 ].id, 'square' );
