@@ -1,0 +1,36 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "Event Artwork Generator",
+		"author": "WordPress Brasil community",
+		"description": "A WordPress site whose front page generates meetup artwork and announcement texts for Meetup.com, Facebook, Instagram, LinkedIn, X and WhatsApp. Available in Portuguese, English and Spanish.",
+		"categories": [
+			"Community",
+			"Events"
+		]
+	},
+	"landingPage": "/",
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"siteOptions": {
+		"blogname": "Event Artwork Generator"
+	},
+	"steps": [
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "url",
+				"url": "https://raw.githubusercontent.com/wpbrasil/event-artwork-generator/playground/event-artwork-generator.zip"
+			},
+			"options": {
+				"activate": true,
+				"targetFolderName": "event-artwork-generator"
+			},
+			"progress": {
+				"caption": "Installing the event artwork generator"
+			}
+		}
+	]
+}
