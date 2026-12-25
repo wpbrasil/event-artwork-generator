@@ -128,6 +128,49 @@ function wpbr_artes_maybe_enqueue() {
 add_action( 'wp_enqueue_scripts', 'wpbr_artes_maybe_enqueue' );
 
 /**
+ * Loads the interface font early, so the text does not move when it arrives.
+ *
+ * @param array $resources Resources to preload.
+ * @return array
+ */
+function wpbr_artes_preload_font( $resources ) {
+	if ( wpbr_artes_is_generator_view() ) {
+		$resources[] = array(
+			'href'        => WPBR_ARTES_URL . 'assets/fonts/plex-sans-latin.woff2',
+			'as'          => 'font',
+			'type'        => 'font/woff2',
+			'crossorigin' => 'anonymous',
+		);
+	}
+	return $resources;
+}
+add_filter( 'wp_preload_resources', 'wpbr_artes_preload_font' );
+
+/**
+ * The generator page has its own template and styles, so the fonts and global
+ * styles of the active block theme are not loaded there.
+ */
+function wpbr_artes_skip_theme_styles() {
+	if ( ! wpbr_artes_is_generator_page() ) {
+		return;
+	}
+	wp_dequeue_style( 'global-styles' );
+	remove_action( 'wp_head', 'wp_print_font_faces', 50 );
+}
+add_action( 'wp_enqueue_scripts', 'wpbr_artes_skip_theme_styles', 100 );
+
+/**
+ * Version for an asset URL. It changes with the file, so browsers never pair
+ * new markup with a cached script or stylesheet.
+ *
+ * @param string $file Path inside the plugin.
+ * @return string
+ */
+function wpbr_artes_asset_version( $file ) {
+	return WPBR_ARTES_VERSION . '.' . filemtime( WPBR_ARTES_PATH . $file );
+}
+
+/**
  * Enqueues styles, scripts and the community data.
  */
 function wpbr_artes_enqueue_assets() {
@@ -135,25 +178,31 @@ function wpbr_artes_enqueue_assets() {
 		return;
 	}
 
-	wp_enqueue_style( 'dashicons' );
-	wp_enqueue_style( 'wpbr-artes-fonts', WPBR_ARTES_URL . 'assets/css/fonts.css', array(), WPBR_ARTES_VERSION );
-	wp_enqueue_style( 'wpbr-artes', WPBR_ARTES_URL . 'assets/css/generator.css', array( 'wpbr-artes-fonts', 'dashicons' ), WPBR_ARTES_VERSION );
+	wp_enqueue_style( 'wpbr-artes-fonts', WPBR_ARTES_URL . 'assets/css/fonts.css', array(), wpbr_artes_asset_version( 'assets/css/fonts.css' ) );
+	wp_enqueue_style( 'wpbr-artes', WPBR_ARTES_URL . 'assets/css/generator.css', array( 'wpbr-artes-fonts' ), wpbr_artes_asset_version( 'assets/css/generator.css' ) );
 
-	wp_enqueue_script( 'wpbr-artes-renderer', WPBR_ARTES_URL . 'assets/js/renderer.js', array(), WPBR_ARTES_VERSION, true );
-	wp_enqueue_script( 'wpbr-artes-copy', WPBR_ARTES_URL . 'assets/js/copy.js', array(), WPBR_ARTES_VERSION, true );
-	wp_enqueue_script( 'wpbr-artes-webmcp', WPBR_ARTES_URL . 'assets/js/webmcp.js', array(), WPBR_ARTES_VERSION, true );
-	wp_enqueue_script( 'wpbr-artes-app', WPBR_ARTES_URL . 'assets/js/app.js', array( 'wpbr-artes-renderer', 'wpbr-artes-copy', 'wpbr-artes-webmcp' ), WPBR_ARTES_VERSION, true );
+	wp_enqueue_script( 'wpbr-artes-renderer', WPBR_ARTES_URL . 'assets/js/renderer.js', array(), wpbr_artes_asset_version( 'assets/js/renderer.js' ), true );
+	wp_enqueue_script( 'wpbr-artes-copy', WPBR_ARTES_URL . 'assets/js/copy.js', array(), wpbr_artes_asset_version( 'assets/js/copy.js' ), true );
+	wp_enqueue_script( 'wpbr-artes-webmcp', WPBR_ARTES_URL . 'assets/js/webmcp.js', array(), wpbr_artes_asset_version( 'assets/js/webmcp.js' ), true );
+	wp_enqueue_script( 'wpbr-artes-app', WPBR_ARTES_URL . 'assets/js/app.js', array( 'wpbr-artes-renderer', 'wpbr-artes-copy', 'wpbr-artes-webmcp' ), wpbr_artes_asset_version( 'assets/js/app.js' ), true );
 
 	wp_add_inline_script(
 		'wpbr-artes-renderer',
 		'window.wpbrArtes = ' . wp_json_encode(
 			array(
-				'cities'      => wpbr_artes_get_cities(),
-				'landmarks'   => wpbr_artes_get_landmarks(),
-				'formats'     => wpbr_artes_get_formats(),
-				'locale'      => str_replace( '_', '-', wpbr_artes_current_language() ),
-				'i18n'        => wpbr_artes_js_strings(),
-				'createEvent' => wpbr_artes_create_event_config(),
+				'cities'            => wpbr_artes_get_cities(),
+				'landmarks'         => wpbr_artes_get_landmarks(),
+				'formats'           => wpbr_artes_get_formats(),
+				'locale'            => str_replace( '_', '-', wpbr_artes_current_language() ),
+				'i18n'              => wpbr_artes_js_strings(),
+				// Tell an untouched default from an edited one after a language switch.
+				'defaultHighlights' => wpbr_artes_in_every_language( 'Free event' ),
+				// The sample talk is never announced as a real one.
+				'sampleTalk'        => array(
+					'titles'   => wpbr_artes_in_every_language( 'Getting started with the block editor' ),
+					'speakers' => wpbr_artes_in_every_language( 'Speaker name' ),
+				),
+				'createEvent'       => wpbr_artes_create_event_config(),
 			)
 		) . ';',
 		'before'
@@ -198,46 +247,52 @@ add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'wpbr_artes_ac
 function wpbr_artes_get_formats() {
 	$formats = array(
 		array(
-			'id'     => 'meetup',
-			'label'  => __( 'Meetup.com', 'event-artwork-generator' ),
-			'hint'   => __( 'Event cover', 'event-artwork-generator' ),
-			'width'  => 1920,
-			'height' => 1080,
+			'id'       => 'meetup',
+			'label'    => __( 'Meetup.com', 'event-artwork-generator' ),
+			'hint'     => __( 'Event cover', 'event-artwork-generator' ),
+			'width'    => 1920,
+			'height'   => 1080,
+			'networks' => array( 'meetup' ),
 		),
 		array(
-			'id'     => 'facebook-evento',
-			'label'  => __( 'Facebook', 'event-artwork-generator' ),
-			'hint'   => __( 'Event cover', 'event-artwork-generator' ),
-			'width'  => 1920,
-			'height' => 1005,
+			'id'       => 'facebook-evento',
+			'label'    => __( 'Facebook', 'event-artwork-generator' ),
+			'hint'     => __( 'Event cover', 'event-artwork-generator' ),
+			'width'    => 1920,
+			'height'   => 1005,
+			'networks' => array( 'facebook' ),
 		),
 		array(
-			'id'     => 'link',
-			'label'  => __( 'Facebook / LinkedIn', 'event-artwork-generator' ),
-			'hint'   => __( 'Link post', 'event-artwork-generator' ),
-			'width'  => 1200,
-			'height' => 630,
+			'id'       => 'link',
+			'label'    => __( 'Facebook / LinkedIn', 'event-artwork-generator' ),
+			'hint'     => __( 'Link post', 'event-artwork-generator' ),
+			'width'    => 1200,
+			'height'   => 630,
+			'networks' => array( 'facebook', 'linkedin' ),
 		),
 		array(
-			'id'     => 'x',
-			'label'  => __( 'X (Twitter)', 'event-artwork-generator' ),
-			'hint'   => __( 'Image post', 'event-artwork-generator' ),
-			'width'  => 1600,
-			'height' => 900,
+			'id'       => 'x',
+			'label'    => __( 'X (Twitter)', 'event-artwork-generator' ),
+			'hint'     => __( 'Image post', 'event-artwork-generator' ),
+			'width'    => 1600,
+			'height'   => 900,
+			'networks' => array( 'x' ),
 		),
 		array(
-			'id'     => 'quadrado',
-			'label'  => __( 'Square', 'event-artwork-generator' ),
-			'hint'   => __( 'Instagram, Facebook and WhatsApp', 'event-artwork-generator' ),
-			'width'  => 1080,
-			'height' => 1080,
+			'id'       => 'quadrado',
+			'label'    => __( 'Square', 'event-artwork-generator' ),
+			'hint'     => __( 'Instagram, Facebook and WhatsApp', 'event-artwork-generator' ),
+			'width'    => 1080,
+			'height'   => 1080,
+			'networks' => array( 'instagram', 'facebook', 'whatsapp' ),
 		),
 		array(
-			'id'     => 'retrato',
-			'label'  => __( 'Portrait', 'event-artwork-generator' ),
-			'hint'   => __( 'Instagram and Facebook feed', 'event-artwork-generator' ),
-			'width'  => 1080,
-			'height' => 1350,
+			'id'       => 'retrato',
+			'label'    => __( 'Portrait', 'event-artwork-generator' ),
+			'hint'     => __( 'Instagram and Facebook feed', 'event-artwork-generator' ),
+			'width'    => 1080,
+			'height'   => 1350,
+			'networks' => array( 'instagram', 'facebook' ),
 		),
 		array(
 			'id'          => 'status',
@@ -247,6 +302,7 @@ function wpbr_artes_get_formats() {
 			'height'      => 1920,
 			'safe_top'    => 250,
 			'safe_bottom' => 250,
+			'networks'    => array( 'whatsapp', 'instagram' ),
 		),
 	);
 

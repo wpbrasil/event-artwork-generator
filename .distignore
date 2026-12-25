@@ -22,3 +22,8 @@
 
 # Agent development documentation.
 /docs
+
+# Local design tool files.
+/PRODUCT.md
+/DESIGN.md
+/.impeccable

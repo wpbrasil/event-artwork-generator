@@ -152,8 +152,15 @@
 				checkSignal( signal );
 				// The user may have started typing during the request.
 				guardDraft();
-				await app.loadEvent( result.url );
-				return { status: 'created', known_city: result.known_city, missing_fields: result.missing_fields };
+				const details = { known_city: result.known_city, warnings: result.warnings, missing_fields: result.missing_fields };
+				try {
+					await app.loadEvent( result.url );
+				} catch ( error ) {
+					if ( error.code !== 'PREVIEW_FAILED' ) { throw error; }
+					// The draft did change, so what to confirm with the user still counts.
+					return { error: error.message, code: error.code, retryable: false, ...details };
+				}
+				return { status: 'created', ...details };
 			},
 			edit_artwork_items: async ( args, signal ) => {
 				const current = app.getState();
@@ -200,6 +207,8 @@
 				if ( ! item ) { throw new Error( 'Announcement unavailable. Reload the generator and try again.' ); }
 				const state = app.getState();
 				const missing = [ 'date', 'time', 'link', ...( state.mode === 'presencial' ? [ 'venue' ] : [] ) ].filter( ( key ) => ! state[ key ].trim() );
+				if ( state.mode === 'presencial' && ! app.cityName() ) { missing.push( 'city' ); }
+				if ( app.hasSampleTalk && app.hasSampleTalk() ) { missing.push( 'talks' ); }
 				return chunk( item.text, args.offset || 0, { network: item.id, missing_fields: missing, has_placeholders: item.missing } );
 			},
 			initiate_image_selection: async ( args ) => {

@@ -47,8 +47,8 @@ T = {
     ('Title style', None): ('Estilo do título', 'Estilo del título'),
     ('Regular', None): ('Normal', 'Normal'),
     ('Bold', None): ('Negrito', 'Negrita'),
-    ('Description (optional)', None): ('Descrição (opcional)', 'Descripción (opcional)'),
-    ('Footer highlight (optional)', None): ('Destaque no rodapé (opcional)', 'Destacado al pie (opcional)'),
+    ('Description', None): ('Descrição', 'Descripción'),
+    ('Footer highlight', None): ('Destaque no rodapé', 'Destacado al pie'),
     ('E.g.: Free event', None): ('Ex.: Evento gratuito', 'Ej.: Evento gratuito'),
     ('Venue and address', None): ('Local e endereço', 'Lugar y dirección'),
     ('E.g.: University auditorium · 123 Example St – Downtown', None): ('Ex.: Auditório da Universidade · Rua Exemplo, 123 – Centro', 'Ej.: Auditorio de la Universidad · Calle Ejemplo 123 – Centro'),
@@ -216,7 +216,7 @@ T = {
     ('WhatsApp and Instagram', None): ('WhatsApp e Instagram', 'WhatsApp e Instagram'),
 }
 T[('WhatsApp and Instagram', None)] = ('WhatsApp e Instagram', 'WhatsApp e Instagram')
-T[('Edition number (optional)', None)] = ('Número da edição (opcional)', 'Número de edición (opcional)')
+T[('Edition number', None)] = ('Número da edição', 'Número de edición')
 T[('E.g.: 18', None)] = ('Ex.: 18', 'Ej.: 18')
 T[('Next to the logo, first line', None)] = ('Ao lado do logo, primeira linha', 'Junto al logo, primera línea')
 T[('E.g.: Joinville WordPress Community', None)] = ('Ex.: Comunidade WordPress Joinville', 'Ej.: Comunidad WordPress de Joinville')
@@ -232,7 +232,31 @@ T[('E.g.: Ana Souza', None)] = ('Ex.: Ana Souza', 'Ej.: Ana Souza')
 T[('E.g.: Example Agency', None)] = ('Ex.: Agência Exemplo', 'Ej.: Agencia Ejemplo')
 T[('Time zone', None)] = ('Fuso horário', 'Zona horaria')
 T[('TZ', 'time zone abbreviation')] = ('Fuso', 'Zona')
-T[('Second time (optional)', None)] = ('Segundo horário (opcional)', 'Segunda hora (opcional)')
+T[('Click or tap a part of the artwork to go straight to its field.', None)] = ('Clique ou toque em uma parte da arte para ir direto ao campo dela.', 'Haz clic o toca una parte del arte para ir directo a su campo.')
+T[('If this is off, the venue only goes into the announcement texts.', None)] = ('Se ficar desmarcado, o local entra só nos textos para divulgar.', 'Si no lo marcas, el lugar solo aparece en los textos para difundir.')
+T[('Description, footer highlight, title style, edition, lines next to the logo and second time.', None)] = ('Descrição, destaque no rodapé, estilo do título, edição, linhas ao lado do logo e segundo horário.', 'Descripción, destacado al pie, estilo del título, edición, líneas junto al logo y segunda hora.')
+T[('New event for the same community', None)] = ('Novo evento da mesma comunidade', 'Nuevo evento de la misma comunidad')
+T[('Start a new event? The city, venue, supporters and colors stay. The title, date, time, description, talks and link are erased.', None)] = ('Começar um novo evento? A cidade, o local, os apoiadores e as cores continuam. O título, a data, o horário, a descrição, as palestras e o link são apagados.', '¿Empezar un nuevo evento? La ciudad, el lugar, los apoyos y los colores se mantienen. El título, la fecha, la hora, la descripción, las charlas y el link se borran.')
+T[('Share', None)] = ('Compartilhar', 'Compartir')
+T[('These parts of the artwork are empty or still show sample text. Choose one to fill it in.', None)] = ('Estas partes da arte estão vazias ou ainda mostram um texto de exemplo. Escolha uma para preencher.', 'Estas partes del arte están vacías o todavía muestran un texto de ejemplo. Elige una para completarla.')
+T[('Back to the form', None)] = ('Voltar ao formulário', 'Volver al formulario')
+T[('Download anyway', None)] = ('Baixar mesmo assim', 'Descargar de todos modos')
+T[('Share anyway', None)] = ('Compartilhar mesmo assim', 'Compartir de todos modos')
+T[('Artwork downloaded.', None)] = ('Arte baixada.', 'Arte descargado.')
+T[('Artwork shared.', None)] = ('Arte compartilhada.', 'Arte compartido.')
+T[('Downloading %d artworks…', None)] = ('Baixando %d artes…', 'Descargando %d artes…')
+T[('%d artworks downloaded.', None)] = ('%d artes baixadas.', '%d artes descargados.')
+T[('The image could not be created. Try again.', None)] = ('Não foi possível criar a imagem. Tente de novo.', 'No se pudo crear la imagen. Inténtalo de nuevo.')
+T[('Copy the text for:', None)] = ('Copiar o texto para:', 'Copiar el texto para:')
+T[('See the announcement texts', None)] = ('Ver os textos para divulgar', 'Ver los textos para difundir')
+T[('Parts [in brackets] still need to be filled in.', None)] = ('Ainda falta preencher o que está [entre colchetes].', 'Todavía falta completar lo que está [entre corchetes].')
+T[('This date has already passed.', None)] = ('Esta data já passou.', 'Esta fecha ya pasó.')
+T[('Talk %d removed.', None)] = ('Palestra %d removida.', 'Charla %d quitada.')
+T[('Supporter %d removed.', None)] = ('Apoiador %d removido.', 'Apoyo %d quitado.')
+T[('Undo', None)] = ('Desfazer', 'Deshacer')
+T[('[talk title]', None)] = ('[título da palestra]', '[título de la charla]')
+T[('[speaker name]', None)] = ('[nome da pessoa]', '[nombre de la persona]')
+T[('Second time', None)] = ('Segundo horário', 'Segunda hora')
 T[('The second time shows up below the first one, e.g. the same time in another time zone.', None)] = ('O segundo horário aparece abaixo do primeiro, ex.: o mesmo horário em outro fuso.', 'La segunda hora aparece debajo de la primera, ej.: la misma hora en otra zona horaria.')
 
 T[('Upload photo for talk %d', None)] = ('Enviar foto da palestra %d', 'Subir foto de la charla %d')
@@ -257,6 +281,7 @@ T[('This link opens a new event. Replace the draft saved in this browser, includ
     'Este enlace abre un evento nuevo. ¿Reemplazar el borrador guardado en este navegador, incluidas las imágenes?')
 T[('List community cities', None)] = ('Listar cidades das comunidades', 'Listar ciudades de las comunidades')
 T[('List landmarks', None)] = ('Listar pontos turísticos', 'Listar puntos turísticos')
+T[('List artwork formats', None)] = ('Listar formatos da arte', 'Listar formatos del arte')
 T[('Create event artwork', None)] = ('Criar arte de evento', 'Crear arte de evento')
 
 

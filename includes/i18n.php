@@ -137,6 +137,57 @@ function wpbr_artes_current_language() {
 }
 
 /**
+ * Messages of every translated generator language, read once per request.
+ *
+ * @return array[] Translations by English source text, one list per language.
+ */
+function wpbr_artes_all_messages() {
+	static $messages = null;
+	if ( null === $messages ) {
+		$messages = array();
+		foreach ( array_keys( wpbr_artes_languages() ) as $language ) {
+			$file = WPBR_ARTES_PATH . 'languages/' . WPBR_ARTES_DOMAIN . '-' . $language . '.l10n.php';
+			if ( is_readable( $file ) ) {
+				$translation = include $file;
+				$messages[]  = $translation['messages'];
+			}
+		}
+	}
+	return $messages;
+}
+
+/**
+ * A text of the plugin in every generator language, English first. Tells an
+ * untouched default from an edited one after a language switch, and finds
+ * catalog names whatever the language of the site.
+ *
+ * @param string $text English source text, or one of its translations.
+ * @return string[] Only the text itself when it has no translations.
+ */
+function wpbr_artes_in_every_language( $text ) {
+	$messages = wpbr_artes_all_messages();
+	$source   = $text;
+	foreach ( $messages as $translations ) {
+		if ( isset( $translations[ $text ] ) ) {
+			$source = $text;
+			break;
+		}
+		$found = array_search( $text, $translations, true );
+		if ( false !== $found ) {
+			$source = (string) $found;
+		}
+	}
+
+	$versions = array( $source );
+	foreach ( $messages as $translations ) {
+		if ( isset( $translations[ $source ] ) ) {
+			$versions[] = $translations[ $source ];
+		}
+	}
+	return array_values( array_unique( $versions ) );
+}
+
+/**
  * Loads the plugin translations for a language. English is the source.
  *
  * @param string $language Generator language.
@@ -222,6 +273,25 @@ function wpbr_artes_js_strings() {
 		'lostLogos'          => __( 'supporter logos', 'event-artwork-generator' ),
 		'lostWatermark'      => __( 'background image', 'event-artwork-generator' ),
 		'draftRecovered'     => __( 'Part of your saved draft could not be read and was reset. Check the form before downloading.', 'event-artwork-generator' ),
+		'copiedMissing'      => __( 'Parts [in brackets] still need to be filled in.', 'event-artwork-generator' ),
+		'pastDate'           => __( 'This date has already passed.', 'event-artwork-generator' ),
+		/* translators: %d: talk number. */
+		'talkRemoved'        => __( 'Talk %d removed.', 'event-artwork-generator' ),
+		/* translators: %d: supporter number. */
+		'sponsorRemoved'     => __( 'Supporter %d removed.', 'event-artwork-generator' ),
+		'undo'               => __( 'Undo', 'event-artwork-generator' ),
+		'downloadAnyway'     => __( 'Download anyway', 'event-artwork-generator' ),
+		'shareAnyway'        => __( 'Share anyway', 'event-artwork-generator' ),
+		'downloaded'         => __( 'Artwork downloaded.', 'event-artwork-generator' ),
+		'shared'             => __( 'Artwork shared.', 'event-artwork-generator' ),
+		/* translators: %d: number of artworks. */
+		'downloadingAll'     => __( 'Downloading %d artworks…', 'event-artwork-generator' ),
+		/* translators: %d: number of artworks. */
+		'downloadedAll'      => __( '%d artworks downloaded.', 'event-artwork-generator' ),
+		'downloadFailed'     => __( 'The image could not be created. Try again.', 'event-artwork-generator' ),
+		'copyTextFor'        => __( 'Copy the text for:', 'event-artwork-generator' ),
+		'seeTexts'           => __( 'See the announcement texts', 'event-artwork-generator' ),
+		'nextConfirm'        => __( 'Start a new event? The city, venue, supporters and colors stay. The title, date, time, description, talks and link are erased.', 'event-artwork-generator' ),
 		'resetConfirm'       => __( 'Erase everything you filled in and start a new artwork?', 'event-artwork-generator' ),
 		'importConfirm'      => __( 'This link opens a new event. Replace the draft saved in this browser, including its images?', 'event-artwork-generator' ),
 		'copied'             => __( 'Text copied!', 'event-artwork-generator' ),
@@ -247,6 +317,8 @@ function wpbr_artes_js_strings() {
 		'missingVenue'       => __( '[venue and address]', 'event-artwork-generator' ),
 		'missingLink'        => __( '[registration link]', 'event-artwork-generator' ),
 		'missingCity'        => __( '[city]', 'event-artwork-generator' ),
+		'missingTalk'        => __( '[talk title]', 'event-artwork-generator' ),
+		'missingSpeaker'     => __( '[speaker name]', 'event-artwork-generator' ),
 
 		// Announcement texts: shared pieces.
 		/* translators: %s: community name. */

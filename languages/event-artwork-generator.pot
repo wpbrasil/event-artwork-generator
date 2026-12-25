@@ -57,6 +57,9 @@ msgstr ""
 msgid "List landmarks"
 msgstr ""
 
+msgid "List artwork formats"
+msgstr ""
+
 msgid "Create event artwork"
 msgstr ""
 
@@ -123,6 +126,9 @@ msgstr ""
 msgid "The generator needs JavaScript enabled in your browser."
 msgstr ""
 
+msgid "Click or tap a part of the artwork to go straight to its field."
+msgstr ""
+
 msgid "Your community"
 msgstr ""
 
@@ -162,7 +168,80 @@ msgstr ""
 msgid "Online"
 msgstr ""
 
-msgid "Edition number (optional)"
+msgid "Meetup title (theme)"
+msgstr ""
+
+msgid "E.g.: Behind the scenes of WordPress projects"
+msgstr ""
+
+msgid "Goes inside the blue box."
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "Time"
+msgstr ""
+
+msgid "Time zone"
+msgstr ""
+
+msgctxt "time zone abbreviation"
+msgid "TZ"
+msgstr ""
+
+msgid "Without date and time, the artwork shows the block editor toolbar."
+msgstr ""
+
+msgid "Venue and address"
+msgstr ""
+
+msgid "E.g.: University auditorium · 123 Example St – Downtown"
+msgstr ""
+
+msgid "Show the venue on the artwork"
+msgstr ""
+
+msgid "If this is off, the venue only goes into the announcement texts."
+msgstr ""
+
+msgid "Registration link"
+msgstr ""
+
+msgid "E.g.: https://www.meetup.com/your-group/events/…"
+msgstr ""
+
+msgid "The event page on Meetup.com or wherever people RSVP. Used in the announcement texts."
+msgstr ""
+
+msgid "optional"
+msgstr ""
+
+msgid "Description, footer highlight, title style, edition, lines next to the logo and second time."
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "E.g.: Learn about the challenges and solutions behind real projects built with WordPress."
+msgstr ""
+
+msgid "Footer highlight"
+msgstr ""
+
+msgid "E.g.: Free event"
+msgstr ""
+
+msgid "Title style"
+msgstr ""
+
+msgid "Regular"
+msgstr ""
+
+msgid "Bold"
+msgstr ""
+
+msgid "Edition number"
 msgstr ""
 
 msgid "E.g.: 18"
@@ -183,74 +262,10 @@ msgstr ""
 msgid "Filled in from the city, edition and event type. Edit them if you want."
 msgstr ""
 
-msgid "Date"
-msgstr ""
-
-msgid "Time"
-msgstr ""
-
-msgid "Time zone"
-msgstr ""
-
-msgctxt "time zone abbreviation"
-msgid "TZ"
-msgstr ""
-
-msgid "Second time (optional)"
+msgid "Second time"
 msgstr ""
 
 msgid "The second time shows up below the first one, e.g. the same time in another time zone."
-msgstr ""
-
-msgid "Without date and time, the artwork shows the block editor toolbar."
-msgstr ""
-
-msgid "Meetup title (theme)"
-msgstr ""
-
-msgid "E.g.: Behind the scenes of WordPress projects"
-msgstr ""
-
-msgid "Goes inside the blue box."
-msgstr ""
-
-msgid "Title style"
-msgstr ""
-
-msgid "Regular"
-msgstr ""
-
-msgid "Bold"
-msgstr ""
-
-msgid "Description (optional)"
-msgstr ""
-
-msgid "E.g.: Learn about the challenges and solutions behind real projects built with WordPress."
-msgstr ""
-
-msgid "Footer highlight (optional)"
-msgstr ""
-
-msgid "E.g.: Free event"
-msgstr ""
-
-msgid "Venue and address"
-msgstr ""
-
-msgid "E.g.: University auditorium · 123 Example St – Downtown"
-msgstr ""
-
-msgid "Show the venue on the artwork"
-msgstr ""
-
-msgid "Registration link"
-msgstr ""
-
-msgid "E.g.: https://www.meetup.com/your-group/events/…"
-msgstr ""
-
-msgid "The event page on Meetup.com or wherever people RSVP. Used in the announcement texts."
 msgstr ""
 
 msgid "Talks and speakers"
@@ -268,7 +283,16 @@ msgstr ""
 msgid "Add logo"
 msgstr ""
 
+msgid "New event for the same community"
+msgstr ""
+
 msgid "Start over"
+msgstr ""
+
+msgid "Download this artwork"
+msgstr ""
+
+msgid "Share"
 msgstr ""
 
 msgid "Choose the format and download"
@@ -283,13 +307,10 @@ msgstr ""
 msgid "Dark"
 msgstr ""
 
-msgid "Artwork format"
-msgstr ""
-
 msgid "Artwork preview"
 msgstr ""
 
-msgid "Download this artwork"
+msgid "Artwork format"
 msgstr ""
 
 msgid "Download all formats"
@@ -298,10 +319,16 @@ msgstr ""
 msgid "Announcement texts"
 msgstr ""
 
-msgid "optional"
+msgid "Ready-made texts with the event details, written the way each network works. Open a network, review and copy. Anything [in brackets] still needs to be filled in the form."
 msgstr ""
 
-msgid "Ready-made texts with the event details, written the way each network works. Open a network, review and copy. Anything [in brackets] still needs to be filled in the form."
+msgid "Missing info"
+msgstr ""
+
+msgid "These parts of the artwork are empty or still show sample text. Choose one to fill it in."
+msgstr ""
+
+msgid "Back to the form"
 msgstr ""
 
 msgid "Photo"
@@ -332,9 +359,6 @@ msgid "Name (shown in the texts, and on the artwork if there is no logo)"
 msgstr ""
 
 msgid "E.g.: Example Agency"
-msgstr ""
-
-msgid "Missing info"
 msgstr ""
 
 msgid "Copy text"
@@ -402,6 +426,55 @@ msgstr ""
 msgid "Part of your saved draft could not be read and was reset. Check the form before downloading."
 msgstr ""
 
+msgid "Parts [in brackets] still need to be filled in."
+msgstr ""
+
+msgid "This date has already passed."
+msgstr ""
+
+#, php-format
+msgid "Talk %d removed."
+msgstr ""
+
+#, php-format
+msgid "Supporter %d removed."
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "Download anyway"
+msgstr ""
+
+msgid "Share anyway"
+msgstr ""
+
+msgid "Artwork downloaded."
+msgstr ""
+
+msgid "Artwork shared."
+msgstr ""
+
+#, php-format
+msgid "Downloading %d artworks…"
+msgstr ""
+
+#, php-format
+msgid "%d artworks downloaded."
+msgstr ""
+
+msgid "The image could not be created. Try again."
+msgstr ""
+
+msgid "Copy the text for:"
+msgstr ""
+
+msgid "See the announcement texts"
+msgstr ""
+
+msgid "Start a new event? The city, venue, supporters and colors stay. The title, date, time, description, talks and link are erased."
+msgstr ""
+
 msgid "Erase everything you filled in and start a new artwork?"
 msgstr ""
 
@@ -452,6 +525,12 @@ msgid "[registration link]"
 msgstr ""
 
 msgid "[city]"
+msgstr ""
+
+msgid "[talk title]"
+msgstr ""
+
+msgid "[speaker name]"
 msgstr ""
 
 #, php-format

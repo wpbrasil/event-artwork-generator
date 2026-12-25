@@ -53,7 +53,8 @@
 
 	const SANS = '"WPBR Inter", Inter, "Helvetica Neue", Arial, sans-serif';
 	const MONO = '"WPBR Plex Mono", "IBM Plex Mono", Menlo, Consolas, monospace';
-	const WP_GLYPH = '';
+	// WordPress logo in a 512 × 512 box (outline from the Dashicons font, GPL).
+	const WP_LOGO = 'M512 256Q512 186 477.5 127.5Q443 69 384.5 34.5Q326 0 256 0Q186 0 127.5 34.5Q69 69 34.5 127.5Q0 186 0 256Q0 326 34.5 384.5Q69 443 127.5 477.5Q186 512 256 512Q326 512 384.5 477.5Q443 443 477.5 384.5Q512 326 512 256ZM256 26Q319 26 371.5 57Q424 88 455 140.5Q486 193 486 256Q486 319 455 371.5Q424 424 371.5 455Q319 486 256 486Q193 486 140.5 455Q88 424 57 371.5Q26 319 26 256Q26 193 57 140.5Q88 88 140.5 57Q193 26 256 26ZM205 379 127 169 154 167Q159 167 161 160.5Q163 154 160.5 148Q158 142 152 142L133 143Q111 144 98 144H84Q113 102 158 77Q203 52 256 52Q295 52 331 66Q367 80 394 105Q381 104 370 113Q357 123 357 142Q357 152 363 164Q366 172 375 187L378 190Q390 212 390 247Q390 268 374 317Q366 341 358 361L289 169Q296 169 303 167L308 165Q313 165 314.5 158Q316 151 314 144Q312 137 306 137L287 139Q265 140 252 140Q239 140 217 139L198 137Q192 137 190 144Q188 151 189.5 158Q191 165 196 165L218 167L247 245ZM359 434 426 256 430 243Q435 226 437 208Q439 183 436 158Q460 202 460 257Q460 312 432.5 359.5Q405 407 359 434ZM69 173 166 442Q115 416 83.5 366Q52 316 52 256Q52 210 69 173ZM259 289 318 449Q288 460 256 460Q230 460 203 452Z';
 	const SCALES = [ 1, 0.94, 0.88, 0.82, 0.76, 0.7, 0.64, 0.58, 0.52, 0.46 ];
 
 	// Right edge of the text drawn in the current render, to report text
@@ -61,6 +62,15 @@
 	let rightmost = 0;
 	const reach = ( x ) => {
 		rightmost = Math.max( rightmost, x );
+	};
+
+	// Where each part of the current render was drawn. Only bookkeeping: it
+	// never touches the canvas.
+	let areas = [];
+	const mark = ( field, x, y, w, h, index ) => {
+		if ( field && w > 0 && h > 0 ) {
+			areas.push( { field, index, x, y, w, h } );
+		}
 	};
 
 	const font = ( weight, size, family ) => `${ weight } ${ Math.round( size * 10 ) / 10 }px ${ family }`;
@@ -107,7 +117,6 @@
 			document.fonts.load( font( 400, 40, MONO ), 'Aã' ),
 			document.fonts.load( font( 500, 40, MONO ), 'Aã' ),
 			document.fonts.load( font( 700, 40, MONO ), 'Aã' ),
-			document.fonts.load( '40px dashicons', WP_GLYPH ),
 		] ).catch( () => {} );
 	}
 
@@ -381,38 +390,17 @@
 		const shadow = shadowOf( img, Math.max( 1, Math.round( w ) ), Math.max( 1, Math.round( h ) ), theme );
 		if ( shadow ) {
 			ctx.drawImage( shadow, W - box.right - shadow.width, H - shadow.height );
+			mark( 'landmark', W - box.right - shadow.width, H - shadow.height, shadow.width, shadow.height );
 		}
 	}
 
 	function drawLogo( ctx, x, y, size, color ) {
-		const hasDashicons = document.fonts && document.fonts.check( '20px dashicons', WP_GLYPH );
+		ctx.save();
 		ctx.fillStyle = color;
-		if ( hasDashicons ) {
-			ctx.font = '100px dashicons';
-			ctx.textBaseline = 'alphabetic';
-			const m = ctx.measureText( WP_GLYPH );
-			const gw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
-			const gh = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
-			const scale = size / Math.max( gw, gh, 1 );
-			ctx.save();
-			ctx.translate( x, y );
-			ctx.scale( scale, scale );
-			ctx.fillText( WP_GLYPH, m.actualBoundingBoxLeft, m.actualBoundingBoxAscent );
-			ctx.restore();
-			return;
-		}
-		// Fallback: ring with a serif W.
-		ctx.lineWidth = size * 0.07;
-		ctx.strokeStyle = color;
-		ctx.beginPath();
-		ctx.arc( x + size / 2, y + size / 2, size / 2 - ctx.lineWidth / 2, 0, Math.PI * 2 );
-		ctx.stroke();
-		ctx.font = font( 700, size * 0.62, 'Georgia, serif' );
-		ctx.textAlign = 'center';
-		ctx.textBaseline = 'middle';
-		ctx.fillText( 'W', x + size / 2, y + size / 2 + size * 0.03 );
-		ctx.textAlign = 'left';
-		ctx.textBaseline = 'alphabetic';
+		ctx.translate( x, y );
+		ctx.scale( size / 512, size / 512 );
+		ctx.fill( new Path2D( WP_LOGO ) );
+		ctx.restore();
 	}
 
 	/*
@@ -546,6 +534,7 @@
 				ctx.fillRect( cx, y, border, h );
 				cx += border;
 			}
+			mark( cell.field, cx, y, cell.w, h );
 			let ix = cx + cell.pad;
 			cell.items.forEach( ( item ) => {
 				ctx.fillStyle = theme.ink;
@@ -578,8 +567,8 @@
 		const logo = h * 0.73;
 		const gap = h * 0.2;
 		const lines = [
-			{ text: d.header, weight: 400 },
-			{ text: d.subheader, weight: 700 },
+			{ field: 'header', text: d.header, weight: 400 },
+			{ field: 'subheader', text: d.subheader, weight: 700 },
 		].filter( ( line ) => line.text );
 		let size = lines.length > 1 ? h * 0.36 : h * 0.42;
 		const textW = lines.reduce( ( max, line ) => {
@@ -598,7 +587,9 @@
 				lines.forEach( ( line, i ) => {
 					ctx.font = font( line.weight, size, SANS );
 					ctx.fillText( line.text, x + logo + gap, top + i * lh + lh * 0.78 );
-					reach( x + logo + gap + ctx.measureText( line.text ).width );
+					const width = ctx.measureText( line.text ).width;
+					reach( x + logo + gap + width );
+					mark( line.field, x + logo + gap, top + i * lh, width, lh );
 				} );
 			},
 		};
@@ -613,7 +604,7 @@
 		ctx.font = textFont;
 
 		if ( d.dateText || d.timeText ) {
-			[ [ 'calendar', d.dateText ], [ 'clock', d.timeText, d.time2Text ] ].forEach( ( [ name, text, sub ] ) => {
+			[ [ 'calendar', d.dateText ], [ 'clock', d.timeText, d.time2Text ] ].forEach( ( [ name, text, sub ], i ) => {
 				if ( ! text ) {
 					return;
 				}
@@ -626,15 +617,15 @@
 					ctx.font = textFont;
 					item = { text, font: lineFont, sub, w };
 				}
-				cells.push( { pad, items: [ { icon: name, w: icon }, { gap: h * 0.16 }, item ] } );
+				cells.push( { field: i ? 'time' : 'date', pad, items: [ { icon: name, w: icon }, { gap: h * 0.16 }, item ] } );
 			} );
 			return cells;
 		}
 
 		const icons = ( names ) =>
 			names.reduce( ( items, name, i ) => items.concat( i ? [ { gap: h * 0.25 } ] : [], [ { icon: name, w: icon } ] ), [] );
-		cells.push( { pad, items: icons( [ 'bookmark', 'drag', 'chevrons' ] ) } );
-		cells.push( { pad, items: icons( [ 'align', 'heading', 'justify' ] ) } );
+		cells.push( { field: 'date', pad, items: icons( [ 'bookmark', 'drag', 'chevrons' ] ) } );
+		cells.push( { field: 'time', pad, items: icons( [ 'align', 'heading', 'justify' ] ) } );
 		return cells;
 	}
 
@@ -694,6 +685,7 @@
 		return {
 			h,
 			draw( x, y ) {
+				mark( 'title', x, y, w, h );
 				roundRect( ctx, x, y, w, h, 18 * u );
 				ctx.fillStyle = theme.box;
 				ctx.fill();
@@ -710,6 +702,7 @@
 
 				const px = x + w - plus;
 				const py = y + h - plus + 2 * u;
+				mark( 'add', px, py, plus, plus );
 				ctx.fillStyle = theme.plusBg;
 				roundRect( ctx, px, py, plus, plus, 3 * u );
 				ctx.fill();
@@ -769,10 +762,10 @@
 			if ( s.logo ) {
 				const ratio = s.logo.naturalWidth / s.logo.naturalHeight;
 				const w = Math.min( inner * ratio, inner * 4.5 );
-				return { logo: s.logo, w: w + chip * 2, lw: w, lh: w / ratio };
+				return { index: s.index, logo: s.logo, w: w + chip * 2, lw: w, lh: w / ratio };
 			}
 			ctx.font = font( 700, h * 0.42, SANS );
-			return { name: s.name, w: ctx.measureText( s.name ).width };
+			return { index: s.index, name: s.name, w: ctx.measureText( s.name ).width };
 		} );
 		const total = items.reduce( ( sum, item ) => sum + item.w, 0 ) + gap * Math.max( 0, items.length - 1 );
 		const scale = total > maxW ? maxW / total : 1;
@@ -780,6 +773,7 @@
 		let cx = x;
 		items.forEach( ( item ) => {
 			const w = item.w * scale;
+			mark( 'sponsor', cx, y, w, h, item.index );
 			if ( item.logo ) {
 				if ( chip ) {
 					ctx.fillStyle = theme.logoChip;
@@ -817,13 +811,15 @@
 	 */
 	function extraBlocks( ctx, d, size, lh, width, theme, first ) {
 		const blocks = [];
-		const add = ( text, weight, gap, icon ) => {
+		const add = ( field, text, weight, gap, icon ) => {
 			if ( ! text ) {
 				return;
 			}
 			const indent = icon ? size * 1.15 : 0;
 			const runs = [ { text, font: font( weight, size, MONO ), color: theme.ink } ];
 			blocks.push( {
+				field,
+				width,
 				lines: wrapRich( ctx, runs, width - indent ),
 				lh,
 				indent,
@@ -831,9 +827,9 @@
 				gapBefore: blocks.length || ! first ? gap : 0,
 			} );
 		};
-		add( d.description, 400, 0.6 * lh );
-		add( d.venue, 400, 0.6 * lh, 'pin' );
-		add( d.highlight, 700, 1.1 * lh );
+		add( 'description', d.description, 400, 0.6 * lh );
+		add( 'venue', d.venue, 400, 0.6 * lh, 'pin' );
+		add( 'highlight', d.highlight, 700, 1.1 * lh );
 		return blocks;
 	}
 
@@ -847,6 +843,7 @@
 	const highlightRoom = ( d, lh ) => ( d.highlight ? 0 : 2.1 * lh );
 
 	function drawTextBlock( ctx, block, x, y, size, theme ) {
+		mark( block.field, x, y, block.width, block.lines.length * block.lh, block.index );
 		if ( block.icon ) {
 			ctx.fillStyle = theme.ink;
 			const s = size * 0.8;
@@ -916,7 +913,7 @@
 		d.talks.forEach( ( talk ) => {
 			const runs = talkRuns( talk, size, false, theme );
 			if ( runs.length ) {
-				blocks.push( { lines: wrapRich( ctx, runs, textW ), lh, indent: 0 } );
+				blocks.push( { field: 'talk', index: talk.index, width: textW, lines: wrapRich( ctx, runs, textW ), lh, indent: 0 } );
 			}
 		} );
 		blocks.push( ...extraBlocks( ctx, d, size, lh, textW, theme, ! blocks.length ) );
@@ -937,6 +934,7 @@
 				const cx = W - M - avatarsW + ( i % cols ) * ( avatar + gap ) + avatar / 2 + 25 * u;
 				const cy = avatarTop + Math.floor( i / cols ) * ( avatar + gap ) + avatar / 2;
 				drawAvatar( ctx, person.photo, person.speaker, cx, cy, avatar, theme );
+				mark( 'photo', cx - avatar / 2, cy - avatar / 2, avatar, avatar, person.index );
 			} );
 		} );
 
@@ -1002,8 +1000,10 @@
 				gap: first ? 52 * u * f : 28 * u * f,
 				h,
 				draw: ( y ) => {
+					mark( 'talk', textX, y, textW, h, talk.index );
 					if ( hasPerson ) {
 						drawAvatar( ctx, talk.photo, talk.speaker, M + avatar / 2, y + h / 2, avatar, theme );
+						mark( 'photo', M, y + ( h - avatar ) / 2, avatar, avatar, talk.index );
 					}
 					const ty = y + ( h - textH ) / 2;
 					all.forEach( ( line, i ) => drawRichLine( ctx, line, textX, ty + i * lh + lh * 0.74, haloFor( size, theme ) ) );
@@ -1044,13 +1044,16 @@
 
 	/**
 	 * Renders `data` onto `canvas` at the format's full resolution.
-	 * Returns { overflow, overflowX }: overflow is true when the content does
-	 * not fit (too tall, or text past the side edge); overflowX is the latter.
+	 * Returns { overflow, overflowX, areas }: overflow is true when the content
+	 * does not fit (too tall, or text past the side edge); overflowX is the
+	 * latter. `areas` says where each part was drawn, as
+	 * { field, index, x, y, w, h } in canvas pixels, from back to front.
 	 *
 	 * data: { theme, header, subheader, dateText, timeText, time2Text, title, titleWeight,
 	 *         description, venue, highlight,
-	 *         talks: [{ title, speaker, photo: Image|null }],
-	 *         sponsors: [{ name, logo: Image|null }], landmark: Image|null }
+	 *         talks: [{ title, speaker, photo: Image|null, index }],
+	 *         sponsors: [{ name, logo: Image|null, index }], landmark: Image|null }
+	 * The optional `index` of a talk or sponsor comes back in its areas.
 	 */
 	function render( canvas, data, format ) {
 		const W = format.width;
@@ -1071,6 +1074,7 @@
 		}
 
 		rightmost = 0;
+		areas = [];
 		ctx.clearRect( 0, 0, W, H );
 		drawBackground( ctx, W, H, u, theme );
 		drawLandmark( ctx, data.landmark, W, H, layout.landmark, theme );
@@ -1078,7 +1082,7 @@
 
 		// Text past the right edge counts as overflow too (horizontal).
 		const overflowX = rightmost > W + 0.5;
-		return { overflow: layout.overflow || overflowX, overflowX };
+		return { overflow: layout.overflow || overflowX, overflowX, areas };
 	}
 
 	window.WPBRArtesRenderer = { ready, loadImage, render };

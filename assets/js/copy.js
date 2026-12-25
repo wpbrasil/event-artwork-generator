@@ -10,7 +10,8 @@
  *   LinkedIn more professional, X under 280 characters, Instagram with the
  *   link in the bio and hashtags at the end).
  * - Hashtags in CamelCase so screen readers read them well.
- * - Missing information shows up as [placeholders] instead of disappearing.
+ * - Missing information shows up as [placeholders] instead of disappearing,
+ *   and so does the sample talk while nobody replaced it.
  *
  * Strings come translated from PHP; dates and times use Intl so each
  * language gets its own format.
@@ -105,6 +106,9 @@
 			venue: t( 'missingVenue' ),
 			link: t( 'missingLink' ),
 			city: t( 'missingCity' ),
+			// Filled in by the caller, only looked for here.
+			talk: t( 'missingTalk' ),
+			speaker: t( 'missingSpeaker' ),
 		};
 		const date = parseDate( info.date );
 		const time = hour( info.time, locale );
@@ -288,12 +292,12 @@
 	}
 
 	const NETWORKS = [
-		{ id: 'meetup', label: 'Meetup.com', icon: 'dashicons-groups', build: meetup },
-		{ id: 'facebook', label: 'Facebook', icon: 'dashicons-facebook', build: facebook },
-		{ id: 'instagram', label: 'Instagram', icon: 'dashicons-instagram', limit: 2200, build: instagram },
-		{ id: 'linkedin', label: 'LinkedIn', icon: 'dashicons-linkedin', limit: 3000, build: linkedin },
-		{ id: 'x', label: 'X (Twitter)', icon: 'dashicons-twitter', limit: X_LIMIT, weighted: true, build: x },
-		{ id: 'whatsapp', label: 'WhatsApp', icon: 'dashicons-whatsapp', build: whatsapp },
+		{ id: 'meetup', label: 'Meetup.com', icon: 'wpbr-icon--groups', build: meetup },
+		{ id: 'facebook', label: 'Facebook', icon: 'wpbr-icon--facebook', build: facebook },
+		{ id: 'instagram', label: 'Instagram', icon: 'wpbr-icon--instagram', limit: 2200, build: instagram },
+		{ id: 'linkedin', label: 'LinkedIn', icon: 'wpbr-icon--linkedin', limit: 3000, build: linkedin },
+		{ id: 'x', label: 'X (Twitter)', icon: 'wpbr-icon--twitter', limit: X_LIMIT, weighted: true, build: x },
+		{ id: 'whatsapp', label: 'WhatsApp', icon: 'wpbr-icon--whatsapp', build: whatsapp },
 	];
 
 	/**
@@ -321,5 +325,5 @@
 		} );
 	}
 
-	window.WPBRArtesCopy = { build };
+	window.WPBRArtesCopy = { build, networks: NETWORKS.map( ( { id, label, icon } ) => ( { id, label, icon } ) ) };
 } )();

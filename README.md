@@ -23,8 +23,10 @@ Or install the plugin on any WordPress 6.5+ site: download the zip from [Release
 
 - A guided form: city (searchable), event type, date, time and time zone (plus an optional second time), meetup title, talks with speaker photos, venue and supporter logos.
 - A live preview and PNG downloads in 7 formats: Meetup.com, Facebook event cover, link post, X, square, portrait and Status/Stories.
+- Click any part of the artwork to go straight to its field. Before a download, the generator shows what is still missing.
 - Light and dark artwork, with a local landmark silhouette or your own image as a watermark.
-- Ready-to-copy announcement texts for each network, following its best practices.
+- Ready-to-copy announcement texts for each network, following its best practices, offered right after each download.
+- Start the next event from the last one, keeping the city, venue and supporters.
 - Portuguese, English and Spanish, following the browser language.
 
 ## Contributing
@@ -58,11 +60,11 @@ Gerador de artes e textos de divulgação para meetups das comunidades WordPress
 
 ## License
 
-GPL-2.0-or-later. Fonts: Inter and IBM Plex Mono, SIL Open Font License 1.1 (see `assets/fonts/`).
+GPL-2.0-or-later. Fonts: Inter, IBM Plex Sans and IBM Plex Mono, SIL Open Font License 1.1 (see `assets/fonts/`).
 
 ## Abilities and MCP
 
-On WordPress 6.9+ the plugin registers three abilities, available over REST
+On WordPress 6.9+ the plugin registers four abilities, available over REST
 (`wp-abilities/v1`) and, with the [MCP Adapter](https://github.com/WordPress/mcp-adapter)
 plugin, to MCP clients:
 
@@ -70,11 +72,19 @@ plugin, to MCP clients:
 | --- | --- |
 | `event-artwork-generator/list-cities` | Communities, with default landmark and time zone |
 | `event-artwork-generator/list-landmarks` | Landmark silhouettes |
+| `event-artwork-generator/list-formats` | Artwork sizes and the networks each one is for |
 | `event-artwork-generator/create-event` | Validates an event and returns a link that opens the generator filled in |
 
 `create-event` requires `city`, `title`, `date` and `time`. It stores nothing: the
 event travels in the URL fragment, and the generator asks before replacing an
 existing draft. The abilities need no login, like the generator itself.
+
+- `format` chooses the format shown first, and `language` the language the link
+  opens in (`pt_BR`, `en_US` or `es_ES`).
+- `warnings` in the answer lists what to confirm with the user: `past_date`, or
+  `assumed_time_zone` when the city is unknown and no `tz` was supplied.
+- The lists accept a `search`: names in any of the three languages, a state code
+  such as `SP`, or a network such as `instagram`.
 
 ```bash
 curl -X POST https://example.com/wp-json/wp-abilities/v1/abilities/event-artwork-generator/create-event/run \
