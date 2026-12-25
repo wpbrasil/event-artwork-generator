@@ -118,6 +118,9 @@ test( 'create_event runs the ability and protects an existing draft', async () =
 	assert.equal( ( await tool.execute( { city: 'curitiba' } ) ).code, 'DRAFT_EXISTS' ); assert.equal( requests.length, 0 );
 	assert.deepEqual( { ...await tool.execute( { city: 'curitiba', replace_draft: true } ) }, { status: 'created', known_city: true, warnings: [ 'past_date' ], missing_fields: [ 'link' ] } );
 	assert.deepEqual( requests, [ { input: { city: 'curitiba' } } ] ); assert.equal( loaded, 'https://example.com/#event?city=curitiba' );
+	const load = s.app.loadEvent; s.app.loadEvent = async () => { throw Object.assign( new Error( 'Preview failed' ), { code: 'PREVIEW_FAILED' } ); };
+	assert.deepEqual( { ...await tool.execute( { city: 'curitiba', replace_draft: true } ) }, { error: 'Preview failed', code: 'PREVIEW_FAILED', retryable: false, known_city: true, warnings: [ 'past_date' ], missing_fields: [ 'link' ] } );
+	s.app.loadEvent = load;
 	draft = false; loaded = ''; s.context.fetchMock = async () => { draft = true; return reply; };
 	assert.equal( ( await tool.execute( { city: 'curitiba' } ) ).code, 'DRAFT_EXISTS' ); assert.equal( loaded, '' );
 	draft = false; s.context.fetchMock = async () => ( { ok: false, json: async () => ( { message: 'Bad date' } ) } );

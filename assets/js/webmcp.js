@@ -152,8 +152,15 @@
 				checkSignal( signal );
 				// The user may have started typing during the request.
 				guardDraft();
-				await app.loadEvent( result.url );
-				return { status: 'created', known_city: result.known_city, warnings: result.warnings, missing_fields: result.missing_fields };
+				const details = { known_city: result.known_city, warnings: result.warnings, missing_fields: result.missing_fields };
+				try {
+					await app.loadEvent( result.url );
+				} catch ( error ) {
+					if ( error.code !== 'PREVIEW_FAILED' ) { throw error; }
+					// The draft did change, so what to confirm with the user still counts.
+					return { error: error.message, code: error.code, retryable: false, ...details };
+				}
+				return { status: 'created', ...details };
 			},
 			edit_artwork_items: async ( args, signal ) => {
 				const current = app.getState();

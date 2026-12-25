@@ -4,8 +4,10 @@ const { startPlayground } = require('./playground');
 const key = 'wpbr-artes-state-v1';
 const [major, minor] = (process.env.WP_VERSION || '6.5.14').split('.').map(Number);
 const hasAbilities = major > 6 || (major === 6 && minor >= 9);
+// Always ahead, so create-event never warns about it.
+const soon = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 const event = {
-  city: 'São Paulo', title: 'Blocks & themes: 100% + more', date: '2027-03-10', time: '19:00', edition: '7',
+  city: 'São Paulo', title: 'Blocks & themes: 100% + more', date: soon, time: '19:00', edition: '7',
   venue: 'Rua Exemplo, 123', showVenue: true, link: 'https://example.com/rsvp?a=1&b=2', theme: 'dark',
   talks: [{ title: 'Intro', speaker: 'Ana' }, { title: 'Temas', speaker: 'João' }], sponsors: ['Agência & Cia'],
 };

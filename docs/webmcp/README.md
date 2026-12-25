@@ -61,6 +61,7 @@ runs the site's own `create-event` ability; there is no external service.
   returns `DRAFT_EXISTS` unless `replace_draft` is set after the user agrees. The
   ability's `language` is left out, because the generator is already open in one.
   `warnings` lists points to confirm with the user: `past_date`, `assumed_time_zone`.
+  They also come with `PREVIEW_FAILED`, because the draft has changed by then.
 
 ## Test and regenerate
 
