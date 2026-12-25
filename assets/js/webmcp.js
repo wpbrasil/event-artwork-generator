@@ -153,7 +153,7 @@
 				// The user may have started typing during the request.
 				guardDraft();
 				await app.loadEvent( result.url );
-				return { status: 'created', known_city: result.known_city, missing_fields: result.missing_fields };
+				return { status: 'created', known_city: result.known_city, warnings: result.warnings, missing_fields: result.missing_fields };
 			},
 			edit_artwork_items: async ( args, signal ) => {
 				const current = app.getState();

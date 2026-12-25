@@ -57,6 +57,9 @@ msgstr ""
 msgid "List landmarks"
 msgstr ""
 
+msgid "List artwork formats"
+msgstr ""
+
 msgid "Create event artwork"
 msgstr ""
 

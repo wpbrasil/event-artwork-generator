@@ -137,21 +137,51 @@ function wpbr_artes_current_language() {
 }
 
 /**
- * A default text in every generator language, to tell an untouched default
- * from an edited one, even after a language switch.
+ * Messages of every translated generator language, read once per request.
  *
- * @param string $text English source text.
- * @return string[]
+ * @return array[] Translations by English source text, one list per language.
+ */
+function wpbr_artes_all_messages() {
+	static $messages = null;
+	if ( null === $messages ) {
+		$messages = array();
+		foreach ( array_keys( wpbr_artes_languages() ) as $language ) {
+			$file = WPBR_ARTES_PATH . 'languages/' . WPBR_ARTES_DOMAIN . '-' . $language . '.l10n.php';
+			if ( is_readable( $file ) ) {
+				$translation = include $file;
+				$messages[]  = $translation['messages'];
+			}
+		}
+	}
+	return $messages;
+}
+
+/**
+ * A text of the plugin in every generator language, English first. Tells an
+ * untouched default from an edited one after a language switch, and finds
+ * catalog names whatever the language of the site.
+ *
+ * @param string $text English source text, or one of its translations.
+ * @return string[] Only the text itself when it has no translations.
  */
 function wpbr_artes_in_every_language( $text ) {
-	$versions = array( $text );
-	foreach ( array_keys( wpbr_artes_languages() ) as $language ) {
-		$file = WPBR_ARTES_PATH . 'languages/' . WPBR_ARTES_DOMAIN . '-' . $language . '.l10n.php';
-		if ( is_readable( $file ) ) {
-			$translation = include $file;
-			if ( isset( $translation['messages'][ $text ] ) ) {
-				$versions[] = $translation['messages'][ $text ];
-			}
+	$messages = wpbr_artes_all_messages();
+	$source   = $text;
+	foreach ( $messages as $translations ) {
+		if ( isset( $translations[ $text ] ) ) {
+			$source = $text;
+			break;
+		}
+		$found = array_search( $text, $translations, true );
+		if ( false !== $found ) {
+			$source = (string) $found;
+		}
+	}
+
+	$versions = array( $source );
+	foreach ( $messages as $translations ) {
+		if ( isset( $translations[ $source ] ) ) {
+			$versions[] = $translations[ $source ];
 		}
 	}
 	return array_values( array_unique( $versions ) );

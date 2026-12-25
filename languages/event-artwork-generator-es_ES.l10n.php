@@ -17,6 +17,7 @@ return array(
 		'WhatsApp and Instagram' => 'WhatsApp e Instagram',
 		'List community cities' => 'Listar ciudades de las comunidades',
 		'List landmarks' => 'Listar puntos turísticos',
+		'List artwork formats' => 'Listar formatos del arte',
 		'Create event artwork' => 'Crear arte de evento',
 		'Sugarloaf Mountain' => 'Pan de Azúcar',
 		'Pampulha Church' => 'Iglesia de Pampulha',

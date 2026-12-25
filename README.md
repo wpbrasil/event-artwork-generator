@@ -64,7 +64,7 @@ GPL-2.0-or-later. Fonts: Inter, IBM Plex Sans and IBM Plex Mono, SIL Open Font L
 
 ## Abilities and MCP
 
-On WordPress 6.9+ the plugin registers three abilities, available over REST
+On WordPress 6.9+ the plugin registers four abilities, available over REST
 (`wp-abilities/v1`) and, with the [MCP Adapter](https://github.com/WordPress/mcp-adapter)
 plugin, to MCP clients:
 
@@ -72,11 +72,19 @@ plugin, to MCP clients:
 | --- | --- |
 | `event-artwork-generator/list-cities` | Communities, with default landmark and time zone |
 | `event-artwork-generator/list-landmarks` | Landmark silhouettes |
+| `event-artwork-generator/list-formats` | Artwork sizes and the networks each one is for |
 | `event-artwork-generator/create-event` | Validates an event and returns a link that opens the generator filled in |
 
 `create-event` requires `city`, `title`, `date` and `time`. It stores nothing: the
 event travels in the URL fragment, and the generator asks before replacing an
 existing draft. The abilities need no login, like the generator itself.
+
+- `format` chooses the format shown first, and `language` the language the link
+  opens in (`pt_BR`, `en_US` or `es_ES`).
+- `warnings` in the answer lists what to confirm with the user: `past_date`, or
+  `assumed_time_zone` when the city is unknown and no `tz` was supplied.
+- The lists accept a `search`: names in any of the three languages, a state code
+  such as `SP`, or a network such as `instagram`.
 
 ```bash
 curl -X POST https://example.com/wp-json/wp-abilities/v1/abilities/event-artwork-generator/create-event/run \

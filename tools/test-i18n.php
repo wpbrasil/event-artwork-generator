@@ -4,6 +4,7 @@
  * Run with: php tools/test-i18n.php
  */
 define( 'ABSPATH', __DIR__ );
+define( 'WPBR_ARTES_PATH', dirname( __DIR__ ) . '/' );
 
 function apply_filters( $hook, $value ) {
 	return $value;
@@ -68,5 +69,11 @@ $_SERVER['HTTP_ACCEPT_LANGUAGE'] = 'fr-FR,es-MX;q=0.8,en-US;q=0.9';
 check_equal( 'Browser Accept-Language respects q weights', 'en_US', wpbr_artes_browser_language() );
 $_SERVER['HTTP_ACCEPT_LANGUAGE'] = 'fr-FR,de-DE;q=0.9';
 check_equal( 'Browser Accept-Language returns empty when unsupported', '', wpbr_artes_browser_language() );
+
+$sugarloaf = array( 'Sugarloaf Mountain', 'Pão de Açúcar', 'Pan de Azúcar' );
+foreach ( $sugarloaf as $name ) {
+	check_equal( "Every language of $name", implode( '|', $sugarloaf ), implode( '|', wpbr_artes_in_every_language( $name ) ) );
+}
+check_equal( 'A name without translations', 'Curitiba', implode( '|', wpbr_artes_in_every_language( 'Curitiba' ) ) );
 
 echo "Language selection regression checks passed.\n";

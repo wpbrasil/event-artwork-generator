@@ -1771,7 +1771,7 @@
 		chooseCity( city ? city.name : query );
 		// Never announce sample facts the organizer did not supply.
 		const fields = { highlight: '' };
-		[ 'title', 'date', 'time', 'tz', 'time2', 'tz2', 'mode', 'edition', 'description', 'highlight', 'venue', 'link', 'theme', 'landmark' ].forEach( ( key ) => {
+		[ 'title', 'date', 'time', 'tz', 'time2', 'tz2', 'mode', 'edition', 'description', 'highlight', 'venue', 'link', 'theme', 'landmark', 'format' ].forEach( ( key ) => {
 			if ( params.has( key ) ) {
 				fields[ key ] = params.get( key );
 			}

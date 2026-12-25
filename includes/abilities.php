@@ -52,14 +52,16 @@ function wpbr_artes_register_abilities() {
 		);
 	};
 
-	$search_schema = array(
-		'type'                 => 'object',
-		'default'              => (object) array(),
-		'properties'           => array(
-			'search' => $text( 'Optional name filter; case and accents are ignored.', 100 ),
-		),
-		'additionalProperties' => false,
-	);
+	$search_schema = function ( $by ) use ( $text ) {
+		return array(
+			'type'                 => 'object',
+			'default'              => (object) array(),
+			'properties'           => array(
+				'search' => $text( "Optional filter by $by; case, accents and punctuation are ignored.", 100 ),
+			),
+			'additionalProperties' => false,
+		);
+	};
 
 	wp_register_ability(
 		'event-artwork-generator/list-cities',
@@ -67,7 +69,7 @@ function wpbr_artes_register_abilities() {
 			'label'               => __( 'List community cities', 'event-artwork-generator' ),
 			'description'         => 'Lists the WordPress communities the generator knows, with their default landmark and time zone. Use it to resolve a city before create-event.',
 			'category'            => 'event-artwork-generator',
-			'input_schema'        => $search_schema,
+			'input_schema'        => $search_schema( 'city name, in any generator language, or state code, e.g. SP' ),
 			'output_schema'       => array(
 				'type'  => 'array',
 				'items' => array(
@@ -95,7 +97,7 @@ function wpbr_artes_register_abilities() {
 			'label'               => __( 'List landmarks', 'event-artwork-generator' ),
 			'description'         => 'Lists the landmark silhouettes available for the artwork background. Use it to resolve the landmark of create-event.',
 			'category'            => 'event-artwork-generator',
-			'input_schema'        => $search_schema,
+			'input_schema'        => $search_schema( 'landmark name, in any generator language' ),
 			'output_schema'       => array(
 				'type'  => 'array',
 				'items' => array(
@@ -107,6 +109,36 @@ function wpbr_artes_register_abilities() {
 				),
 			),
 			'execute_callback'    => 'wpbr_artes_ability_list_landmarks',
+			'permission_callback' => 'wpbr_artes_ability_permission',
+			'meta'                => $meta( true ),
+		)
+	);
+
+	wp_register_ability(
+		'event-artwork-generator/list-formats',
+		array(
+			'label'               => __( 'List artwork formats', 'event-artwork-generator' ),
+			'description'         => 'Lists the artwork sizes in pixels and the networks each one is for. Use it to tell the user which size fits a network, or to resolve the format of create-event. The images are downloaded in the generator.',
+			'category'            => 'event-artwork-generator',
+			'input_schema'        => $search_schema( 'format name or network, e.g. instagram' ),
+			'output_schema'       => array(
+				'type'  => 'array',
+				'items' => array(
+					'type'       => 'object',
+					'properties' => array(
+						'id'       => array( 'type' => 'string' ),
+						'name'     => array( 'type' => 'string' ),
+						'use'      => array( 'type' => 'string' ),
+						'width'    => array( 'type' => 'integer' ),
+						'height'   => array( 'type' => 'integer' ),
+						'networks' => array(
+							'type'  => 'array',
+							'items' => array( 'type' => 'string' ),
+						),
+					),
+				),
+			),
+			'execute_callback'    => 'wpbr_artes_ability_list_formats',
 			'permission_callback' => 'wpbr_artes_ability_permission',
 			'meta'                => $meta( true ),
 		)
@@ -181,6 +213,12 @@ function wpbr_artes_register_abilities() {
 						'description' => 'Artwork colors. Defaults to light.',
 					),
 					'landmark'    => $text( 'Landmark ID from list-landmarks, or "none"; defaults to the city one.', 100 ),
+					'format'      => $text( 'Format ID from list-formats to show first, e.g. the one for the network the user mentioned. The others stay available.', 100 ),
+					'language'    => array(
+						'type'        => 'string',
+						'enum'        => array_keys( wpbr_artes_languages() ),
+						'description' => 'Language of the generator and of the announcement texts when the link opens. Set it to the language of the event; defaults to the browser language of whoever opens the link.',
+					),
 				),
 				'required'             => array( 'city', 'title', 'date', 'time' ),
 				'additionalProperties' => false,
@@ -196,13 +234,21 @@ function wpbr_artes_register_abilities() {
 						'type'        => 'boolean',
 						'description' => 'False when the city is not in list-cities and generic defaults apply.',
 					),
+					'warnings'       => array(
+						'type'        => 'array',
+						'items'       => array(
+							'type' => 'string',
+							'enum' => array( 'past_date', 'assumed_time_zone' ),
+						),
+						'description' => 'Points to confirm with the user before they use the link. past_date: the date has already passed. assumed_time_zone: the city is unknown and no tz was supplied, so the artwork shows BRT.',
+					),
 					'missing_fields' => array(
 						'type'        => 'array',
 						'items'       => array( 'type' => 'string' ),
 						'description' => 'Optional facts that will show up as [placeholders] in the announcement texts.',
 					),
 				),
-				'required'   => array( 'url', 'known_city', 'missing_fields' ),
+				'required'   => array( 'url', 'known_city', 'warnings', 'missing_fields' ),
 			),
 			'execute_callback'    => 'wpbr_artes_ability_create_event',
 			'permission_callback' => 'wpbr_artes_ability_permission',
@@ -235,26 +281,50 @@ function wpbr_artes_create_event_config() {
 	if ( ! function_exists( 'wp_has_ability' ) || ! wp_has_ability( $name ) ) {
 		return null;
 	}
+	$schema = wp_get_ability( $name )->get_input_schema();
+	// It only changes the link; here the generator is already open in a language.
+	unset( $schema['properties']['language'] );
 	return array(
 		'url'         => rest_url( 'wp-abilities/v1/abilities/' . $name . '/run' ),
-		'inputSchema' => wp_get_ability( $name )->get_input_schema(),
+		'inputSchema' => $schema,
 	);
 }
 
 /**
- * Text without accents or case, for comparisons.
+ * Text without accents, case or punctuation, for comparisons.
  *
  * @param string $text Text.
  * @return string
  */
 function wpbr_artes_normalize( $text ) {
-	return strtolower( remove_accents( trim( (string) $text ) ) );
+	$text = strtolower( remove_accents( (string) $text ) );
+	return trim( (string) preg_replace( '/[^\p{L}\p{N}]+/u', ' ', $text ) );
 }
 
 /**
- * Keeps the items whose name contains the `search` input.
+ * Everything a catalog item can be called, normalized: its ID, its name in
+ * every generator language, "Curitiba – PR" as the form shows it, and the
+ * networks of a format.
  *
- * @param array $items Items with a `name`.
+ * @param array $item Item of one of the list abilities.
+ * @return string[]
+ */
+function wpbr_artes_item_names( $item ) {
+	$names = array_merge( array( $item['id'] ), wpbr_artes_in_every_language( $item['name'] ) );
+	if ( ! empty( $item['state'] ) ) {
+		$names[] = $item['name'] . ' ' . $item['state'];
+	}
+	if ( ! empty( $item['networks'] ) ) {
+		$names = array_merge( $names, $item['networks'] );
+	}
+	return array_map( 'wpbr_artes_normalize', $names );
+}
+
+/**
+ * Keeps the items that match the `search` input: those of a state when it is
+ * a state code, otherwise those with a name that contains it.
+ *
+ * @param array $items Items of one of the list abilities.
  * @param mixed $input Ability input.
  * @return array
  */
@@ -264,11 +334,27 @@ function wpbr_artes_filter_by_search( $items, $input ) {
 	if ( '' === $search ) {
 		return $items;
 	}
+
+	$in_state = array_filter(
+		$items,
+		function ( $item ) use ( $search ) {
+			return isset( $item['state'] ) && wpbr_artes_normalize( $item['state'] ) === $search;
+		}
+	);
+	if ( $in_state ) {
+		return array_values( $in_state );
+	}
+
 	return array_values(
 		array_filter(
 			$items,
 			function ( $item ) use ( $search ) {
-				return false !== strpos( wpbr_artes_normalize( $item['name'] ), $search );
+				foreach ( wpbr_artes_item_names( $item ) as $name ) {
+					if ( false !== strpos( $name, $search ) ) {
+						return true;
+					}
+				}
+				return false;
 			}
 		)
 	);
@@ -315,6 +401,28 @@ function wpbr_artes_ability_list_landmarks( $input = array() ) {
 }
 
 /**
+ * Ability: lists the artwork formats.
+ *
+ * @param mixed $input Ability input.
+ * @return array
+ */
+function wpbr_artes_ability_list_formats( $input = array() ) {
+	$formats = array();
+	foreach ( wpbr_artes_get_formats() as $format ) {
+		// Formats added by filters may leave keys out.
+		$formats[] = array(
+			'id'       => (string) $format['id'],
+			'name'     => (string) $format['label'],
+			'use'      => isset( $format['hint'] ) ? (string) $format['hint'] : '',
+			'width'    => (int) $format['width'],
+			'height'   => (int) $format['height'],
+			'networks' => isset( $format['networks'] ) ? array_values( (array) $format['networks'] ) : array(),
+		);
+	}
+	return wpbr_artes_filter_by_search( $formats, $input );
+}
+
+/**
  * Ability: validates an event and returns a link to the generator with it.
  *
  * The event goes in the URL fragment, which browsers do not send to the
@@ -329,21 +437,24 @@ function wpbr_artes_ability_create_event( $input ) {
 		return new WP_Error( 'wpbr_artes_not_initialized', 'The generator page is missing or not published. Ask an administrator to reactivate the plugin.' );
 	}
 
+	// Without a status, REST answers 500, as if retrying could help.
+	$bad_input = array( 'status' => 400 );
+
 	foreach ( array( 'city', 'title' ) as $field ) {
 		if ( '' === trim( $input[ $field ] ) ) {
-			return new WP_Error( 'wpbr_artes_missing_' . $field, "Supply the event $field." );
+			return new WP_Error( 'wpbr_artes_missing_' . $field, "Supply the event $field.", $bad_input );
 		}
 	}
 
 	list( $year, $month, $day ) = array_map( 'intval', explode( '-', $input['date'] ) );
 	if ( ! checkdate( $month, $day, $year ) ) {
-		return new WP_Error( 'wpbr_artes_invalid_date', 'The date does not exist in the calendar. Ask for a valid date (YYYY-MM-DD).' );
+		return new WP_Error( 'wpbr_artes_invalid_date', 'The date does not exist in the calendar. Ask for a valid date (YYYY-MM-DD).', $bad_input );
 	}
 
 	if ( ! empty( $input['link'] ) ) {
 		$link = wp_parse_url( $input['link'] );
 		if ( empty( $link['host'] ) || empty( $link['scheme'] ) || ! in_array( strtolower( $link['scheme'] ), array( 'http', 'https' ), true ) ) {
-			return new WP_Error( 'wpbr_artes_invalid_link', 'Supply a complete http or https registration URL.' );
+			return new WP_Error( 'wpbr_artes_invalid_link', 'Supply a complete http or https registration URL.', $bad_input );
 		}
 	}
 
@@ -351,14 +462,18 @@ function wpbr_artes_ability_create_event( $input ) {
 		if ( 'none' === $input['landmark'] ) {
 			$input['landmark'] = '';
 		} elseif ( ! isset( wpbr_artes_get_landmarks()[ $input['landmark'] ] ) ) {
-			return new WP_Error( 'wpbr_artes_invalid_landmark', 'Unknown landmark. Use an ID from list-landmarks, or "none".' );
+			return new WP_Error( 'wpbr_artes_invalid_landmark', 'Unknown landmark. Use an ID from list-landmarks, or "none".', $bad_input );
 		}
+	}
+
+	if ( isset( $input['format'] ) && ! in_array( $input['format'], array_column( wpbr_artes_get_formats(), 'id' ), true ) ) {
+		return new WP_Error( 'wpbr_artes_invalid_format', 'Unknown format. Use an ID from list-formats.', $bad_input );
 	}
 
 	$known  = null;
 	$wanted = wpbr_artes_normalize( $input['city'] );
 	foreach ( wpbr_artes_ability_list_cities() as $city ) {
-		if ( wpbr_artes_normalize( $city['id'] ) === $wanted || wpbr_artes_normalize( $city['name'] ) === $wanted ) {
+		if ( in_array( $wanted, wpbr_artes_item_names( $city ), true ) ) {
 			$known         = $city;
 			$input['city'] = $city['id'];
 			break;
@@ -366,7 +481,7 @@ function wpbr_artes_ability_create_event( $input ) {
 	}
 
 	$pairs = array();
-	foreach ( array( 'city', 'title', 'date', 'time', 'tz', 'time2', 'tz2', 'mode', 'edition', 'description', 'highlight', 'venue', 'showVenue', 'link', 'theme', 'landmark' ) as $field ) {
+	foreach ( array( 'city', 'title', 'date', 'time', 'tz', 'time2', 'tz2', 'mode', 'edition', 'description', 'highlight', 'venue', 'showVenue', 'link', 'theme', 'landmark', 'format' ) as $field ) {
 		if ( isset( $input[ $field ] ) ) {
 			$pairs[] = array( $field, 'showVenue' === $field ? (string) (int) rest_sanitize_boolean( $input[ $field ] ) : trim( $input[ $field ] ) );
 		}
@@ -393,9 +508,25 @@ function wpbr_artes_ability_create_event( $input ) {
 		}
 	}
 
+	$warnings = array();
+	// Compared with the time zone furthest behind (UTC-12), so an event happening today is never late.
+	if ( $input['date'] < gmdate( 'Y-m-d', time() - 12 * HOUR_IN_SECONDS ) ) {
+		$warnings[] = 'past_date';
+	}
+	// An empty tz is a choice: the artwork then shows the time alone.
+	if ( ! $known && ! isset( $input['tz'] ) ) {
+		$warnings[] = 'assumed_time_zone';
+	}
+
+	$page = get_permalink( $page_id );
+	if ( isset( $input['language'] ) ) {
+		$page = add_query_arg( 'wpbr_lang', $input['language'], $page );
+	}
+
 	return array(
-		'url'            => get_permalink( $page_id ) . '#event?' . implode( '&', $query ),
+		'url'            => $page . '#event?' . implode( '&', $query ),
 		'known_city'     => null !== $known,
+		'warnings'       => $warnings,
 		'missing_fields' => $missing,
 	);
 }

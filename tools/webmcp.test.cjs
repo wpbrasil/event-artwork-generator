@@ -111,12 +111,12 @@ test( 'create_event runs the ability and protects an existing draft', async () =
 	let draft = true; let loaded = ''; const requests = [];
 	s.app.config.createEvent = { url: 'https://example.com/run', inputSchema: { type: 'object', properties: { city: { type: 'string' } }, required: [ 'city' ], additionalProperties: false } };
 	s.app.hasDraft = () => draft; s.app.loadEvent = async ( url ) => { loaded = url; };
-	const reply = { ok: true, json: async () => ( { url: 'https://example.com/#event?city=curitiba', known_city: true, missing_fields: [ 'link' ] } ) };
+	const reply = { ok: true, json: async () => ( { url: 'https://example.com/#event?city=curitiba', known_city: true, warnings: [ 'past_date' ], missing_fields: [ 'link' ] } ) };
 	s.context.fetchMock = async ( url, options ) => { requests.push( JSON.parse( options.body ) ); return reply; };
 	const tool = s.api.createTools( s.app ).find( ( item ) => item.name === 'create_event' );
 	assert.equal( ( await tool.execute( {} ) ).code, 'INVALID_INPUT' );
 	assert.equal( ( await tool.execute( { city: 'curitiba' } ) ).code, 'DRAFT_EXISTS' ); assert.equal( requests.length, 0 );
-	assert.equal( ( await tool.execute( { city: 'curitiba', replace_draft: true } ) ).status, 'created' );
+	assert.deepEqual( { ...await tool.execute( { city: 'curitiba', replace_draft: true } ) }, { status: 'created', known_city: true, warnings: [ 'past_date' ], missing_fields: [ 'link' ] } );
 	assert.deepEqual( requests, [ { input: { city: 'curitiba' } } ] ); assert.equal( loaded, 'https://example.com/#event?city=curitiba' );
 	draft = false; loaded = ''; s.context.fetchMock = async () => { draft = true; return reply; };
 	assert.equal( ( await tool.execute( { city: 'curitiba' } ) ).code, 'DRAFT_EXISTS' ); assert.equal( loaded, '' );

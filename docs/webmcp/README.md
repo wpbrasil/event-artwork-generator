@@ -58,7 +58,9 @@ runs the site's own `create-event` ability; there is no external service.
 - `create_event` takes its schema and validation from the ability registered in
   `includes/abilities.php`, so it is not in `schema.json`. The text details go to
   this site over REST, without credentials, and are not stored. An existing draft
-  returns `DRAFT_EXISTS` unless `replace_draft` is set after the user agrees.
+  returns `DRAFT_EXISTS` unless `replace_draft` is set after the user agrees. The
+  ability's `language` is left out, because the generator is already open in one.
+  `warnings` lists points to confirm with the user: `past_date`, `assumed_time_zone`.
 
 ## Test and regenerate
 
